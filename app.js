@@ -1,144 +1,6 @@
-const HYMNS = [
-  {
-    title: "Amazing Grace",
-    author: "John Newton",
-    year: "1779",
-    pd: true,
-    verses: [
-      "Amazing grace! how sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found,\nWas blind, but now I see.",
-      "'Twas grace that taught my heart to fear,\nAnd grace my fears relieved;\nHow precious did that grace appear\nThe hour I first believed!",
-      "Through many dangers, toils, and snares,\nI have already come;\n'Tis grace hath brought me safe thus far,\nAnd grace will lead me home.",
-      "When we've been there ten thousand years,\nBright shining as the sun,\nWe've no less days to sing God's praise\nThan when we'd first begun."
-    ]
-  },
-  {
-    title: "Holy, Holy, Holy",
-    author: "Reginald Heber",
-    year: "1826",
-    pd: true,
-    verses: [
-      "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to thee.\nHoly, holy, holy! Merciful and mighty!\nGod in three Persons, blessed Trinity!",
-      "Holy, holy, holy! All the saints adore thee,\nCasting down their golden crowns around the glassy sea.\nCherubim and seraphim falling down before thee,\nWhich wert, and art, and evermore shalt be.",
-      "Holy, holy, holy! Lord God Almighty!\nAll thy works shall praise thy name, in earth and sky and sea.\nHoly, holy, holy! Merciful and mighty!\nGod in three Persons, blessed Trinity!"
-    ]
-  },
-  {
-    title: "It Is Well with My Soul",
-    author: "Horatio G. Spafford",
-    year: "1873",
-    pd: true,
-    verses: [
-      "When peace, like a river, attendeth my way,\nWhen sorrows like sea billows roll;\nWhatever my lot, thou hast taught me to say,\nIt is well, it is well with my soul.",
-      "My sin—oh, the bliss of this glorious thought—\nMy sin, not in part, but the whole,\nIs nailed to the cross, and I bear it no more.\nPraise the Lord, praise the Lord, O my soul!",
-      "And Lord, haste the day when my faith shall be sight,\nThe clouds be rolled back as a scroll;\nThe trump shall resound, and the Lord shall descend,\nEven so, it is well with my soul."
-    ]
-  },
-  {
-    title: "Come, Thou Fount",
-    author: "Robert Robinson",
-    year: "1758",
-    pd: true,
-    verses: [
-      "Come, thou Fount of every blessing,\nTune my heart to sing thy grace.\nStreams of mercy, never ceasing,\nCall for songs of loudest praise.",
-      "Jesus sought me when a stranger,\nWandering from the fold of God.\nHe, to rescue me from danger,\nInterposed his precious blood.",
-      "O to grace how great a debtor\nDaily I'm constrained to be!\nLet thy goodness, like a fetter,\nBind my wandering heart to thee."
-    ]
-  },
-  {
-    title: "Blessed Assurance",
-    author: "Fanny J. Crosby",
-    year: "1873",
-    pd: true,
-    verses: [
-      "Blessed assurance, Jesus is mine!\nO what a foretaste of glory divine!\nHeir of salvation, purchase of God,\nBorn of his Spirit, washed in his blood.",
-      "Perfect submission, all is at rest,\nI in my Savior am happy and blest,\nWatching and waiting, looking above,\nFilled with his goodness, lost in his love."
-    ]
-  },
-  {
-    title: "A Mighty Fortress Is Our God",
-    author: "Martin Luther, tr. Frederick H. Hedge",
-    year: "1529 / 1853",
-    pd: true,
-    verses: [
-      "A mighty fortress is our God,\nA bulwark never failing;\nOur helper he, amid the flood\nOf mortal ills prevailing.",
-      "Did we in our own strength confide,\nOur striving would be losing,\nWere not the right Man on our side,\nThe Man of God's own choosing.",
-      "Let goods and kindred go,\nThis mortal life also;\nThe body they may kill:\nGod's truth abideth still.\nHis kingdom is forever."
-    ]
-  },
-  {
-    title: "What a Friend We Have in Jesus",
-    author: "Joseph M. Scriven",
-    year: "1855",
-    pd: true,
-    verses: [
-      "What a friend we have in Jesus,\nAll our sins and griefs to bear!\nWhat a privilege to carry\nEverything to God in prayer!",
-      "Have we trials and temptations?\nIs there trouble anywhere?\nWe should never be discouraged;\nTake it to the Lord in prayer.",
-      "Are we weak and heavy laden,\nCumbered with a load of care?\nPrecious Savior, still our refuge;\nTake it to the Lord in prayer."
-    ]
-  },
-  {
-    title: "Doxology",
-    author: "Thomas Ken",
-    year: "1674",
-    pd: true,
-    verses: [
-      "Praise God, from whom all blessings flow;\nPraise him, all creatures here below;\nPraise him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost. Amen."
-    ]
-  },
-  {
-    title: "Be Thou My Vision",
-    author: "Ancient Irish, tr. Mary E. Byrne / Eleanor H. Hull",
-    year: "1912",
-    pd: true,
-    verses: [
-      "Be thou my vision, O Lord of my heart;\nNaught be all else to me, save that thou art.\nThou my best thought, by day or by night,\nWaking or sleeping, thy presence my light.",
-      "Be thou my wisdom, and thou my true word;\nI ever with thee and thou with me, Lord.\nThou my great Father, I thy true son;\nThou in me dwelling, and I with thee one.",
-      "High King of heaven, my victory won,\nMay I reach heaven's joys, O bright heaven's Sun.\nHeart of my own heart, whatever befall,\nStill be my vision, O Ruler of all."
-    ]
-  },
-  {
-    title: "When I Survey the Wondrous Cross",
-    author: "Isaac Watts",
-    year: "1707",
-    pd: true,
-    verses: [
-      "When I survey the wondrous cross\nOn which the Prince of glory died,\nMy richest gain I count but loss,\nAnd pour contempt on all my pride.",
-      "Forbid it, Lord, that I should boast,\nSave in the death of Christ my God!\nAll the vain things that charm me most,\nI sacrifice them to his blood.",
-      "Were the whole realm of nature mine,\nThat were a present far too small;\nLove so amazing, so divine,\nDemands my soul, my life, my all."
-    ]
-  },
-  {
-    title: "Abide with Me",
-    author: "Henry F. Lyte",
-    year: "1847",
-    pd: true,
-    verses: [
-      "Abide with me: fast falls the eventide;\nThe darkness deepens; Lord, with me abide.\nWhen other helpers fail and comforts flee,\nHelp of the helpless, O abide with me.",
-      "I need thy presence every passing hour.\nWhat but thy grace can foil the tempter's power?\nWho like thyself my guide and stay can be?\nThrough cloud and sunshine, O abide with me.",
-      "Hold thou thy cross before my closing eyes.\nShine through the gloom, and point me to the skies.\nHeaven's morning breaks, and earth's vain shadows flee;\nIn life, in death, O Lord, abide with me."
-    ]
-  },
-  {
-    title: "Hark! the Herald Angels Sing",
-    author: "Charles Wesley",
-    year: "1739",
-    pd: true,
-    verses: [
-      "Hark! the herald angels sing,\n\"Glory to the newborn King;\nPeace on earth, and mercy mild,\nGod and sinners reconciled!\"\nJoyful, all ye nations, rise,\nJoin the triumph of the skies;\nWith th'angelic host proclaim,\n\"Christ is born in Bethlehem!\"\nHark! the herald angels sing,\n\"Glory to the newborn King!\"",
-      "Hail the heaven-born Prince of Peace!\nHail the Sun of Righteousness!\nLight and life to all he brings,\nRisen with healing in his wings.\nMild he lays his glory by,\nBorn that man no more may die,\nBorn to raise the sons of earth,\nBorn to give them second birth.\nHark! the herald angels sing,\n\"Glory to the newborn King!\""
-    ]
-  },
-  {
-    title: "Christ the Lord Is Risen Today",
-    author: "Charles Wesley",
-    year: "1739",
-    pd: true,
-    verses: [
-      "Christ the Lord is risen today, Alleluia!\nSons of men and angels say, Alleluia!\nRaise your joys and triumphs high, Alleluia!\nSing, ye heavens, and earth reply, Alleluia!",
-      "Lives again our glorious King, Alleluia!\nWhere, O death, is now thy sting? Alleluia!\nOnce he died our souls to save, Alleluia!\nWhere thy victory, O grave? Alleluia!"
-    ]
-  }
-];
+// Built-in public-domain hymns live in hymns.js (window.WWM_HYMNS), with a `source` record for
+// each one. See hymns/SOURCES.md. The first 13 keep the original order so templates still work.
+const HYMNS = (typeof window !== "undefined" && Array.isArray(window.WWM_HYMNS)) ? window.WWM_HYMNS : [];
 
 const SCRIPTURES = [
   {
@@ -242,6 +104,25 @@ function hymnByTitle(title) {
   const h = HYMNS.find((x) => x.title === title);
   if (!h) throw new Error("Missing hymn " + title);
   return { id: uid(), type: "hymn", title: h.title, author: h.author, year: h.year, pd: true, ccli: "", verses: h.verses.slice() };
+}
+
+/** A Sunday item for a built-in hymn. Keeps the source note so credits can show where it came from. */
+function hymnItem(h) {
+  const item = { id: uid(), type: "hymn", title: h.title, author: h.author, year: h.year, pd: true, ccli: "", verses: h.verses.slice() };
+  if (h.tune) item.tune = h.tune;
+  if (h.source) item.source = Object.assign({}, h.source);
+  return item;
+}
+
+function hymnSourceLine(h) {
+  if (!h) return "";
+  const parts = [];
+  if (h.author) parts.push("Words: " + h.author + (h.year ? " (" + h.year + ")" : ""));
+  if (h.tune) parts.push("Tune: " + h.tune + (h.tuneComposer ? ", " + h.tuneComposer : "") + (h.tuneYear ? " (" + h.tuneYear + ")" : ""));
+  const src = h.source || {};
+  if (src.printed) parts.push("Source: " + src.printed);
+  else if (src.textPage) parts.push("Source: hymnary.org");
+  return parts.join(" · ") + " · Public domain";
 }
 
 function scriptureByRef(ref) {
@@ -817,8 +698,10 @@ function planView() {
       </section>
       <section class="card">
         <h3>Add to this service</h3>
-        <label>Public-domain hymn</label>
-        <select id="hymn-pick">${HYMNS.map((h) => `<option>${h.title}</option>`).join("")}</select>
+        <label for="hymn-pick">Public-domain hymn <small id="hymn-count">(${HYMNS.length} built in)</small></label>
+        <input id="hymn-filter" type="search" placeholder="Search hymns by title, words, or author" autocomplete="off">
+        <select id="hymn-pick">${HYMNS.map((h) => `<option value="${escapeAttr(h.title)}">${escapeText(h.title)}</option>`).join("")}</select>
+        <p id="hymn-source" class="lede" style="font-size:12px;margin-top:6px">${escapeText(hymnSourceLine(HYMNS[0]))}</p>
         <button class="solid" id="add-hymn" style="margin-top:10px">Add hymn</button>
         <label>Scripture reference</label>
         <input id="scripture-ref" placeholder="Romans 8:1–2">
@@ -832,7 +715,9 @@ function planView() {
         <button class="ghost" id="add-scripture" style="margin-top:10px">Add scripture</button>
         <div class="bible-picker" style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(28,23,18,0.12)">
           <h3 style="margin:0 0 8px">Bible (offline)</h3>
-          <p class="lede" style="font-size:13px">World English Bible — public domain. Loads on this computer only; no API keys and no licensed text (not NIV/ESV).</p>
+          <p class="lede" style="font-size:13px">Public-domain translations only: WEB, KJV, ASV, Berean Standard Bible, and Reina-Valera 1909 (Spanish). Loads on this computer only; no API keys and no licensed text (not NIV/ESV).</p>
+          <label for="bible-translation">Translation</label>
+          <select id="bible-translation">${bibleTranslationOptions()}</select>
           <label>Book</label>
           <select id="bible-book"><option value="">Loading books…</option></select>
           <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -842,6 +727,7 @@ function planView() {
           </div>
           <button class="solid" id="add-bible" style="margin-top:10px">Add Bible slides</button>
           <p id="bible-status" class="lede" style="font-size:13px;margin-top:8px"></p>
+          <button class="ghost" id="bible-save-offline" style="margin-top:4px">Save this translation for offline use</button>
         </div>
         <label>Words slide</label>
         <input id="word-title" placeholder="Welcome, prayer, sermon title">
@@ -1647,7 +1533,8 @@ function bind() {
   document.querySelectorAll("[data-down]").forEach((btn) => btn.onclick = () => move(+btn.dataset.down, 1));
   if (byId("add-hymn")) byId("add-hymn").onclick = () => {
     const hymn = HYMNS.find((h) => h.title === byId("hymn-pick").value);
-    active().items.push({ id: uid(), type: "hymn", ...hymn, ccli: "" });
+    if (!hymn) return;
+    active().items.push(hymnItem(hymn));
     save(); render();
   };
   if (byId("scripture-pick")) byId("scripture-pick").onchange = () => {
@@ -1663,6 +1550,14 @@ function bind() {
     active().items.push({ id: uid(), type: "scripture", title, body });
     save(); render();
   };
+  if (byId("hymn-filter")) byId("hymn-filter").oninput = () => filterHymnPicker(byId("hymn-filter").value);
+  if (byId("hymn-pick")) byId("hymn-pick").onchange = () => showHymnSource();
+  if (byId("bible-translation")) byId("bible-translation").onchange = () => {
+    if (typeof WwmBible === "undefined") return;
+    WwmBible.setTranslation(byId("bible-translation").value);
+    fillBibleBookSelect();
+  };
+  if (byId("bible-save-offline")) byId("bible-save-offline").onclick = () => saveBibleOffline();
   if (byId("bible-book")) {
     fillBibleBookSelect();
     byId("bible-book").onchange = () => onBibleBookChange();
@@ -1781,6 +1676,52 @@ function setBibleStatus(msg) {
   if (el) el.textContent = msg || "";
 }
 
+function bibleTranslationOptions() {
+  if (typeof WwmBible === "undefined") return `<option value="web">WEB — World English Bible</option>`;
+  const cur = WwmBible.getTranslation();
+  return WwmBible.translations
+    .map((t) => `<option value="${escapeAttr(t.id)}"${t.id === cur ? " selected" : ""}>${escapeText(t.label + " — " + t.name)}</option>`)
+    .join("");
+}
+
+function hymnSearchText(h) {
+  const words = (h.verses || []).map((v) => (typeof v === "string" ? v : (v && v.body) || "")).join(" ");
+  return (h.title + " " + (h.author || "") + " " + words).toLowerCase();
+}
+
+function filterHymnPicker(query) {
+  const sel = document.getElementById("hymn-pick");
+  if (!sel) return;
+  const q = String(query || "").trim().toLowerCase();
+  const matches = q ? HYMNS.filter((h) => hymnSearchText(h).includes(q)) : HYMNS;
+  const prev = sel.value;
+  sel.innerHTML = matches.length
+    ? matches.map((h) => `<option value="${escapeAttr(h.title)}">${escapeText(h.title)}</option>`).join("")
+    : `<option value="">No hymns match</option>`;
+  if (matches.some((h) => h.title === prev)) sel.value = prev;
+  const count = document.getElementById("hymn-count");
+  if (count) count.textContent = q ? "(" + matches.length + " of " + HYMNS.length + ")" : "(" + HYMNS.length + " built in)";
+  showHymnSource();
+}
+
+function showHymnSource() {
+  const sel = document.getElementById("hymn-pick");
+  const el = document.getElementById("hymn-source");
+  if (!sel || !el) return;
+  el.textContent = hymnSourceLine(HYMNS.find((h) => h.title === sel.value));
+}
+
+function saveBibleOffline() {
+  if (typeof WwmBible === "undefined") return;
+  const t = WwmBible.translationInfo();
+  const btn = document.getElementById("bible-save-offline");
+  if (btn) btn.disabled = true;
+  WwmBible.saveForOffline(t.id, (done, total) => setBibleStatus("Saving " + t.label + " for offline… " + done + " of " + total + " books"))
+    .then((n) => setBibleStatus(t.label + " saved for offline use (" + n + " books)."))
+    .catch((err) => setBibleStatus(err && err.message ? err.message : "Could not save for offline."))
+    .then(() => { if (btn) btn.disabled = false; });
+}
+
 function fillBibleBookSelect() {
   const sel = document.getElementById("bible-book");
   if (!sel || typeof WwmBible === "undefined") return;
@@ -1810,7 +1751,7 @@ function onBibleBookChange() {
   WwmBible.loadBook(sel.value).then((pack) => {
     chInput.max = pack.meta.chapters;
     if (Number(chInput.value) > pack.meta.chapters) chInput.value = 1;
-    setBibleStatus(pack.meta.name + " · " + pack.meta.chapters + " chapters (WEB, offline)");
+    setBibleStatus(pack.meta.name + " · " + pack.meta.chapters + " chapters (" + WwmBible.translationInfo(pack.translation).label + ", offline)");
     onBibleChapterChange();
   }).catch((err) => setBibleStatus(err && err.message ? err.message : "Could not load that book."));
 }
@@ -1853,11 +1794,12 @@ function addBiblePassage() {
     const maxV = WwmBible.verseCount(pack.chapters, chapter);
     fromV = Math.max(1, Math.min(fromV, maxV));
     toV = Math.max(fromV, Math.min(toV, maxV));
-    const title = WwmBible.formatRef(pack.meta.name, chapter, fromV, toV) + " (WEB)";
+    const tr = WwmBible.translationInfo(pack.translation);
+    const title = WwmBible.formatRef(pack.meta.name, chapter, fromV, toV) + " (" + tr.label + ")";
     const body = WwmBible.passageBody(pack.chapters, chapter, fromV, toV, 2);
-    active().items.push({ id: uid(), type: "scripture", title, body });
+    active().items.push({ id: uid(), type: "scripture", title, body, translation: tr.label });
     save();
-    fileNote = "Added " + title + " from the offline World English Bible.";
+    fileNote = "Added " + title + " from the offline " + tr.name + ".";
     setView("plan");
   }).catch((err) => {
     fileNote = err && err.message ? err.message : "Could not add that passage.";

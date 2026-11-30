@@ -1,0 +1,539 @@
+{
+  "translation": "RV1909",
+  "name": "Reina-Valera 1909",
+  "language": "es",
+  "license": "public-domain",
+  "licenseNote": "Santa Biblia — Reina-Valera 1909. Dominio público (public domain). Text from eBible.org (spaRV1909). Square brackets were removed; wording is unchanged.",
+  "sourceUrl": "https://ebible.org/find/details.php?id=spaRV1909",
+  "downloadUrl": "https://ebible.org/Scriptures/spaRV1909_vpl.zip",
+  "books": [
+    {
+      "id": "gen",
+      "name": "Génesis",
+      "chapters": 50,
+      "verses": 1533,
+      "file": "gen.json",
+      "testament": "OT"
+    },
+    {
+      "id": "exod",
+      "name": "Éxodo",
+      "chapters": 40,
+      "verses": 1213,
+      "file": "exod.json",
+      "testament": "OT"
+    },
+    {
+      "id": "lev",
+      "name": "Levítico",
+      "chapters": 27,
+      "verses": 859,
+      "file": "lev.json",
+      "testament": "OT"
+    },
+    {
+      "id": "num",
+      "name": "Números",
+      "chapters": 36,
+      "verses": 1286,
+      "file": "num.json",
+      "testament": "OT"
+    },
+    {
+      "id": "deut",
+      "name": "Deuteronomio",
+      "chapters": 34,
+      "verses": 959,
+      "file": "deut.json",
+      "testament": "OT"
+    },
+    {
+      "id": "josh",
+      "name": "Josué",
+      "chapters": 24,
+      "verses": 658,
+      "file": "josh.json",
+      "testament": "OT"
+    },
+    {
+      "id": "judg",
+      "name": "Jueces",
+      "chapters": 21,
+      "verses": 618,
+      "file": "judg.json",
+      "testament": "OT"
+    },
+    {
+      "id": "ruth",
+      "name": "Rut",
+      "chapters": 4,
+      "verses": 85,
+      "file": "ruth.json",
+      "testament": "OT"
+    },
+    {
+      "id": "1sam",
+      "name": "1 Samuel",
+      "chapters": 31,
+      "verses": 809,
+      "file": "1sam.json",
+      "testament": "OT"
+    },
+    {
+      "id": "2sam",
+      "name": "2 Samuel",
+      "chapters": 24,
+      "verses": 694,
+      "file": "2sam.json",
+      "testament": "OT"
+    },
+    {
+      "id": "1kgs",
+      "name": "1 Reyes",
+      "chapters": 22,
+      "verses": 816,
+      "file": "1kgs.json",
+      "testament": "OT"
+    },
+    {
+      "id": "2kgs",
+      "name": "2 Reyes",
+      "chapters": 25,
+      "verses": 719,
+      "file": "2kgs.json",
+      "testament": "OT"
+    },
+    {
+      "id": "1chr",
+      "name": "1 Crónicas",
+      "chapters": 29,
+      "verses": 942,
+      "file": "1chr.json",
+      "testament": "OT"
+    },
+    {
+      "id": "2chr",
+      "name": "2 Crónicas",
+      "chapters": 36,
+      "verses": 821,
+      "file": "2chr.json",
+      "testament": "OT"
+    },
+    {
+      "id": "ezra",
+      "name": "Esdras",
+      "chapters": 10,
+      "verses": 280,
+      "file": "ezra.json",
+      "testament": "OT"
+    },
+    {
+      "id": "neh",
+      "name": "Nehemías",
+      "chapters": 13,
+      "verses": 406,
+      "file": "neh.json",
+      "testament": "OT"
+    },
+    {
+      "id": "esth",
+      "name": "Ester",
+      "chapters": 10,
+      "verses": 167,
+      "file": "esth.json",
+      "testament": "OT"
+    },
+    {
+      "id": "job",
+      "name": "Job",
+      "chapters": 42,
+      "verses": 1061,
+      "file": "job.json",
+      "testament": "OT"
+    },
+    {
+      "id": "ps",
+      "name": "Salmos",
+      "chapters": 150,
+      "verses": 2461,
+      "file": "ps.json",
+      "testament": "OT"
+    },
+    {
+      "id": "prov",
+      "name": "Proverbios",
+      "chapters": 31,
+      "verses": 915,
+      "file": "prov.json",
+      "testament": "OT"
+    },
+    {
+      "id": "eccl",
+      "name": "Eclesiastés",
+      "chapters": 12,
+      "verses": 222,
+      "file": "eccl.json",
+      "testament": "OT"
+    },
+    {
+      "id": "song",
+      "name": "Cantares",
+      "chapters": 8,
+      "verses": 117,
+      "file": "song.json",
+      "testament": "OT"
+    },
+    {
+      "id": "isa",
+      "name": "Isaías",
+      "chapters": 66,
+      "verses": 1292,
+      "file": "isa.json",
+      "testament": "OT"
+    },
+    {
+      "id": "jer",
+      "name": "Jeremías",
+      "chapters": 52,
+      "verses": 1364,
+      "file": "jer.json",
+      "testament": "OT"
+    },
+    {
+      "id": "lam",
+      "name": "Lamentaciones",
+      "chapters": 5,
+      "verses": 154,
+      "file": "lam.json",
+      "testament": "OT"
+    },
+    {
+      "id": "ezek",
+      "name": "Ezequiel",
+      "chapters": 48,
+      "verses": 1273,
+      "file": "ezek.json",
+      "testament": "OT"
+    },
+    {
+      "id": "dan",
+      "name": "Daniel",
+      "chapters": 12,
+      "verses": 357,
+      "file": "dan.json",
+      "testament": "OT"
+    },
+    {
+      "id": "hos",
+      "name": "Oseas",
+      "chapters": 14,
+      "verses": 196,
+      "file": "hos.json",
+      "testament": "OT"
+    },
+    {
+      "id": "joel",
+      "name": "Joel",
+      "chapters": 3,
+      "verses": 73,
+      "file": "joel.json",
+      "testament": "OT"
+    },
+    {
+      "id": "amos",
+      "name": "Amós",
+      "chapters": 9,
+      "verses": 146,
+      "file": "amos.json",
+      "testament": "OT"
+    },
+    {
+      "id": "obad",
+      "name": "Abdías",
+      "chapters": 1,
+      "verses": 21,
+      "file": "obad.json",
+      "testament": "OT"
+    },
+    {
+      "id": "jonah",
+      "name": "Jonás",
+      "chapters": 4,
+      "verses": 47,
+      "file": "jonah.json",
+      "testament": "OT"
+    },
+    {
+      "id": "mic",
+      "name": "Miqueas",
+      "chapters": 7,
+      "verses": 105,
+      "file": "mic.json",
+      "testament": "OT"
+    },
+    {
+      "id": "nah",
+      "name": "Nahúm",
+      "chapters": 3,
+      "verses": 47,
+      "file": "nah.json",
+      "testament": "OT"
+    },
+    {
+      "id": "hab",
+      "name": "Habacuc",
+      "chapters": 3,
+      "verses": 56,
+      "file": "hab.json",
+      "testament": "OT"
+    },
+    {
+      "id": "zeph",
+      "name": "Sofonías",
+      "chapters": 3,
+      "verses": 53,
+      "file": "zeph.json",
+      "testament": "OT"
+    },
+    {
+      "id": "hag",
+      "name": "Hageo",
+      "chapters": 2,
+      "verses": 38,
+      "file": "hag.json",
+      "testament": "OT"
+    },
+    {
+      "id": "zech",
+      "name": "Zacarías",
+      "chapters": 14,
+      "verses": 211,
+      "file": "zech.json",
+      "testament": "OT"
+    },
+    {
+      "id": "mal",
+      "name": "Malaquías",
+      "chapters": 4,
+      "verses": 55,
+      "file": "mal.json",
+      "testament": "OT"
+    },
+    {
+      "id": "matt",
+      "name": "Mateo",
+      "chapters": 28,
+      "verses": 1071,
+      "file": "matt.json",
+      "testament": "NT"
+    },
+    {
+      "id": "mark",
+      "name": "Marcos",
+      "chapters": 16,
+      "verses": 678,
+      "file": "mark.json",
+      "testament": "NT"
+    },
+    {
+      "id": "luke",
+      "name": "Lucas",
+      "chapters": 24,
+      "verses": 1151,
+      "file": "luke.json",
+      "testament": "NT"
+    },
+    {
+      "id": "john",
+      "name": "Juan",
+      "chapters": 21,
+      "verses": 879,
+      "file": "john.json",
+      "testament": "NT"
+    },
+    {
+      "id": "acts",
+      "name": "Hechos",
+      "chapters": 28,
+      "verses": 1006,
+      "file": "acts.json",
+      "testament": "NT"
+    },
+    {
+      "id": "rom",
+      "name": "Romanos",
+      "chapters": 16,
+      "verses": 433,
+      "file": "rom.json",
+      "testament": "NT"
+    },
+    {
+      "id": "1cor",
+      "name": "1 Corintios",
+      "chapters": 16,
+      "verses": 437,
+      "file": "1cor.json",
+      "testament": "NT"
+    },
+    {
+      "id": "2cor",
+      "name": "2 Corintios",
+      "chapters": 13,
+      "verses": 256,
+      "file": "2cor.json",
+      "testament": "NT"
+    },
+    {
+      "id": "gal",
+      "name": "Gálatas",
+      "chapters": 6,
+      "verses": 149,
+      "file": "gal.json",
+      "testament": "NT"
+    },
+    {
+      "id": "eph",
+      "name": "Efesios",
+      "chapters": 6,
+      "verses": 155,
+      "file": "eph.json",
+      "testament": "NT"
+    },
+    {
+      "id": "phil",
+      "name": "Filipenses",
+      "chapters": 4,
+      "verses": 104,
+      "file": "phil.json",
+      "testament": "NT"
+    },
+    {
+      "id": "col",
+      "name": "Colosenses",
+      "chapters": 4,
+      "verses": 95,
+      "file": "col.json",
+      "testament": "NT"
+    },
+    {
+      "id": "1thess",
+      "name": "1 Tesalonicenses",
+      "chapters": 5,
+      "verses": 89,
+      "file": "1thess.json",
+      "testament": "NT"
+    },
+    {
+      "id": "2thess",
+      "name": "2 Tesalonicenses",
+      "chapters": 3,
+      "verses": 47,
+      "file": "2thess.json",
+      "testament": "NT"
+    },
+    {
+      "id": "1tim",
+      "name": "1 Timoteo",
+      "chapters": 6,
+      "verses": 113,
+      "file": "1tim.json",
+      "testament": "NT"
+    },
+    {
+      "id": "2tim",
+      "name": "2 Timoteo",
+      "chapters": 4,
+      "verses": 83,
+      "file": "2tim.json",
+      "testament": "NT"
+    },
+    {
+      "id": "titus",
+      "name": "Tito",
+      "chapters": 3,
+      "verses": 46,
+      "file": "titus.json",
+      "testament": "NT"
+    },
+    {
+      "id": "phlm",
+      "name": "Filemón",
+      "chapters": 1,
+      "verses": 25,
+      "file": "phlm.json",
+      "testament": "NT"
+    },
+    {
+      "id": "heb",
+      "name": "Hebreos",
+      "chapters": 13,
+      "verses": 303,
+      "file": "heb.json",
+      "testament": "NT"
+    },
+    {
+      "id": "jas",
+      "name": "Santiago",
+      "chapters": 5,
+      "verses": 108,
+      "file": "jas.json",
+      "testament": "NT"
+    },
+    {
+      "id": "1pet",
+      "name": "1 Pedro",
+      "chapters": 5,
+      "verses": 105,
+      "file": "1pet.json",
+      "testament": "NT"
+    },
+    {
+      "id": "2pet",
+      "name": "2 Pedro",
+      "chapters": 3,
+      "verses": 61,
+      "file": "2pet.json",
+      "testament": "NT"
+    },
+    {
+      "id": "1john",
+      "name": "1 Juan",
+      "chapters": 5,
+      "verses": 105,
+      "file": "1john.json",
+      "testament": "NT"
+    },
+    {
+      "id": "2john",
+      "name": "2 Juan",
+      "chapters": 1,
+      "verses": 13,
+      "file": "2john.json",
+      "testament": "NT"
+    },
+    {
+      "id": "3john",
+      "name": "3 Juan",
+      "chapters": 1,
+      "verses": 14,
+      "file": "3john.json",
+      "testament": "NT"
+    },
+    {
+      "id": "jude",
+      "name": "Judas",
+      "chapters": 1,
+      "verses": 25,
+      "file": "jude.json",
+      "testament": "NT"
+    },
+    {
+      "id": "rev",
+      "name": "Apocalipsis",
+      "chapters": 22,
+      "verses": 404,
+      "file": "rev.json",
+      "testament": "NT"
+    }
+  ]
+}

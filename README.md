@@ -12,7 +12,8 @@ Open `index.html` on the church laptop. It works offline after the first load. S
 - Export Sunday and Import Sunday are on the Sunday screen. The file name includes the date.
 - The church name is the title slide and the browser tab. A licensed song ends with the author, copyright line, and license number.
 - Arrows move slides. B blacks the screen. T shows the title on the projector, or stage notes while rehearsing. Esc leaves.
-- Public-domain hymns are built in.
+- 108 public-domain hymns are built in. Words and tune are both from before 1930; each hymn's source is in `hymns/SOURCES.md`.
+- Free Bibles work offline: World English Bible, King James, American Standard (1901), Berean Standard Bible, and Reina-Valera 1909 (Spanish). Licenses and sources are in `bible/README.md`.
 - Paste licensed lyrics from SongSelect only if the church holds a CCLI license. Streaming lyrics may need a separate streaming license.
 - King James text in the sample passages is public domain in the United States.
 
