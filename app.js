@@ -750,6 +750,8 @@ function render() {
   if (view === "about") root.innerHTML = aboutView();
   if (view === "welcome") root.innerHTML = welcomeView();
   if (view === "booth") root.innerHTML = boothView();
+  if (view === "volunteer") root.innerHTML = volunteerView();
+  document.body.classList.toggle("volunteer-on", view === "volunteer");
   root.insertAdjacentHTML("afterbegin", backupReminder());
   bind();
 }
@@ -777,6 +779,7 @@ function planView() {
       </div>
       <div class="row">
         <button class="solid" id="present">Present</button>
+        <button class="ghost" id="volunteer-mode" title="Big Next, Previous and Blank buttons for whoever runs the slides">Volunteer mode</button>
         <button class="ghost" id="open-stage-display">Stage display</button>
         <button class="ghost" id="open-lower-thirds" title="OBS Browser Source lower-thirds">Lower-thirds</button>
         <button class="ghost" id="rehearse" title="Practice on this screen. Does not add to the CCLI log.">Rehearse</button>
@@ -815,7 +818,7 @@ function planView() {
         <div style="margin-top:14px">${items || "<p>No items yet.</p>"}</div>
         ${preserviceControlsHtml()}
       </section>
-      <section class="card">
+      <section class="card" id="add-panel">
         <h3>Add to this service</h3>
         <label>Public-domain hymn</label>
         <select id="hymn-pick">${HYMNS.map((h) => `<option>${h.title}</option>`).join("")}</select>
@@ -1412,7 +1415,11 @@ function helpView() {
         <p>3. Press Present. Allow the popup. Drag that window onto the projector and make it full screen. This laptop stays on the run sheet.</p>
         <p>4. Next, Back, the arrow keys, or the space bar move the slides. B blacks the screen. T shows the church name. Esc returns to the order.</p>
         <p>Rehearse uses this screen only, with stage notes in the corner, when you do not have a second display. Rehearse never adds songs to the CCLI log.</p>
-        <button class="ghost" id="open-wizard">Run the setup guide again</button>
+        <p>Volunteer mode (on Sunday, or the Volunteer tab) is one simple screen: what is on the projector now, what comes next, and big Previous, Next, and Blank buttons. It works with a mouse, a touch screen, the arrow keys, or a presentation clicker.</p>
+        <div class="row">
+          <button class="ghost" id="open-wizard">Run the setup guide again</button>
+          <button class="ghost" id="open-tour">Take the 2-minute tour</button>
+        </div>
       </section>
       <section class="card">
         <h3>Livestream lower-thirds (OBS)</h3>
@@ -1546,6 +1553,9 @@ function bind() {
   document.querySelectorAll("nav button").forEach((btn) => btn.onclick = () => setView(btn.dataset.view));
   const byId = (id) => document.getElementById(id);
   if (byId("open-wizard")) byId("open-wizard").onclick = () => openWizard(false);
+  if (byId("open-tour")) byId("open-tour").onclick = () => openTour();
+  if (byId("volunteer-mode")) byId("volunteer-mode").onclick = () => setView("volunteer");
+  if (typeof bindVolunteer === "function") bindVolunteer();
   if (byId("present")) byId("present").onclick = () => startPresent();
   if (byId("rehearse")) byId("rehearse").onclick = () => openStage(true);
   if (byId("export-ccli")) byId("export-ccli").onclick = () => {
@@ -1901,7 +1911,7 @@ function move(index, dir) {
   save(); render();
 }
 
-function startPresent() {
+function startPresent(returnView) {
   slideIndex = 0;
   black = false;
   titleCard = false;
@@ -1911,10 +1921,12 @@ function startPresent() {
   publishLive();
   houseWindow = window.open("./index.html?screen=house", "wwm-house");
   if (typeof wwmCountEvent === "function") wwmCountEvent("present-started", "Present started");
-  setView("booth");
+  setView(returnView === "volunteer" ? "volunteer" : "booth");
   const today = new Date().toISOString().slice(0, 10);
   if (state.usageConsent === undefined) {
-    askDialog({
+    // Never stack the usage-note question on top of the tour or setup guide:
+    // wait until they are closed, then ask once.
+    whenOverlaysClear(() => askDialog({
       title: "Help us know Worship With Me is working",
       body: ["May we get a short note when your church presents? It sends only your church name, the service name, the date, and the app version to churchofx4u@gmail.com, at most once a day. No songs, lyrics, or visitor cards.", "You can change this anytime on the Church screen."],
       yes: "Yes, send the note",
@@ -1923,7 +1935,7 @@ function startPresent() {
       state.usageConsent = answer;
       save();
       sendUsageNote(today);
-    });
+    }));
     return;
   }
   sendUsageNote(today);
@@ -1944,7 +1956,7 @@ function step(dir) {
   noteShown();
   publishLive();
   if (document.querySelector("#stage").classList.contains("on")) paintSlide();
-  if (view === "booth") render();
+  if (view === "booth" || view === "volunteer") render();
 }
 
 function noteShown() {
@@ -2091,7 +2103,7 @@ function startPreservice() {
     houseWindow = window.open("./index.html?screen=house", "wwm-house");
   }
   fileNote = "Pre-service running on the projector.";
-  if (view !== "booth") setView("booth");
+  if (view !== "booth" && view !== "volunteer") setView("booth");
   else render();
 }
 
@@ -2644,7 +2656,7 @@ function paintSlide() {
   const slides = slidesFor(active());
   if (!slides.length) return;
   slideIndex = Math.max(0, Math.min(slideIndex, slides.length - 1));
-  const slide = titleCard && (isHouse || view === "booth")
+  const slide = titleCard && (isHouse || view === "booth" || view === "volunteer")
     ? { kind: "title", title: churchName(), body: active().name, kicker: "Worship With Me" }
     : slides[slideIndex];
   stage.className = "stage on " + state.theme + " " + state.size + (!isHouse && showNotes ? " stage-notes" : "");
@@ -2724,31 +2736,33 @@ document.addEventListener("keydown", (e) => {
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   const stage = document.querySelector("#stage");
   const stageOn = stage.classList.contains("on");
-  if (!stageOn && view !== "booth") return;
+  const control = view === "booth" || view === "volunteer";
+  if (!stageOn && !control) return;
+  if (document.getElementById("tour") || document.getElementById("ask-dialog") || document.getElementById("wizard")) return;
   const slides = slidesFor(active());
-  if (e.key === "ArrowRight" || e.key === " ") {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
     e.preventDefault();
     slideIndex = Math.min(slides.length - 1, slideIndex + 1);
     black = false;
     titleCard = false;
-  } else if (e.key === "ArrowLeft") {
+  } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
     slideIndex = Math.max(0, slideIndex - 1);
     black = false;
     titleCard = false;
   } else if (e.key.toLowerCase() === "b") {
     black = !black;
   } else if (e.key.toLowerCase() === "t") {
-    if (view === "booth") { titleCard = !titleCard; black = false; }
+    if (control) { titleCard = !titleCard; black = false; }
     else showNotes = !showNotes;
   } else if (e.key === "Escape") {
     stage.classList.remove("on");
-    if (view === "booth") setView("plan");
+    if (control) setView("plan");
     return;
   } else return;
   noteShown();
-  if (view === "booth") publishLive();
+  if (control) publishLive();
   if (stageOn) paintSlide();
-  if (view === "booth") render();
+  if (control) render();
 });
 
 document.querySelector("#exit-stage").onclick = () => {

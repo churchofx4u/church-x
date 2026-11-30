@@ -11,6 +11,8 @@ These checks make sure the Sunday app still works after a change. They do **not*
 - **CCLI report** — current period table, CSV export, start a new period, export a past period.
 - **Songs** — add a licensed song, paste lyrics with a preview, import SongSelect `.txt` and ChordPro `.cho` files, and put a song on Sunday.
 - **First-run setup** — the welcome wizard (name, theme, sample Sunday).
+- **Volunteer mode** — the big-button screen: current and next slide, Next / Previous / Blank, keyboard and clicker keys, Start projector, and phone and tablet sizes (taps and swipes).
+- **Guided tour** — shows once, Skip and Esc work, it never comes back, it can be replayed from Help, it waits for the setup wizard, and it never stacks with the first-Present usage-note question.
 - **Offline cache** — the service worker registers; with the network off the app still loads; `sw.js` lists every local file the pages use (including `song-import.js`); test files are not in that list.
 
 There is also a small Node check at `test/song-import-test.js` for the paste / SongSelect / ChordPro parsers (no browser needed).
@@ -28,6 +30,8 @@ npm ci
 npx playwright install --with-deps chromium firefox
 npm test
 ```
+
+To run beside another copy of the app, pick a different port: `PORT=4183 npm test`.
 
 That starts a tiny local web server, opens Chromium and Firefox, and runs every test. An HTML report lands in `playwright-report/` if you want to open it with `npm run report`.
 

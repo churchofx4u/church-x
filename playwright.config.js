@@ -1,6 +1,9 @@
 // @ts-check
 const { defineConfig, devices } = require("@playwright/test");
 
+// PORT lets several checkouts run the suite side by side (default 4173).
+const PORT = process.env.PORT || 4173;
+
 module.exports = defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -11,13 +14,13 @@ module.exports = defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: `http://127.0.0.1:${PORT}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure"
   },
   webServer: {
-    command: "npx http-server . -p 4173 -c-1 --silent",
-    url: "http://127.0.0.1:4173",
+    command: `npx http-server . -p ${PORT} -c-1 --silent`,
+    url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000
   },
