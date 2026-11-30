@@ -2788,6 +2788,11 @@ function applyRemoteCommand(data) {
   if (!data || !data.cmd) return;
   const slides = slidesFor(active());
   const cmd = String(data.cmd);
+  if (cmd === "hello") {
+    // A phone just joined: tell it where we are without moving any slide.
+    publishRemoteStatus();
+    return;
+  }
   if (cmd === "next") {
     slideIndex = Math.min(slides.length - 1, slideIndex + 1);
     black = false;
@@ -2889,6 +2894,8 @@ function paintRemotePhone() {
     }).then(() => {
       if (status) status.textContent = "Connected to " + (WwmRemote.roomCode || code).toUpperCase();
       if (pad) pad.classList.remove("hidden");
+      // Ask the laptop for the current slide so the phone shows it right away.
+      WwmRemote.sendCommand("hello").catch(() => {});
     }).catch((err) => {
       if (status) status.textContent = err && err.message ? err.message : "Could not join.";
     });
