@@ -6,6 +6,7 @@ const FIRST_RUN = "churchx.firstRun";
 const UNDO_KEY = "churchx.undo";
 const EDITED_AT = "churchx.editedAt";
 const BACKED_UP_AT = "churchx.backedUpAt";
+const TOUR_KEY = "churchx.tour";
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -97,11 +98,18 @@ function fixtureState(overrides = {}) {
  * Load the app with seeded localStorage so the first-run wizard stays closed
  * and the backup reminder does not cover the UI.
  */
-async function seedAndGoto(page, state = fixtureState(), path = "/index.html") {
+async function seedAndGoto(page, state = fixtureState(), path = "/index.html", opts = {}) {
   await page.addInitScript(
-    ({ key, firstRun, editedAt, undoKey, backedUpAt, packed }) => {
+    ({ key, firstRun, editedAt, undoKey, backedUpAt, packed, tourKey, tour }) => {
       localStorage.setItem(key, packed);
       localStorage.setItem(firstRun, "done");
+      // The guided tour is tested on its own; other tests start with it seen.
+      // Seed it only on the first load, so a reload sees what the app saved.
+      if (!sessionStorage.getItem("tour-seeded") && !location.search.includes("screen=")) {
+        if (tour === null) localStorage.removeItem(tourKey);
+        else localStorage.setItem(tourKey, tour);
+        sessionStorage.setItem("tour-seeded", "1");
+      }
       localStorage.setItem(editedAt, String(Date.now()));
       localStorage.setItem(backedUpAt, String(Date.now()));
       localStorage.removeItem(undoKey);
@@ -112,7 +120,9 @@ async function seedAndGoto(page, state = fixtureState(), path = "/index.html") {
       editedAt: EDITED_AT,
       undoKey: UNDO_KEY,
       backedUpAt: BACKED_UP_AT,
-      packed: JSON.stringify(state)
+      packed: JSON.stringify(state),
+      tourKey: TOUR_KEY,
+      tour: opts.tour === undefined ? "done" : opts.tour
     }
   );
   await page.route("https://gc.zgo.at/**", (route) => route.abort());
@@ -141,6 +151,7 @@ module.exports = {
   UNDO_KEY,
   EDITED_AT,
   BACKED_UP_AT,
+  TOUR_KEY,
   uid,
   fixtureState,
   seedAndGoto,

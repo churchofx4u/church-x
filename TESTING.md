@@ -11,6 +11,8 @@ These checks make sure the Sunday app still works after a change. They do **not*
 - **CCLI report** — current period table, CSV export, start a new period, export a past period.
 - **Songs** — add a licensed song, paste lyrics with a preview, import SongSelect `.txt` and ChordPro `.cho` files, and put a song on Sunday.
 - **First-run setup** — the welcome wizard (name, theme, sample Sunday).
+- **Volunteer mode** — the big-button screen: current and next slide, Next / Previous / Blank, keyboard and clicker keys, Start projector, and phone and tablet sizes (taps and swipes).
+- **Guided tour** — shows once, Skip and Esc work, it never comes back, it can be replayed from Help, it waits for the setup wizard, and it never stacks with the first-Present usage-note question.
 - **Hymn library** — 100+ built-in hymns, each public domain with a recorded source (hymnary.org text page, pre-1930 printed hymnal); the picker search; adding a hymn keeps its source.
 - **Bibles** — WEB, KJV, ASV, BSB and Reina-Valera 1909: each index is public domain with a source URL, John 3:16 loads, the translation picker adds slides labeled with the translation, and only these five folders exist.
 - **Phone remote** — off by default (no Supabase script, no network calls); USB/Bluetooth clicker keys (Page Up / Page Down); and a laptop + phone pair (Pixel 7 and iPhone 13 screen sizes) using a fake Supabase relay, so no keys or internet are needed: join by QR link, Next / Previous / Blank / Go to slide, and the phone shows the current slide.
@@ -31,6 +33,8 @@ npm ci
 npx playwright install --with-deps chromium firefox
 npm test
 ```
+
+To run beside another copy of the app, pick a different port: `PORT=4183 npm test`.
 
 That starts a tiny local web server, opens Chromium and Firefox, and runs every test. An HTML report lands in `playwright-report/` if you want to open it with `npm run report`.
 

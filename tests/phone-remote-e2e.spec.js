@@ -128,6 +128,8 @@ for (const profileName of ["Pixel 7", "iPhone 13"]) {
     await expect(phone.locator("#remote-pad")).toBeVisible();
     // First-run setup guide must not cover the phone remote.
     await expect(phone.locator("#wizard")).toHaveCount(0);
+    // The 2-minute guided tour must not cover the phone remote either.
+    await expect(phone.locator("#tour")).toHaveCount(0);
     // Phone learns the current slide as soon as it joins.
     await expect(phone.locator("#remote-pos")).toContainText(`Slide ${start + 1} / ${total}`);
 

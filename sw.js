@@ -1,4 +1,4 @@
-const CACHE = "church-x-v33";
+const CACHE = "church-x-v34";
 const FILES = [
   "./index.html",
   "./funeral/index.html",
@@ -29,6 +29,7 @@ const FILES = [
   "./bible/rv1909/index.json",
   "./app.js",
   "./onboarding.js",
+  "./volunteer.js",
   "./vendor/qrcode.js",
   "./manifest.webmanifest",
   "./icon.svg",
