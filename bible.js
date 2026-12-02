@@ -1,53 +1,120 @@
-/* Offline Bible loader — World English Bible (public domain). No remote APIs. */
+/* Offline Bible loader — public-domain translations only. No remote APIs, no API keys.
+ * Each translation lives in ./bible/<id>/ (index.json + one JSON file per book) and is
+ * lazy-loaded: the index is precached by sw.js, books are cached on first use. */
 (function (global) {
-  const INDEX_URL = "./bible/web/index.json";
-  const BOOK_BASE = "./bible/web/";
+  const TRANSLATIONS = [
+    { id: "web", label: "WEB", name: "World English Bible", language: "en" },
+    { id: "kjv", label: "KJV", name: "King James Version", language: "en" },
+    { id: "asv", label: "ASV", name: "American Standard Version (1901)", language: "en" },
+    { id: "bsb", label: "BSB", name: "Berean Standard Bible", language: "en" },
+    { id: "rv1909", label: "RV1909", name: "Reina-Valera 1909 (Español)", language: "es" }
+  ];
+  const DEFAULT_ID = "web";
+  const PREF_KEY = "churchx.bibleTranslation";
 
-  let indexPromise = null;
-  let indexData = null;
+  const indexData = Object.create(null);
+  const indexPromises = Object.create(null);
   const bookCache = Object.create(null);
   const bookPromises = Object.create(null);
 
-  function loadIndex() {
-    if (indexData) return Promise.resolve(indexData);
-    if (indexPromise) return indexPromise;
-    indexPromise = fetch(INDEX_URL, { cache: "force-cache" })
+  function known(id) {
+    return TRANSLATIONS.some((t) => t.id === id);
+  }
+
+  function readPref() {
+    try {
+      const v = global.localStorage && global.localStorage.getItem(PREF_KEY);
+      return v && known(v) ? v : DEFAULT_ID;
+    } catch (e) {
+      return DEFAULT_ID;
+    }
+  }
+
+  let current = readPref();
+
+  function resolve(id) {
+    const t = String(id || current || DEFAULT_ID).toLowerCase();
+    return known(t) ? t : DEFAULT_ID;
+  }
+
+  function translationInfo(id) {
+    const t = resolve(id);
+    return TRANSLATIONS.find((x) => x.id === t);
+  }
+
+  function setTranslation(id) {
+    current = resolve(id);
+    try { global.localStorage && global.localStorage.setItem(PREF_KEY, current); } catch (e) { /* private mode */ }
+    return current;
+  }
+
+  function getTranslation() {
+    return current;
+  }
+
+  const WEB_BASE = "./bible/web/";
+
+  function base(id) {
+    const t = resolve(id);
+    return t === "web" ? WEB_BASE : "./bible/" + t + "/";
+  }
+
+  function loadIndex(translationId) {
+    const t = resolve(translationId);
+    if (indexData[t]) return Promise.resolve(indexData[t]);
+    if (indexPromises[t]) return indexPromises[t];
+    indexPromises[t] = fetch(base(t) + "index.json", { cache: "force-cache" })
       .then((r) => {
         if (!r.ok) throw new Error("Could not load Bible index (" + r.status + ")");
         return r.json();
       })
       .then((data) => {
-        indexData = data;
+        indexData[t] = data;
         return data;
       })
       .catch((err) => {
-        indexPromise = null;
+        delete indexPromises[t];
         throw err;
       });
-    return indexPromise;
+    return indexPromises[t];
   }
 
-  function loadBook(bookId) {
+  function loadBook(bookId, translationId) {
+    const t = resolve(translationId);
     const id = String(bookId || "").toLowerCase();
-    if (bookCache[id]) return Promise.resolve(bookCache[id]);
-    if (bookPromises[id]) return bookPromises[id];
-    bookPromises[id] = loadIndex()
+    const key = t + "/" + id;
+    if (bookCache[key]) return Promise.resolve(bookCache[key]);
+    if (bookPromises[key]) return bookPromises[key];
+    bookPromises[key] = loadIndex(t)
       .then((idx) => {
         const meta = (idx.books || []).find((b) => b.id === id);
         if (!meta) throw new Error("Unknown book: " + id);
-        return fetch(BOOK_BASE + meta.file, { cache: "force-cache" }).then((r) => {
+        return fetch(base(t) + meta.file, { cache: "force-cache" }).then((r) => {
           if (!r.ok) throw new Error("Could not load " + meta.name + " (" + r.status + ")");
           return r.json().then((chapters) => {
-            bookCache[id] = { meta, chapters };
-            return bookCache[id];
+            bookCache[key] = { meta, chapters, translation: t };
+            return bookCache[key];
           });
         });
       })
       .catch((err) => {
-        delete bookPromises[id];
+        delete bookPromises[key];
         throw err;
       });
-    return bookPromises[id];
+    return bookPromises[key];
+  }
+
+  /** Fetch every book of a translation so it works with no network later (the service worker caches each file). */
+  function saveForOffline(translationId, onProgress) {
+    const t = resolve(translationId);
+    return loadIndex(t).then((idx) => {
+      const books = idx.books || [];
+      let done = 0;
+      return books.reduce((p, b) => p.then(() => loadBook(b.id, t).then(() => {
+        done += 1;
+        if (typeof onProgress === "function") onProgress(done, books.length);
+      })), Promise.resolve()).then(() => books.length);
+    });
   }
 
   function enDashRange(a, b) {
@@ -63,7 +130,8 @@
     return bookName + " " + ch + ":" + enDashRange(a, b);
   }
 
-  /** Build body text with verse numbers; blank line every `group` verses for slide splits. */
+  /** Build body text with verse numbers; blank line every `group` verses for slide splits.
+   *  Verses a translation leaves out (e.g. BSB Matthew 17:21) are skipped. */
   function passageBody(chapters, chapter, fromVerse, toVerse, group) {
     const ch = String(chapter);
     const map = chapters[ch];
@@ -74,26 +142,36 @@
     let count = 0;
     for (let v = a; v <= b; v++) {
       const text = map[String(v)];
-      if (text == null) throw new Error("Verse " + chapter + ":" + v + " not found");
+      if (text == null) continue;
       lines.push(v + "  " + text);
       count += 1;
       if (group > 0 && count % group === 0 && v < b) lines.push("");
     }
+    if (!count) throw new Error("Verse " + chapter + ":" + a + " not found");
+    while (lines.length && lines[lines.length - 1] === "") lines.pop();
     return lines.join("\n");
   }
 
+  /** Highest verse number in a chapter. */
   function verseCount(chapters, chapter) {
     const map = chapters[String(chapter)];
     if (!map) return 0;
-    return Object.keys(map).length;
+    return Object.keys(map).reduce((m, k) => Math.max(m, Number(k) || 0), 0);
   }
 
   global.WwmBible = {
+    translations: TRANSLATIONS.slice(),
+    translationInfo,
+    setTranslation,
+    getTranslation,
     loadIndex,
     loadBook,
+    saveForOffline,
     formatRef,
     passageBody,
     verseCount,
-    translationLabel: "WEB"
+    get translationLabel() {
+      return translationInfo(current).label;
+    }
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -96,6 +96,10 @@ test.describe("Offline cache (service worker)", () => {
       }, { timeout: 20_000 })
       .toBe("registered");
 
+    // Wait until the worker has finished installing (it precaches the app shell,
+    // hymns.js and the Bible indexes) so the reload is not racing activation.
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+
     // Reload once while online so the SW can take control.
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector("nav button[data-view='plan']");
