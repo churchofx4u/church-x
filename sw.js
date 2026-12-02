@@ -18,8 +18,15 @@ const FILES = [
   "./styles.css",
   "./config.js",
   "./song-import.js",
+  "./remote.js",
+  "./vendor/supabase.js",
   "./bible.js",
+  "./hymns.js",
   "./bible/web/index.json",
+  "./bible/kjv/index.json",
+  "./bible/asv/index.json",
+  "./bible/bsb/index.json",
+  "./bible/rv1909/index.json",
   "./app.js",
   "./onboarding.js",
   "./volunteer.js",
@@ -67,7 +74,7 @@ self.addEventListener("fetch", (event) => {
       caches.open(CACHE).then((cache) => cache.put(event.request, copy));
       return response;
     }).catch(() => {
-      if (url.pathname.endsWith("index.html") || url.search.includes("screen=house") || url.search.includes("screen=stage") || url.search.includes("screen=lower")) return caches.match("./index.html");
+      if (url.pathname.endsWith("index.html") || url.search.includes("screen=house") || url.search.includes("screen=stage") || url.search.includes("screen=remote") || url.search.includes("screen=lower")) return caches.match("./index.html");
       return caches.match(event.request);
     })
   );

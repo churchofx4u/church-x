@@ -1,144 +1,6 @@
-const HYMNS = [
-  {
-    title: "Amazing Grace",
-    author: "John Newton",
-    year: "1779",
-    pd: true,
-    verses: [
-      "Amazing grace! how sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found,\nWas blind, but now I see.",
-      "'Twas grace that taught my heart to fear,\nAnd grace my fears relieved;\nHow precious did that grace appear\nThe hour I first believed!",
-      "Through many dangers, toils, and snares,\nI have already come;\n'Tis grace hath brought me safe thus far,\nAnd grace will lead me home.",
-      "When we've been there ten thousand years,\nBright shining as the sun,\nWe've no less days to sing God's praise\nThan when we'd first begun."
-    ]
-  },
-  {
-    title: "Holy, Holy, Holy",
-    author: "Reginald Heber",
-    year: "1826",
-    pd: true,
-    verses: [
-      "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to thee.\nHoly, holy, holy! Merciful and mighty!\nGod in three Persons, blessed Trinity!",
-      "Holy, holy, holy! All the saints adore thee,\nCasting down their golden crowns around the glassy sea.\nCherubim and seraphim falling down before thee,\nWhich wert, and art, and evermore shalt be.",
-      "Holy, holy, holy! Lord God Almighty!\nAll thy works shall praise thy name, in earth and sky and sea.\nHoly, holy, holy! Merciful and mighty!\nGod in three Persons, blessed Trinity!"
-    ]
-  },
-  {
-    title: "It Is Well with My Soul",
-    author: "Horatio G. Spafford",
-    year: "1873",
-    pd: true,
-    verses: [
-      "When peace, like a river, attendeth my way,\nWhen sorrows like sea billows roll;\nWhatever my lot, thou hast taught me to say,\nIt is well, it is well with my soul.",
-      "My sin—oh, the bliss of this glorious thought—\nMy sin, not in part, but the whole,\nIs nailed to the cross, and I bear it no more.\nPraise the Lord, praise the Lord, O my soul!",
-      "And Lord, haste the day when my faith shall be sight,\nThe clouds be rolled back as a scroll;\nThe trump shall resound, and the Lord shall descend,\nEven so, it is well with my soul."
-    ]
-  },
-  {
-    title: "Come, Thou Fount",
-    author: "Robert Robinson",
-    year: "1758",
-    pd: true,
-    verses: [
-      "Come, thou Fount of every blessing,\nTune my heart to sing thy grace.\nStreams of mercy, never ceasing,\nCall for songs of loudest praise.",
-      "Jesus sought me when a stranger,\nWandering from the fold of God.\nHe, to rescue me from danger,\nInterposed his precious blood.",
-      "O to grace how great a debtor\nDaily I'm constrained to be!\nLet thy goodness, like a fetter,\nBind my wandering heart to thee."
-    ]
-  },
-  {
-    title: "Blessed Assurance",
-    author: "Fanny J. Crosby",
-    year: "1873",
-    pd: true,
-    verses: [
-      "Blessed assurance, Jesus is mine!\nO what a foretaste of glory divine!\nHeir of salvation, purchase of God,\nBorn of his Spirit, washed in his blood.",
-      "Perfect submission, all is at rest,\nI in my Savior am happy and blest,\nWatching and waiting, looking above,\nFilled with his goodness, lost in his love."
-    ]
-  },
-  {
-    title: "A Mighty Fortress Is Our God",
-    author: "Martin Luther, tr. Frederick H. Hedge",
-    year: "1529 / 1853",
-    pd: true,
-    verses: [
-      "A mighty fortress is our God,\nA bulwark never failing;\nOur helper he, amid the flood\nOf mortal ills prevailing.",
-      "Did we in our own strength confide,\nOur striving would be losing,\nWere not the right Man on our side,\nThe Man of God's own choosing.",
-      "Let goods and kindred go,\nThis mortal life also;\nThe body they may kill:\nGod's truth abideth still.\nHis kingdom is forever."
-    ]
-  },
-  {
-    title: "What a Friend We Have in Jesus",
-    author: "Joseph M. Scriven",
-    year: "1855",
-    pd: true,
-    verses: [
-      "What a friend we have in Jesus,\nAll our sins and griefs to bear!\nWhat a privilege to carry\nEverything to God in prayer!",
-      "Have we trials and temptations?\nIs there trouble anywhere?\nWe should never be discouraged;\nTake it to the Lord in prayer.",
-      "Are we weak and heavy laden,\nCumbered with a load of care?\nPrecious Savior, still our refuge;\nTake it to the Lord in prayer."
-    ]
-  },
-  {
-    title: "Doxology",
-    author: "Thomas Ken",
-    year: "1674",
-    pd: true,
-    verses: [
-      "Praise God, from whom all blessings flow;\nPraise him, all creatures here below;\nPraise him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost. Amen."
-    ]
-  },
-  {
-    title: "Be Thou My Vision",
-    author: "Ancient Irish, tr. Mary E. Byrne / Eleanor H. Hull",
-    year: "1912",
-    pd: true,
-    verses: [
-      "Be thou my vision, O Lord of my heart;\nNaught be all else to me, save that thou art.\nThou my best thought, by day or by night,\nWaking or sleeping, thy presence my light.",
-      "Be thou my wisdom, and thou my true word;\nI ever with thee and thou with me, Lord.\nThou my great Father, I thy true son;\nThou in me dwelling, and I with thee one.",
-      "High King of heaven, my victory won,\nMay I reach heaven's joys, O bright heaven's Sun.\nHeart of my own heart, whatever befall,\nStill be my vision, O Ruler of all."
-    ]
-  },
-  {
-    title: "When I Survey the Wondrous Cross",
-    author: "Isaac Watts",
-    year: "1707",
-    pd: true,
-    verses: [
-      "When I survey the wondrous cross\nOn which the Prince of glory died,\nMy richest gain I count but loss,\nAnd pour contempt on all my pride.",
-      "Forbid it, Lord, that I should boast,\nSave in the death of Christ my God!\nAll the vain things that charm me most,\nI sacrifice them to his blood.",
-      "Were the whole realm of nature mine,\nThat were a present far too small;\nLove so amazing, so divine,\nDemands my soul, my life, my all."
-    ]
-  },
-  {
-    title: "Abide with Me",
-    author: "Henry F. Lyte",
-    year: "1847",
-    pd: true,
-    verses: [
-      "Abide with me: fast falls the eventide;\nThe darkness deepens; Lord, with me abide.\nWhen other helpers fail and comforts flee,\nHelp of the helpless, O abide with me.",
-      "I need thy presence every passing hour.\nWhat but thy grace can foil the tempter's power?\nWho like thyself my guide and stay can be?\nThrough cloud and sunshine, O abide with me.",
-      "Hold thou thy cross before my closing eyes.\nShine through the gloom, and point me to the skies.\nHeaven's morning breaks, and earth's vain shadows flee;\nIn life, in death, O Lord, abide with me."
-    ]
-  },
-  {
-    title: "Hark! the Herald Angels Sing",
-    author: "Charles Wesley",
-    year: "1739",
-    pd: true,
-    verses: [
-      "Hark! the herald angels sing,\n\"Glory to the newborn King;\nPeace on earth, and mercy mild,\nGod and sinners reconciled!\"\nJoyful, all ye nations, rise,\nJoin the triumph of the skies;\nWith th'angelic host proclaim,\n\"Christ is born in Bethlehem!\"\nHark! the herald angels sing,\n\"Glory to the newborn King!\"",
-      "Hail the heaven-born Prince of Peace!\nHail the Sun of Righteousness!\nLight and life to all he brings,\nRisen with healing in his wings.\nMild he lays his glory by,\nBorn that man no more may die,\nBorn to raise the sons of earth,\nBorn to give them second birth.\nHark! the herald angels sing,\n\"Glory to the newborn King!\""
-    ]
-  },
-  {
-    title: "Christ the Lord Is Risen Today",
-    author: "Charles Wesley",
-    year: "1739",
-    pd: true,
-    verses: [
-      "Christ the Lord is risen today, Alleluia!\nSons of men and angels say, Alleluia!\nRaise your joys and triumphs high, Alleluia!\nSing, ye heavens, and earth reply, Alleluia!",
-      "Lives again our glorious King, Alleluia!\nWhere, O death, is now thy sting? Alleluia!\nOnce he died our souls to save, Alleluia!\nWhere thy victory, O grave? Alleluia!"
-    ]
-  }
-];
+// Built-in public-domain hymns live in hymns.js (window.WWM_HYMNS), with a `source` record for
+// each one. See hymns/SOURCES.md. The first 13 keep the original order so templates still work.
+const HYMNS = (typeof window !== "undefined" && Array.isArray(window.WWM_HYMNS)) ? window.WWM_HYMNS : [];
 
 const SCRIPTURES = [
   {
@@ -242,6 +104,25 @@ function hymnByTitle(title) {
   const h = HYMNS.find((x) => x.title === title);
   if (!h) throw new Error("Missing hymn " + title);
   return { id: uid(), type: "hymn", title: h.title, author: h.author, year: h.year, pd: true, ccli: "", verses: h.verses.slice() };
+}
+
+/** A Sunday item for a built-in hymn. Keeps the source note so credits can show where it came from. */
+function hymnItem(h) {
+  const item = { id: uid(), type: "hymn", title: h.title, author: h.author, year: h.year, pd: true, ccli: "", verses: h.verses.slice() };
+  if (h.tune) item.tune = h.tune;
+  if (h.source) item.source = Object.assign({}, h.source);
+  return item;
+}
+
+function hymnSourceLine(h) {
+  if (!h) return "";
+  const parts = [];
+  if (h.author) parts.push("Words: " + h.author + (h.year ? " (" + h.year + ")" : ""));
+  if (h.tune) parts.push("Tune: " + h.tune + (h.tuneComposer ? ", " + h.tuneComposer : "") + (h.tuneYear ? " (" + h.tuneYear + ")" : ""));
+  const src = h.source || {};
+  if (src.printed) parts.push("Source: " + src.printed);
+  else if (src.textPage) parts.push("Source: hymnary.org");
+  return parts.join(" · ") + " · Public domain";
 }
 
 function scriptureByRef(ref) {
@@ -478,6 +359,7 @@ if (!state.activeId) state.activeId = state.services[0].id;
 const screenParam = new URLSearchParams(location.search).get("screen");
 const isHouse = screenParam === "house";
 const isStage = screenParam === "stage";
+const isRemote = screenParam === "remote";
 const isLower = screenParam === "lower" || screenParam === "lowerthirds";
 const LIVE = "churchx.live";
 let view = location.hash === "#welcome" ? "welcome" : "plan";
@@ -493,6 +375,9 @@ let stageMessage = "";
 let countdownEnd = null; // epoch ms, or null
 let stageTheme = "dark"; // dark | light
 let stageClockTimer = null;
+let remoteSessionCode = "";
+let remoteHostBusy = false;
+let remoteHostError = "";
 let lowerWindow = null;
 let lowerBg = "transparent"; // transparent | green
 let preActive = false;
@@ -820,8 +705,10 @@ function planView() {
       </section>
       <section class="card" id="add-panel">
         <h3>Add to this service</h3>
-        <label>Public-domain hymn</label>
-        <select id="hymn-pick">${HYMNS.map((h) => `<option>${h.title}</option>`).join("")}</select>
+        <label for="hymn-pick">Public-domain hymn <small id="hymn-count">(${HYMNS.length} built in)</small></label>
+        <input id="hymn-filter" type="search" placeholder="Search hymns by title, words, or author" autocomplete="off">
+        <select id="hymn-pick">${HYMNS.map((h) => `<option value="${escapeAttr(h.title)}">${escapeText(h.title)}</option>`).join("")}</select>
+        <p id="hymn-source" class="lede" style="font-size:12px;margin-top:6px">${escapeText(hymnSourceLine(HYMNS[0]))}</p>
         <button class="solid" id="add-hymn" style="margin-top:10px">Add hymn</button>
         <label>Scripture reference</label>
         <input id="scripture-ref" placeholder="Romans 8:1–2">
@@ -835,7 +722,9 @@ function planView() {
         <button class="ghost" id="add-scripture" style="margin-top:10px">Add scripture</button>
         <div class="bible-picker" style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(28,23,18,0.12)">
           <h3 style="margin:0 0 8px">Bible (offline)</h3>
-          <p class="lede" style="font-size:13px">World English Bible — public domain. Loads on this computer only; no API keys and no licensed text (not NIV/ESV).</p>
+          <p class="lede" style="font-size:13px">Public-domain translations only: WEB, KJV, ASV, Berean Standard Bible, and Reina-Valera 1909 (Spanish). Loads on this computer only; no API keys and no licensed text (not NIV/ESV).</p>
+          <label for="bible-translation">Translation</label>
+          <select id="bible-translation">${bibleTranslationOptions()}</select>
           <label>Book</label>
           <select id="bible-book"><option value="">Loading books…</option></select>
           <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -845,6 +734,7 @@ function planView() {
           </div>
           <button class="solid" id="add-bible" style="margin-top:10px">Add Bible slides</button>
           <p id="bible-status" class="lede" style="font-size:13px;margin-top:8px"></p>
+          <button class="ghost" id="bible-save-offline" style="margin-top:4px">Save this translation for offline use</button>
         </div>
         <label>Words slide</label>
         <input id="word-title" placeholder="Welcome, prayer, sermon title">
@@ -1422,6 +1312,12 @@ function helpView() {
         </div>
       </section>
       <section class="card">
+        <h3>Phone remote and clicker</h3>
+        <p>Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.</p>
+        <p>When on: during Present, press <b>Start phone remote</b> on the booth. Scan the QR or open the link on a phone on the same internet; a new random room code is made each session.</p>
+        <p><b>No internet?</b> Use a USB or Bluetooth presentation clicker. Arrow keys, Space, <b>Page Down</b> (next), and <b>Page Up</b> (previous) work on the laptop during Present / Rehearse — same as the on-screen buttons. B blanks the screen.</p>
+      </section>
+      <section class="card">
         <h3>Livestream lower-thirds (OBS)</h3>
         <p>1. During Present, open <b>Lower-thirds</b> from Sunday or the booth, or use this page: <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code></p>
         <p>2. In OBS, add a <b>Browser Source</b>. Paste that URL. Width 1920, height 1080 (or your canvas size). Leave “Shutdown source when not visible” off if you want it ready.</p>
@@ -1515,6 +1411,7 @@ function boothView() {
           <p class="lede" style="font-size:13px;margin-top:8px">URL: <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code> · Background: ${lowerBg === "green" ? "green screen" : "transparent"}</p>
         </section>
         ${preserviceControlsHtml()}
+        ${phoneRemoteBoothHtml()}
       </section>
       <section class="card">
         <h3>Run sheet</h3>
@@ -1578,10 +1475,12 @@ function bind() {
   if (byId("import-sunday")) byId("import-sunday").onchange = importSunday;
   if (byId("go-next")) byId("go-next").onclick = () => step(1);
   if (byId("go-back")) byId("go-back").onclick = () => step(-1);
-  if (byId("go-black")) byId("go-black").onclick = () => { black = !black; titleCard = false; publishLive(); render(); };
-  if (byId("go-title")) byId("go-title").onclick = () => { titleCard = !titleCard; black = false; publishLive(); render(); };
+  if (byId("go-black")) byId("go-black").onclick = () => { black = !black; titleCard = false; publishLive(); render(); publishRemoteStatus(); };
+  if (byId("go-title")) byId("go-title").onclick = () => { titleCard = !titleCard; black = false; publishLive(); render(); publishRemoteStatus(); };
   if (byId("open-house")) byId("open-house").onclick = () => { publishLive(); houseWindow = window.open("./index.html?screen=house", "wwm-house"); render(); };
   if (byId("open-stage-display")) byId("open-stage-display").onclick = () => { openStageDisplay(); render(); };
+  if (byId("remote-start")) byId("remote-start").onclick = () => startPhoneRemoteHost();
+  if (byId("remote-stop")) byId("remote-stop").onclick = () => stopPhoneRemoteHost();
   if (byId("open-lower-thirds")) byId("open-lower-thirds").onclick = () => { openLowerThirds(); render(); };
   if (byId("lower-bg-toggle")) byId("lower-bg-toggle").onclick = () => { toggleLowerBg(); render(); };
   if (byId("pre-save")) byId("pre-save").onclick = () => { savePreserviceForm(); fileNote = "Pre-service settings saved with this Sunday."; render(); };
@@ -1657,7 +1556,8 @@ function bind() {
   document.querySelectorAll("[data-down]").forEach((btn) => btn.onclick = () => move(+btn.dataset.down, 1));
   if (byId("add-hymn")) byId("add-hymn").onclick = () => {
     const hymn = HYMNS.find((h) => h.title === byId("hymn-pick").value);
-    active().items.push({ id: uid(), type: "hymn", ...hymn, ccli: "" });
+    if (!hymn) return;
+    active().items.push(hymnItem(hymn));
     save(); render();
   };
   if (byId("scripture-pick")) byId("scripture-pick").onchange = () => {
@@ -1673,6 +1573,14 @@ function bind() {
     active().items.push({ id: uid(), type: "scripture", title, body });
     save(); render();
   };
+  if (byId("hymn-filter")) byId("hymn-filter").oninput = () => filterHymnPicker(byId("hymn-filter").value);
+  if (byId("hymn-pick")) byId("hymn-pick").onchange = () => showHymnSource();
+  if (byId("bible-translation")) byId("bible-translation").onchange = () => {
+    if (typeof WwmBible === "undefined") return;
+    WwmBible.setTranslation(byId("bible-translation").value);
+    fillBibleBookSelect();
+  };
+  if (byId("bible-save-offline")) byId("bible-save-offline").onclick = () => saveBibleOffline();
   if (byId("bible-book")) {
     fillBibleBookSelect();
     byId("bible-book").onchange = () => onBibleBookChange();
@@ -1791,6 +1699,52 @@ function setBibleStatus(msg) {
   if (el) el.textContent = msg || "";
 }
 
+function bibleTranslationOptions() {
+  if (typeof WwmBible === "undefined") return `<option value="web">WEB — World English Bible</option>`;
+  const cur = WwmBible.getTranslation();
+  return WwmBible.translations
+    .map((t) => `<option value="${escapeAttr(t.id)}"${t.id === cur ? " selected" : ""}>${escapeText(t.label + " — " + t.name)}</option>`)
+    .join("");
+}
+
+function hymnSearchText(h) {
+  const words = (h.verses || []).map((v) => (typeof v === "string" ? v : (v && v.body) || "")).join(" ");
+  return (h.title + " " + (h.author || "") + " " + words).toLowerCase();
+}
+
+function filterHymnPicker(query) {
+  const sel = document.getElementById("hymn-pick");
+  if (!sel) return;
+  const q = String(query || "").trim().toLowerCase();
+  const matches = q ? HYMNS.filter((h) => hymnSearchText(h).includes(q)) : HYMNS;
+  const prev = sel.value;
+  sel.innerHTML = matches.length
+    ? matches.map((h) => `<option value="${escapeAttr(h.title)}">${escapeText(h.title)}</option>`).join("")
+    : `<option value="">No hymns match</option>`;
+  if (matches.some((h) => h.title === prev)) sel.value = prev;
+  const count = document.getElementById("hymn-count");
+  if (count) count.textContent = q ? "(" + matches.length + " of " + HYMNS.length + ")" : "(" + HYMNS.length + " built in)";
+  showHymnSource();
+}
+
+function showHymnSource() {
+  const sel = document.getElementById("hymn-pick");
+  const el = document.getElementById("hymn-source");
+  if (!sel || !el) return;
+  el.textContent = hymnSourceLine(HYMNS.find((h) => h.title === sel.value));
+}
+
+function saveBibleOffline() {
+  if (typeof WwmBible === "undefined") return;
+  const t = WwmBible.translationInfo();
+  const btn = document.getElementById("bible-save-offline");
+  if (btn) btn.disabled = true;
+  WwmBible.saveForOffline(t.id, (done, total) => setBibleStatus("Saving " + t.label + " for offline… " + done + " of " + total + " books"))
+    .then((n) => setBibleStatus(t.label + " saved for offline use (" + n + " books)."))
+    .catch((err) => setBibleStatus(err && err.message ? err.message : "Could not save for offline."))
+    .then(() => { if (btn) btn.disabled = false; });
+}
+
 function fillBibleBookSelect() {
   const sel = document.getElementById("bible-book");
   if (!sel || typeof WwmBible === "undefined") return;
@@ -1820,7 +1774,7 @@ function onBibleBookChange() {
   WwmBible.loadBook(sel.value).then((pack) => {
     chInput.max = pack.meta.chapters;
     if (Number(chInput.value) > pack.meta.chapters) chInput.value = 1;
-    setBibleStatus(pack.meta.name + " · " + pack.meta.chapters + " chapters (WEB, offline)");
+    setBibleStatus(pack.meta.name + " · " + pack.meta.chapters + " chapters (" + WwmBible.translationInfo(pack.translation).label + ", offline)");
     onBibleChapterChange();
   }).catch((err) => setBibleStatus(err && err.message ? err.message : "Could not load that book."));
 }
@@ -1863,11 +1817,12 @@ function addBiblePassage() {
     const maxV = WwmBible.verseCount(pack.chapters, chapter);
     fromV = Math.max(1, Math.min(fromV, maxV));
     toV = Math.max(fromV, Math.min(toV, maxV));
-    const title = WwmBible.formatRef(pack.meta.name, chapter, fromV, toV) + " (WEB)";
+    const tr = WwmBible.translationInfo(pack.translation);
+    const title = WwmBible.formatRef(pack.meta.name, chapter, fromV, toV) + " (" + tr.label + ")";
     const body = WwmBible.passageBody(pack.chapters, chapter, fromV, toV, 2);
-    active().items.push({ id: uid(), type: "scripture", title, body });
+    active().items.push({ id: uid(), type: "scripture", title, body, translation: tr.label });
     save();
-    fileNote = "Added " + title + " from the offline World English Bible.";
+    fileNote = "Added " + title + " from the offline " + tr.name + ".";
     setView("plan");
   }).catch((err) => {
     fileNote = err && err.message ? err.message : "Could not add that passage.";
@@ -1957,12 +1912,13 @@ function step(dir) {
   publishLive();
   if (document.querySelector("#stage").classList.contains("on")) paintSlide();
   if (view === "booth" || view === "volunteer") render();
+  publishRemoteStatus();
 }
 
 function noteShown() {
   const slides = slidesFor(active());
   const slide = slides[slideIndex];
-  if (!countingUsage || isHouse || isStage || isLower) return;
+  if (!countingUsage || isHouse || isStage || isRemote || isLower) return;
   if (slide && slide.item && slide.item.type === "hymn" && !logged.has(slide.item.id)) {
     logged.add(slide.item.id);
     ensureUsagePeriod();
@@ -2284,6 +2240,7 @@ function applyLive() {
     }
   }
   showNotes = false;
+  if (isRemote) return;
   if (isLower) paintLowerThirds();
   else if (isStage) paintStageDisplay();
   else paintSlide();
@@ -2730,12 +2687,199 @@ function escapeAttr(value) {
   return escapeText(value).replaceAll('"', "\u0026quot;");
 }
 
+
+function phoneRemoteConfigured() {
+  return typeof WwmRemote !== "undefined" && WwmRemote.configured && WwmRemote.configured();
+}
+
+function remoteJoinUrl(code) {
+  let page = (state.publicUrl || "").trim();
+  if (page) {
+    page = page.replace(/\/?$/, "/") + "index.html";
+  } else {
+    page = location.href.split("?")[0].split("#")[0];
+    if (!/index\.html$/i.test(page)) {
+      const root = page.endsWith("/") ? page : page.replace(/\/[^/]*$/, "/");
+      page = root + "index.html";
+    }
+  }
+  return page + "?screen=remote&room=" + encodeURIComponent(code);
+}
+
+function phoneRemoteBoothHtml() {
+  if (!phoneRemoteConfigured()) {
+    return `
+      <section class="card booth-remote-controls" style="margin-top:14px">
+        <h3>Phone remote</h3>
+        <p class="lede">Off. When Church X enables it in <code>config.js</code> (Supabase URL + anon key), you can pair a phone here. Until then nothing loads Supabase. A USB/Bluetooth clicker still works (arrows / Page Up / Page Down).</p>
+      </section>`;
+  }
+  if (remoteSessionCode) {
+    const url = remoteJoinUrl(remoteSessionCode);
+    const qr = qrDataUrl(url);
+    return `
+      <section class="card booth-remote-controls" style="margin-top:14px">
+        <h3>Phone remote</h3>
+        <p class="lede">Phone joins this room. New code each time you start.</p>
+        <div class="remote-code-big">${escapeText(remoteSessionCode)}</div>
+        ${qr ? `<img class="remote-qr" alt="QR code for phone remote" src="${qr}">` : ""}
+        <p class="lede" style="font-size:13px;word-break:break-all"><code style="user-select:all">${escapeText(url)}</code></p>
+        <button class="ghost" id="remote-stop">Stop remote</button>
+        ${remoteHostError ? `<p class="lede">${escapeText(remoteHostError)}</p>` : ""}
+      </section>`;
+  }
+  return `
+    <section class="card booth-remote-controls" style="margin-top:14px">
+      <h3>Phone remote</h3>
+      <p class="lede">Pair a phone over Supabase Realtime (broadcast only). Or use a USB/Bluetooth clicker with no internet.</p>
+      <button class="solid" id="remote-start"${remoteHostBusy ? " disabled" : ""}>${remoteHostBusy ? "Starting…" : "Start phone remote"}</button>
+      ${remoteHostError ? `<p class="lede">${escapeText(remoteHostError)}</p>` : ""}
+    </section>`;
+}
+
+function applyRemoteCommand(data) {
+  if (isHouse || isStage || isRemote || isLower) return;
+  if (!data || !data.cmd) return;
+  const slides = slidesFor(active());
+  const cmd = String(data.cmd);
+  if (cmd === "hello") {
+    // A phone just joined: tell it where we are without moving any slide.
+    publishRemoteStatus();
+    return;
+  }
+  if (cmd === "next") {
+    slideIndex = Math.min(slides.length - 1, slideIndex + 1);
+    black = false;
+    titleCard = false;
+  } else if (cmd === "prev") {
+    slideIndex = Math.max(0, slideIndex - 1);
+    black = false;
+    titleCard = false;
+  } else if (cmd === "black") {
+    black = !black;
+  } else if (cmd === "goto") {
+    const n = Number(data.index);
+    if (!Number.isFinite(n)) return;
+    slideIndex = Math.max(0, Math.min(slides.length - 1, Math.floor(n) - 1));
+    black = false;
+    titleCard = false;
+  } else return;
+  noteShown();
+  publishLive();
+  if (document.querySelector("#stage") && document.querySelector("#stage").classList.contains("on")) paintSlide();
+  if (view === "booth") render();
+  publishRemoteStatus();
+}
+
+function publishRemoteStatus() {
+  if (typeof WwmRemote === "undefined" || !remoteSessionCode) return;
+  const slides = slidesFor(active());
+  WwmRemote.sendStatus({
+    slideIndex: slideIndex,
+    total: slides.length,
+    black: !!black,
+    title: (titleCard ? churchName() : ((slides[slideIndex] || {}).title || "")),
+    room: remoteSessionCode
+  });
+}
+
+function startPhoneRemoteHost() {
+  if (!phoneRemoteConfigured()) {
+    remoteHostError = "Remote is not configured.";
+    render();
+    return;
+  }
+  remoteHostBusy = true;
+  remoteHostError = "";
+  render();
+  WwmRemote.startHost({ onCommand: applyRemoteCommand }).then((code) => {
+    remoteSessionCode = code;
+    remoteHostBusy = false;
+    remoteHostError = "";
+    publishRemoteStatus();
+    render();
+  }).catch((err) => {
+    remoteHostBusy = false;
+    remoteSessionCode = "";
+    remoteHostError = err && err.message ? err.message : "Could not start remote.";
+    render();
+  });
+}
+
+function stopPhoneRemoteHost() {
+  if (typeof WwmRemote !== "undefined") WwmRemote.leave();
+  remoteSessionCode = "";
+  remoteHostBusy = false;
+  remoteHostError = "";
+  render();
+}
+
+function paintRemotePhone() {
+  const root = document.getElementById("remote-root");
+  if (root) root.hidden = false;
+  document.body.classList.add("remote-mode");
+  document.title = "Phone remote · Worship With Me";
+  const params = new URLSearchParams(location.search);
+  const preset = (params.get("room") || "").toUpperCase();
+  const codeInput = document.getElementById("remote-code");
+  if (codeInput && preset) codeInput.value = preset;
+  const status = document.getElementById("remote-status");
+  const lede = document.getElementById("remote-lede");
+  const pad = document.getElementById("remote-pad");
+  if (!phoneRemoteConfigured()) {
+    if (lede) lede.textContent = "Phone remote is off on this site.";
+    if (status) status.textContent = "Ask Church X to set remoteEnabled and the Supabase URL/anon key in config.js. No Supabase script is loaded while it is off.";
+    return;
+  }
+  if (lede) lede.textContent = "Enter the room code shown on the laptop (or open the QR link).";
+  const join = document.getElementById("remote-join");
+  if (join) join.onclick = () => {
+    const code = (document.getElementById("remote-code") || {}).value || "";
+    if (status) status.textContent = "Connecting…";
+    WwmRemote.joinPhone(code, {
+      onStatus: (info) => {
+        const pos = document.getElementById("remote-pos");
+        if (pos && info) {
+          pos.textContent = info.black
+            ? "Screen blank"
+            : ("Slide " + ((info.slideIndex || 0) + 1) + " / " + (info.total || "?") + (info.title ? (" · " + info.title) : ""));
+        }
+      }
+    }).then(() => {
+      if (status) status.textContent = "Connected to " + (WwmRemote.roomCode || code).toUpperCase();
+      if (pad) pad.classList.remove("hidden");
+      // Ask the laptop for the current slide so the phone shows it right away.
+      WwmRemote.sendCommand("hello").catch(() => {});
+    }).catch((err) => {
+      if (status) status.textContent = err && err.message ? err.message : "Could not join.";
+    });
+  };
+  const bindSend = (id, cmd, extra) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.onclick = () => {
+      WwmRemote.sendCommand(cmd, extra).catch((err) => {
+        if (status) status.textContent = err && err.message ? err.message : "Send failed.";
+      });
+    };
+  };
+  bindSend("remote-next", "next");
+  bindSend("remote-prev", "prev");
+  bindSend("remote-black", "black");
+  const goBtn = document.getElementById("remote-goto-btn");
+  if (goBtn) goBtn.onclick = () => {
+    const n = Number((document.getElementById("remote-goto") || {}).value || 1);
+    WwmRemote.sendCommand("goto", { index: n }).catch(() => {});
+  };
+  if (preset) join && join.click();
+}
+
 document.addEventListener("keydown", (e) => {
-  if (isHouse || isStage || isLower) return;
+  if (isHouse || isStage || isRemote || isLower) return;
   const tag = (e.target && e.target.tagName) || "";
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   const stage = document.querySelector("#stage");
-  const stageOn = stage.classList.contains("on");
+  const stageOn = stage && stage.classList.contains("on");
   const control = view === "booth" || view === "volunteer";
   if (!stageOn && !control) return;
   if (document.getElementById("tour") || document.getElementById("ask-dialog") || document.getElementById("wizard")) return;
@@ -2746,6 +2890,7 @@ document.addEventListener("keydown", (e) => {
     black = false;
     titleCard = false;
   } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+    e.preventDefault();
     slideIndex = Math.max(0, slideIndex - 1);
     black = false;
     titleCard = false;
@@ -2763,6 +2908,7 @@ document.addEventListener("keydown", (e) => {
   if (control) publishLive();
   if (stageOn) paintSlide();
   if (control) render();
+  publishRemoteStatus();
 });
 
 document.querySelector("#exit-stage").onclick = () => {
@@ -2771,9 +2917,11 @@ document.querySelector("#exit-stage").onclick = () => {
   if (badge) badge.classList.add("hidden");
 };
 
-if (!isHouse && !isStage && !isLower && typeof wwmGoatLoad === "function") wwmGoatLoad();
+if (!isHouse && !isStage && !isRemote && !isLower && typeof wwmGoatLoad === "function") wwmGoatLoad();
 
-if (isLower) {
+if (isRemote) {
+  paintRemotePhone();
+} else if (isLower) {
   document.title = "Lower-thirds · Worship With Me";
   const bgParam = new URLSearchParams(location.search).get("bg");
   if (bgParam === "green") lowerBg = "green";

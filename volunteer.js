@@ -275,7 +275,7 @@ function paintTour() {
 
 // First run: show the tour once, after the setup guide (if any) is closed and
 // never on top of Present, Rehearse, the usage-note question, or the guest page.
-if (!isHouse && !isStage && !isLower && !localStorage.getItem(TOUR_KEY)) {
+if (!isHouse && !isStage && !isRemote && !isLower && !localStorage.getItem(TOUR_KEY)) {
   whenOverlaysClear(() => {
     if (!localStorage.getItem(TOUR_KEY)) openTour(false);
   }, { forTour: true });
