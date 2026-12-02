@@ -13,6 +13,7 @@ These checks make sure the Sunday app still works after a change. They do **not*
 - **First-run setup** — the welcome wizard (name, theme, sample Sunday).
 - **Hymn library** — 100+ built-in hymns, each public domain with a recorded source (hymnary.org text page, pre-1930 printed hymnal); the picker search; adding a hymn keeps its source.
 - **Bibles** — WEB, KJV, ASV, BSB and Reina-Valera 1909: each index is public domain with a source URL, John 3:16 loads, the translation picker adds slides labeled with the translation, and only these five folders exist.
+- **Phone remote** — off by default (no Supabase script, no network calls); USB/Bluetooth clicker keys (Page Up / Page Down); and a laptop + phone pair (Pixel 7 and iPhone 13 screen sizes) using a fake Supabase relay, so no keys or internet are needed: join by QR link, Next / Previous / Blank / Go to slide, and the phone shows the current slide.
 - **Offline cache** — the service worker registers; with the network off the app still loads; `sw.js` lists every local file the pages use (including `song-import.js`); test files are not in that list.
 
 There is also a small Node check at `test/song-import-test.js` for the paste / SongSelect / ChordPro parsers (no browser needed).
@@ -55,5 +56,5 @@ On every pull request and every push to `main`, GitHub runs the same suite. If i
 
 - Tests run in **Chromium** and **Firefox**.
 - Offline reload is checked with a real offline navigation in Chromium. The test waits for `navigator.serviceWorker.ready` before reloading, because the worker now precaches more (hymns.js and five Bible indexes) and a reload during install could race activation. In Firefox, Playwright blocks navigations when offline (`NS_ERROR_OFFLINE`) even with a service worker, so that browser checks that Cache Storage still holds a working app shell instead.
-- The Rehearse button currently shares `id="stage"` with the projector overlay. The Rehearse CCLI test still verifies that practice runs do not write to the log.
+- The Rehearse button uses `id="rehearse"`; the projector overlay keeps `id="stage"`.
 

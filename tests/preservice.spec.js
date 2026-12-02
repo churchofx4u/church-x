@@ -101,7 +101,7 @@ test.describe("Pre-service countdown and announcement loop", () => {
     expect(screen).toMatch(/\d+:\d{2}/);
   });
 
-  test("service worker cache is v31", async ({ request }) => {
+  test("service worker cache is v33", async ({ request }) => {
     const res = await request.get("/sw.js");
     const body = await res.text();
     expect(body).toContain("church-x-v33");

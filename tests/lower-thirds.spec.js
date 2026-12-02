@@ -4,7 +4,7 @@ const { fixtureState, seedAndGoto, uid } = require("./helpers");
 const LIVE = "churchx.live";
 
 test.describe("Livestream lower-thirds (OBS)", () => {
-  test("service worker cache is v31 and offline fallback includes screen=lower", async ({ request }) => {
+  test("service worker cache is v33 and offline fallback includes screen=lower", async ({ request }) => {
     const body = await (await request.get("/sw.js")).text();
     expect(body).toContain("church-x-v33");
     expect(body).toContain("screen=lower");
