@@ -33,52 +33,52 @@ function volunteerView() {
   const slides = slidesFor(service);
   const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
   const current = titleCard
-    ? { title: churchName(), body: service.name, kicker: "Title" }
-    : (slides[index] || { title: "No slides yet", body: "Add songs or words on Sunday." });
+    ? { title: churchName(), body: service.name, kicker: tl("Title") }
+    : (slides[index] || { title: tl("No slides yet"), body: tl("Add songs or words on Sunday.") });
   const next = slides[index + 1];
   const presenting = countingUsage;
   const blocked = presenting && (!houseWindow || houseWindow.closed);
   let projector;
-  if (!presenting) projector = `<button type="button" class="solid vol-small" id="vol-present">Start projector</button>`;
-  else if (blocked) projector = `<button type="button" class="solid vol-small" id="open-house">Open projector</button>`;
-  else projector = `<span class="vol-status">Projector is on</span>`;
+  if (!presenting) projector = `<button type="button" class="solid vol-small" id="vol-present">${tl("Start projector")}</button>`;
+  else if (blocked) projector = `<button type="button" class="solid vol-small" id="open-house">${tl("Open projector")}</button>`;
+  else projector = `<span class="vol-status">${tl("Projector is on")}</span>`;
   return `
     <div class="vol" id="volunteer">
       <header class="vol-bar">
         <div class="vol-title">
-          <b>Volunteer mode</b>
+          <b>${tl("Volunteer mode")}</b>
           <span>${escapeText(service.name)}${service.date ? " · " + escapeText(service.date) : ""}</span>
         </div>
         <div class="row vol-bar-actions">
           ${projector}
-          <button type="button" class="ghost vol-small" id="vol-exit">Exit</button>
+          <button type="button" class="ghost vol-small" id="vol-exit">${tl("Exit")}</button>
         </div>
       </header>
-      ${presenting ? "" : `<p class="vol-hint">Press <b>Start projector</b> to put the slides on the big screen. You can practice the buttons here first.</p>`}
+      ${presenting ? "" : `<p class="vol-hint">${tl("Press <b>Start projector</b> to put the slides on the big screen. You can practice the buttons here first.")}</p>`}
       <div class="vol-screens">
         <section class="vol-panel">
-          <div class="vol-label">On screen now</div>
+          <div class="vol-label">${tl("On screen now")}</div>
           <div id="vol-current" class="booth-slide vol-current ${escapeAttr(state.theme || "midnight")} ${black ? "is-blank" : ""}" aria-live="polite">
             ${black
-              ? `<div class="kicker">Blank</div><h2>The screen is blank</h2><p>Press Show slide to bring it back.</p>`
+              ? `<div class="kicker">${tl("Blank")}</div><h2>${tl("The screen is blank")}</h2><p>${tl("Press Show slide to bring it back.")}</p>`
               : `<div class="kicker">${escapeText(current.kicker || churchName())}</div><h2>${escapeText(current.title || "")}</h2><p>${escapeText(current.body || "")}</p>`}
           </div>
         </section>
         <section class="vol-panel vol-panel-next">
-          <div class="vol-label">Up next</div>
+          <div class="vol-label">${tl("Up next")}</div>
           <div id="vol-next" class="vol-next">
             ${next
               ? `<div class="kicker">${escapeText(next.kicker || "")}</div><h3>${escapeText(next.title || "")}</h3><p>${escapeText(next.body || "")}</p>`
-              : `<h3>End of service</h3><p>This is the last slide.</p>`}
+              : `<h3>${tl("End of service")}</h3><p>${tl("This is the last slide.")}</p>`}
           </div>
         </section>
       </div>
       <div class="vol-buttons">
-        <button type="button" class="vol-btn vol-prev" id="vol-prev" ${index === 0 && !titleCard ? "disabled" : ""}><span aria-hidden="true">◀</span> Previous</button>
-        <button type="button" class="vol-btn vol-blank ${black ? "on" : ""}" id="vol-blank" aria-pressed="${black ? "true" : "false"}">${black ? "Show slide" : "Blank"}</button>
-        <button type="button" class="vol-btn vol-go" id="vol-next-btn" ${index >= slides.length - 1 && !titleCard ? "disabled" : ""}>Next <span aria-hidden="true">▶</span></button>
+        <button type="button" class="vol-btn vol-prev" id="vol-prev" ${index === 0 && !titleCard ? "disabled" : ""}><span aria-hidden="true">◀</span> ${tl("Previous")}</button>
+        <button type="button" class="vol-btn vol-blank ${black ? "on" : ""}" id="vol-blank" aria-pressed="${black ? "true" : "false"}">${black ? tl("Show slide") : tl("Blank")}</button>
+        <button type="button" class="vol-btn vol-go" id="vol-next-btn" ${index >= slides.length - 1 && !titleCard ? "disabled" : ""}>${tl("Next")} <span aria-hidden="true">▶</span></button>
       </div>
-      <p class="vol-pos" id="vol-pos">Slide ${slides.length ? index + 1 : 0} of ${slides.length} · Keys: <kbd>→</kbd> or <kbd>Space</kbd> next, <kbd>←</kbd> back, <kbd>B</kbd> blank, <kbd>Esc</kbd> exit. On a touch screen you can also swipe the slide.</p>
+      <p class="vol-pos" id="vol-pos">${tl("Slide {n} of {total}", { n: slides.length ? index + 1 : 0, total: slides.length })} · ${tl("Keys:")} <kbd>→</kbd> ${tl("or")} <kbd>${tl("Space")}</kbd> ${tl("next,")} <kbd>←</kbd> ${tl("back,")} <kbd>${tl("B")}</kbd> ${tl("blank,")} <kbd>${tl("Esc")}</kbd> ${tl("exit.")} ${tl("On a touch screen you can also swipe the slide.")}</p>
     </div>`;
 }
 
@@ -115,40 +115,42 @@ function bindVolunteer() {
 
 /* ---------- Guided tour (about 2 minutes) ---------- */
 
+// tk() marks a step text for translation; it is shown through tl() when the tour is painted.
+const tk = (text) => text;
 const TOUR_STEPS = [
   {
-    title: "A 2-minute tour",
-    body: ["Here is how a Sunday works in Worship With Me, one step at a time. It takes about two minutes.", "You can skip it now and replay it any time from Help."],
+    title: tk("A 2-minute tour"),
+    body: [tk("Here is how a Sunday works in Worship With Me, one step at a time. It takes about two minutes."), tk("You can skip it now and replay it any time from Help.")],
     first: true
   },
   {
     target: "nav button[data-view='plan']",
-    title: "1. Sunday is your order of service",
-    body: ["Pick or create a Sunday here. Each song, Bible passage, and words slide becomes slides on the projector, in order. Use Up and Down to move things."]
+    title: tk("1. Sunday is your order of service"),
+    body: [tk("Pick or create a Sunday here. Each song, Bible passage, and words slide becomes slides on the projector, in order. Use Up and Down to move things.")]
   },
   {
     target: "#add-panel",
-    title: "2. Add songs and scripture",
-    body: ["Choose a public-domain hymn, pick a Bible passage (it works offline), or type a words slide for the welcome or sermon title. Your own songs live on the Songs tab."]
+    title: tk("2. Add songs and scripture"),
+    body: [tk("Choose a public-domain hymn, pick a Bible passage (it works offline), or type a words slide for the welcome or sermon title. Your own songs live on the Songs tab.")]
   },
   {
     target: "#present",
-    title: "3. Present puts it on the projector",
-    body: ["Present opens a second window. Drag it onto the projector and make it full screen. This laptop keeps the controls.", "The very first time, it asks one quick yes-or-no question about a usage note. Answer once and it will not ask again."]
+    title: tk("3. Present puts it on the projector"),
+    body: [tk("Present opens a second window. Drag it onto the projector and make it full screen. This laptop keeps the controls."), tk("The very first time, it asks one quick yes-or-no question about a usage note. Answer once and it will not ask again.")]
   },
   {
     target: "#volunteer-mode",
-    title: "4. Volunteer mode: just the big buttons",
-    body: ["Hand the laptop or a tablet to a volunteer and open Volunteer mode. They see what is on screen now, what comes next, and big Previous, Next, and Blank buttons. Nothing else to get wrong."]
+    title: tk("4. Volunteer mode: just the big buttons"),
+    body: [tk("Hand the laptop or a tablet to a volunteer and open Volunteer mode. They see what is on screen now, what comes next, and big Previous, Next, and Blank buttons. Nothing else to get wrong.")]
   },
   {
-    title: "5. Keys and clickers",
-    body: ["The right arrow, the space bar, or a presentation clicker moves to the next slide. The left arrow goes back. B blanks the screen. Esc goes back to the order of service.", "Rehearse lets you practice on this one screen, and it never counts for the CCLI log."]
+    title: tk("5. Keys and clickers"),
+    body: [tk("The right arrow, the space bar, or a presentation clicker moves to the next slide. The left arrow goes back. B blanks the screen. Esc goes back to the order of service."), tk("Rehearse lets you practice on this one screen, and it never counts for the CCLI log.")]
   },
   {
     target: "nav button[data-view='help']",
-    title: "6. Help is always here",
-    body: ["Step-by-step Sunday instructions, the setup guide, and this tour are on Help. That's it. You're ready for Sunday."],
+    title: tk("6. Help is always here"),
+    body: [tk("Step-by-step Sunday instructions, the setup guide, and this tour are on Help. That's it. You're ready for Sunday.")],
     last: true
   }
 ];
@@ -250,13 +252,14 @@ function paintTour() {
   box.innerHTML = `
     <div class="tour-spot" hidden></div>
     <section class="card overlay-card tour-card">
-      ${s.first ? "" : `<div class="wizard-dots">${Array.from({ length: counted }, (_, i) => `<span class="${i === tourStep - 1 ? "on" : ""}"></span>`).join("")}<small>Step ${tourStep} of ${counted}</small></div>`}
-      <h2 id="tour-title">${escapeText(s.title)}</h2>
-      ${s.body.map((p) => `<p class="lede">${escapeText(p)}</p>`).join("")}
+      ${s.first ? "" : `<div class="wizard-dots">${Array.from({ length: counted }, (_, i) => `<span class="${i === tourStep - 1 ? "on" : ""}"></span>`).join("")}<small>${tl("Step {n} of {total}", { n: tourStep, total: counted })}</small></div>`}
+      ${s.first ? langSwitchHtml() : ""}
+      <h2 id="tour-title">${escapeText(tl(s.title))}</h2>
+      ${s.body.map((p) => `<p class="lede">${escapeText(tl(p))}</p>`).join("")}
       <div class="row overlay-actions wizard-nav">
         ${s.first
-          ? `<button type="button" class="ghost" id="tour-skip">Skip tour</button><button type="button" class="solid" id="tour-next">Start tour</button>`
-          : `<button type="button" class="ghost" id="tour-back">Back</button><button type="button" class="ghost" id="tour-skip">Skip tour</button><button type="button" class="solid" id="tour-next">${s.last ? "Done" : "Next"}</button>`}
+          ? `<button type="button" class="ghost" id="tour-skip">${tl("Skip tour")}</button><button type="button" class="solid" id="tour-next">${tl("Start tour")}</button>`
+          : `<button type="button" class="ghost" id="tour-back">${tl("Back")}</button><button type="button" class="ghost" id="tour-skip">${tl("Skip tour")}</button><button type="button" class="solid" id="tour-next">${s.last ? tl("Done") : tl("Next")}</button>`}
       </div>
     </section>`;
   const q = (id) => box.querySelector("#" + id);
