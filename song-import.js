@@ -3,15 +3,19 @@
 (function (root) {
   "use strict";
 
-  const SECTION_RE = /^(?:\[)?\s*(verse\s*\d*|v(?:erse)?\s*\d+|chorus|cho|bridge|pre-?chorus|tag|ending|outro|intro|instrumental|interlude|refrain|coda|hook)\s*(?:\])?\s*:?\s*$/i;
+  // Labels go through the app translator when it is loaded (browser); in Node tests they stay English.
+  const L = (en, vars) => (typeof root.tl === "function" ? root.tl(en, vars) : String(en).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)));
+
+  const SECTION_RE = /^(?:\[)?\s*(verse\s*\d*|estrofa\s*\d*|v(?:erse)?\s*\d+|chorus|coro|cho|bridge|puente|pre-?chorus|tag|ending|outro|intro|instrumental|interlude|refrain|coda|hook)\s*(?:\])?\s*:?\s*$/i;
   const BRACKET_SECTION_RE = /^\[([^\]]+)\]\s*$/;
 
   function normalizeLabel(raw) {
     const s = String(raw || "").replace(/^\[|\]$/g, "").replace(/:$/, "").trim();
     if (!s) return "";
-    const m = s.match(/^v(?:erse)?\s*(\d+)$/i);
-    if (m) return "Verse " + m[1];
-    if (/^cho(?:rus)?$/i.test(s)) return "Chorus";
+    const m = s.match(/^(?:v(?:erse)?|estrofa)\s*(\d+)$/i);
+    if (m) return L("Verse {n}", { n: m[1] });
+    if (/^(?:cho(?:rus)?|coro)$/i.test(s)) return L("Chorus");
+    if (/^(?:bridge|puente)$/i.test(s)) return L("Bridge");
     if (/^pre-?chorus$/i.test(s)) return "Pre-Chorus";
     return s.replace(/\b\w/g, (c) => c.toUpperCase());
   }
@@ -62,7 +66,7 @@
   function parsePaste(title, text) {
     const verses = versesFromBlocks(blocksFromText(text));
     return {
-      title: String(title || "").trim() || "Untitled",
+      title: String(title || "").trim() || L("Untitled"),
       author: "",
       ccli: "",
       copyright: "",
@@ -111,7 +115,7 @@
       while (startIdx < mainLines.length && !mainLines[startIdx].trim()) startIdx += 1;
     }
     if (!title) {
-      title = String(filename || "Untitled").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      title = String(filename || L("Untitled")).replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
     }
     const body = mainLines.slice(startIdx).join("\n");
     const verses = versesFromBlocks(blocksFromText(body));
@@ -152,11 +156,11 @@
           if (/©|\(c\)|copyright/i.test(val)) copyright = copyright ? copyright + "\n" + val : val;
           return;
         }
-        if (key === "start_of_chorus" || key === "soc") { flush(); curLabel = "Chorus"; return; }
+        if (key === "start_of_chorus" || key === "soc") { flush(); curLabel = L("Chorus"); return; }
         if (key === "end_of_chorus" || key === "eoc") { flush(); curLabel = ""; return; }
-        if (key === "start_of_verse" || key === "sov") { flush(); curLabel = val ? normalizeLabel(val) : "Verse"; return; }
+        if (key === "start_of_verse" || key === "sov") { flush(); curLabel = val ? normalizeLabel(val) : L("Verse"); return; }
         if (key === "end_of_verse" || key === "eov") { flush(); curLabel = ""; return; }
-        if (key === "start_of_bridge" || key === "sob") { flush(); curLabel = "Bridge"; return; }
+        if (key === "start_of_bridge" || key === "sob") { flush(); curLabel = L("Bridge"); return; }
         if (key === "end_of_bridge" || key === "eob") { flush(); curLabel = ""; return; }
         if (key === "new_song" || key === "ns") { flush(); return; }
         return; // ignore other directives
@@ -174,7 +178,7 @@
       cur.push(line);
     });
     flush();
-    if (!title) title = String(filename || "Untitled").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+    if (!title) title = String(filename || L("Untitled")).replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
     return { title: title, author: author, ccli: ccli, copyright: copyright, pd: false, verses: verses };
   }
 

@@ -12,6 +12,9 @@
   const DEFAULT_ID = "web";
   const PREF_KEY = "churchx.bibleTranslation";
 
+  // Error messages go through the app's translator when it is loaded.
+  const L = (en, vars) => (typeof global.tl === "function" ? global.tl(en, vars) : en.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)));
+
   const indexData = Object.create(null);
   const indexPromises = Object.create(null);
   const bookCache = Object.create(null);
@@ -21,19 +24,29 @@
     return TRANSLATIONS.some((t) => t.id === id);
   }
 
+  // A translation the user picked on purpose is remembered. Until then the default follows the app
+  // language: Reina-Valera 1909 when the app is in Spanish, WEB otherwise. A saved pick always wins.
   function readPref() {
     try {
       const v = global.localStorage && global.localStorage.getItem(PREF_KEY);
-      return v && known(v) ? v : DEFAULT_ID;
+      return v && known(v) ? v : "";
     } catch (e) {
-      return DEFAULT_ID;
+      return "";
     }
   }
 
-  let current = readPref();
+  function defaultId() {
+    return typeof global.wwmLang === "function" && global.wwmLang() === "es" ? "rv1909" : DEFAULT_ID;
+  }
+
+  let picked = readPref();
+
+  function effective() {
+    return picked || defaultId();
+  }
 
   function resolve(id) {
-    const t = String(id || current || DEFAULT_ID).toLowerCase();
+    const t = String(id || effective()).toLowerCase();
     return known(t) ? t : DEFAULT_ID;
   }
 
@@ -43,13 +56,13 @@
   }
 
   function setTranslation(id) {
-    current = resolve(id);
-    try { global.localStorage && global.localStorage.setItem(PREF_KEY, current); } catch (e) { /* private mode */ }
-    return current;
+    picked = resolve(id);
+    try { global.localStorage && global.localStorage.setItem(PREF_KEY, picked); } catch (e) { /* private mode */ }
+    return picked;
   }
 
   function getTranslation() {
-    return current;
+    return effective();
   }
 
   const WEB_BASE = "./bible/web/";
@@ -65,7 +78,7 @@
     if (indexPromises[t]) return indexPromises[t];
     indexPromises[t] = fetch(base(t) + "index.json", { cache: "force-cache" })
       .then((r) => {
-        if (!r.ok) throw new Error("Could not load Bible index (" + r.status + ")");
+        if (!r.ok) throw new Error(L("Could not load Bible index ({status})", { status: r.status }));
         return r.json();
       })
       .then((data) => {
@@ -88,9 +101,9 @@
     bookPromises[key] = loadIndex(t)
       .then((idx) => {
         const meta = (idx.books || []).find((b) => b.id === id);
-        if (!meta) throw new Error("Unknown book: " + id);
+        if (!meta) throw new Error(L("Unknown book: {id}", { id: id }));
         return fetch(base(t) + meta.file, { cache: "force-cache" }).then((r) => {
-          if (!r.ok) throw new Error("Could not load " + meta.name + " (" + r.status + ")");
+          if (!r.ok) throw new Error(L("Could not load {name} ({status})", { name: meta.name, status: r.status }));
           return r.json().then((chapters) => {
             bookCache[key] = { meta, chapters, translation: t };
             return bookCache[key];
@@ -135,7 +148,7 @@
   function passageBody(chapters, chapter, fromVerse, toVerse, group) {
     const ch = String(chapter);
     const map = chapters[ch];
-    if (!map) throw new Error("Chapter " + chapter + " not found");
+    if (!map) throw new Error(L("Chapter {n} not found", { n: chapter }));
     const a = Number(fromVerse);
     const b = Number(toVerse);
     const lines = [];
@@ -147,7 +160,7 @@
       count += 1;
       if (group > 0 && count % group === 0 && v < b) lines.push("");
     }
-    if (!count) throw new Error("Verse " + chapter + ":" + a + " not found");
+    if (!count) throw new Error(L("Verse {ref} not found", { ref: chapter + ":" + a }));
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
     return lines.join("\n");
   }
@@ -171,7 +184,7 @@
     passageBody,
     verseCount,
     get translationLabel() {
-      return translationInfo(current).label;
+      return translationInfo(effective()).label;
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);

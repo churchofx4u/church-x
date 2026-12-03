@@ -27,19 +27,23 @@
           <span id="church-label" role="button" tabindex="0">Your Church</span>
         </div>
       </div>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang-set="en" aria-pressed="true" lang="en">English</button>
+        <button type="button" data-lang-set="es" aria-pressed="false" lang="es">Español</button>
+      </div>
       <nav>
-        <button data-view="plan">Sunday</button>
-        <button data-view="volunteer">Volunteer</button>
-        <button data-view="media">Media</button>
-        <button data-view="songs">Songs</button>
-        <button data-view="run">Run sheet</button>
-        <button data-view="people">New here</button>
-        <button data-view="report">CCLI log</button>
-        <button data-view="setup">Church</button>
-        <button data-view="help">Help</button>
-        <button data-view="about">About</button>
+        <button data-view="plan" data-i18n>Sunday</button>
+        <button data-view="volunteer" data-i18n>Volunteer</button>
+        <button data-view="media" data-i18n>Media</button>
+        <button data-view="songs" data-i18n>Songs</button>
+        <button data-view="run" data-i18n>Run sheet</button>
+        <button data-view="people" data-i18n>New here</button>
+        <button data-view="report" data-i18n>CCLI log</button>
+        <button data-view="setup" data-i18n>Church</button>
+        <button data-view="help" data-i18n>Help</button>
+        <button data-view="about" data-i18n>About</button>
       </nav>
-      <div class="foot">Present opens the projector window. This laptop keeps the run sheet. Arrows move slides. B blacks the screen. T shows the title. Esc leaves.<div class="version" id="version">Version 1.2</div><div class="version"><a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="./licensing.html">Song licensing</a> · <a href="mailto:churchofx4u@gmail.com">Help</a></div></div>
+      <div class="foot"><span data-i18n>Present opens the projector window. This laptop keeps the run sheet. Arrows move slides. B blacks the screen. T shows the title. Esc leaves.</span><div class="version" id="version">Version 1.2</div><div class="version"><a href="./privacy.html" data-i18n>Privacy</a> · <a href="./terms.html" data-i18n>Terms</a> · <a href="./licensing.html" data-i18n>Song licensing</a> · <a href="mailto:churchofx4u@gmail.com" data-i18n>Help</a></div></div>
     </aside>
     <main class="main" id="view"></main>
   </div>
@@ -58,7 +62,7 @@
       <p id="sd-cur-body"></p>
     </section>
     <section id="sd-next" class="sd-next">
-      <div class="sd-next-label">Next</div>
+      <div class="sd-next-label" data-i18n>Next</div>
       <div class="sd-kicker" id="sd-next-kicker"></div>
       <h2 id="sd-next-title"></h2>
       <p id="sd-next-body"></p>
@@ -66,34 +70,38 @@
   </div>
   <div id="remote-root" class="remote-root" hidden>
     <div class="remote-card">
-      <h1>Phone remote</h1>
-      <p class="lede" id="remote-lede">Join the room code from the laptop.</p>
-      <label>Room code</label>
+      <div class="lang-switch lang-switch-inline" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang-set="en" aria-pressed="true" lang="en">English</button>
+        <button type="button" data-lang-set="es" aria-pressed="false" lang="es">Español</button>
+      </div>
+      <h1 data-i18n>Phone remote</h1>
+      <p class="lede" id="remote-lede" data-i18n>Join the room code from the laptop.</p>
+      <label data-i18n>Room code</label>
       <input id="remote-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
-      <button class="solid" id="remote-join" style="margin-top:12px">Join</button>
+      <button class="solid" id="remote-join" style="margin-top:12px" data-i18n>Join</button>
       <p id="remote-status" class="lede"></p>
       <div id="remote-pad" class="remote-pad hidden">
         <p id="remote-pos" class="lede"></p>
         <div class="remote-grid">
-          <button class="ghost" id="remote-prev" type="button">Previous</button>
-          <button class="solid" id="remote-next" type="button">Next</button>
-          <button class="ghost" id="remote-black" type="button">Blank</button>
+          <button class="ghost" id="remote-prev" type="button" data-i18n>Previous</button>
+          <button class="solid" id="remote-next" type="button" data-i18n>Next</button>
+          <button class="ghost" id="remote-black" type="button" data-i18n>Blank</button>
         </div>
-        <label>Go to slide #</label>
+        <label data-i18n>Go to slide #</label>
         <div class="row">
           <input id="remote-goto" type="number" min="1" step="1" value="1" style="max-width:100px">
-          <button class="ghost" id="remote-goto-btn" type="button">Go</button>
+          <button class="ghost" id="remote-goto-btn" type="button" data-i18n>Go</button>
         </div>
       </div>
     </div>
   </div>
   <div id="stage" class="stage">
     <div id="screen" class="slide"></div>
-    <div id="rehearse-badge" class="rehearse-badge hidden" role="status">Rehearsal — not counted for CCLI</div>
+    <div id="rehearse-badge" class="rehearse-badge hidden" role="status" data-i18n>Rehearsal — not counted for CCLI</div>
     <div id="notes" class="notes"></div>
     <div class="stage-bar">
       <span id="pos"></span>
-      <button class="ghost" id="exit-stage">Exit</button>
+      <button class="ghost" id="exit-stage" data-i18n>Exit</button>
     </div>
   </div>
   <div id="lower-thirds" class="lower-thirds" hidden>
@@ -105,10 +113,12 @@
     </div>
     <div class="lt-controls" id="lt-controls">
       <button type="button" class="ghost" id="lt-bg-toggle">Green screen</button>
-      <span class="lt-hint">OBS Browser Source · stays in sync with Present</span>
+      <span class="lt-hint" data-i18n>OBS Browser Source · stays in sync with Present</span>
     </div>
   </div>
   <script src="./vendor/qrcode.js"></script>
+  <script src="./i18n-es.js"></script>
+  <script src="./i18n.js"></script>
   <script src="./config.js"></script>
   <script src="./song-import.js"></script>
   <script src="./remote.js"></script>
