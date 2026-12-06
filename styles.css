@@ -721,3 +721,15 @@ body.volunteer-on .main { max-width: none; padding: 16px clamp(12px, 3vw, 32px) 
   .tour-spot { transition: none; }
   .tour-card.tour-in { animation: none; }
 }
+
+/* Language switch: English / Español */
+.lang-switch { display: flex; gap: 6px; margin: 0 0 14px; }
+.lang-switch button {
+  flex: 1; min-height: 36px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(196, 163, 106, 0.55); background: transparent; color: inherit; font: inherit; font-size: 13px;
+}
+.lang-switch button[aria-pressed="true"] { background: #c4a36a; color: #14110e; border-color: #c4a36a; font-weight: 600; }
+.lang-switch button:focus-visible { outline: 2px solid #c4a36a; outline-offset: 2px; }
+.lang-switch-inline { max-width: 260px; margin-bottom: 12px; }
+.overlay-card .lang-switch button, .remote-card .lang-switch button { color: var(--ink, #1c1712); }
+.overlay-card .lang-switch button[aria-pressed="true"], .remote-card .lang-switch button[aria-pressed="true"] { color: #14110e; }

@@ -53,13 +53,13 @@ function uid() {
 function sampleService() {
   return {
     id: uid(),
-    name: "Sunday gathering",
+    name: tl("Sunday gathering"),
     date: new Date().toISOString().slice(0, 10),
     items: [
-      { id: uid(), type: "word", title: "Welcome", body: "We are glad you are here." },
+      { id: uid(), type: "word", title: tl("Welcome"), body: tl("We are glad you are here.") },
       { id: uid(), type: "hymn", title: "Amazing Grace", author: "John Newton", year: "1779", pd: true, ccli: "", verses: HYMNS[0].verses },
       { id: uid(), type: "scripture", title: "Psalm 23:1–6", body: SCRIPTURES[0].text },
-      { id: uid(), type: "word", title: "Sermon", body: "Title goes here.\nText: Psalm 23" },
+      { id: uid(), type: "word", title: tl("Sermon"), body: tl("Title goes here.\nText: Psalm 23") },
       { id: uid(), type: "hymn", title: "Doxology", author: "Thomas Ken", year: "1674", pd: true, ccli: "", verses: HYMNS[7].verses },
       { id: uid(), type: "scripture", title: "Numbers 6:24–26", body: SCRIPTURES[2].text }
     ]
@@ -75,29 +75,29 @@ function sampleSunday() {
   const verse = (i) => ({ id: uid(), type: "scripture", title: SCRIPTURES[i].ref, body: SCRIPTURES[i].text });
   return {
     id: uid(),
-    name: "Sample Sunday",
+    name: tl("Sample Sunday"),
     date: new Date().toISOString().slice(0, 10),
     items: [
-      word("Welcome", "Good morning, and welcome.\nWe are glad you are here."),
-      word("Call to worship", "This is the day which the Lord hath made;\nwe will rejoice and be glad in it.\nPsalm 118:24"),
+      word(tl("Welcome"), tl("Good morning, and welcome.\nWe are glad you are here.")),
+      word(tl("Call to worship"), tl("This is the day which the Lord hath made;\nwe will rejoice and be glad in it.\nPsalm 118:24")),
       hymn("Holy, Holy, Holy"),
       hymn("Come, Thou Fount"),
-      word("Prayer", "Let us pray."),
+      word(tl("Prayer"), tl("Let us pray.")),
       verse(0),
-      word("Sermon", "The Lord Is My Shepherd\nPsalm 23"),
+      word(tl("Sermon"), tl("The Lord Is My Shepherd\nPsalm 23")),
       hymn("It Is Well with My Soul"),
-      word("Offering", "We give with glad and generous hearts.\nGiving cards are at the back, or give online."),
+      word(tl("Offering"), tl("We give with glad and generous hearts.\nGiving cards are at the back, or give online.")),
       hymn("Doxology"),
-      word("Announcements", "Coffee and fellowship after the service.\nNew here? Stop by the welcome table."),
+      word(tl("Announcements"), tl("Coffee and fellowship after the service.\nNew here? Stop by the welcome table.")),
       verse(2),
-      word("Go in peace", "Thank you for worshiping with us.")
+      word(tl("Go in peace"), tl("Thank you for worshiping with us."))
     ],
-    roles: { greeter: "Greeter at the front door", sound: "Sound desk", slides: "Slides on this laptop", prayer: "Opening prayer", preacher: "Pastor", notes: "Doors open 30 minutes before. Black the screen during prayer." }
+    roles: { greeter: tl("Greeter at the front door"), sound: tl("Sound desk"), slides: tl("Slides on this laptop"), prayer: tl("Opening prayer"), preacher: tl("Pastor"), notes: tl("Doors open 30 minutes before. Black the screen during prayer.") }
   };
 }
 
 function blankService() {
-  return { id: uid(), name: "Sunday gathering", date: new Date().toISOString().slice(0, 10), items: [] };
+  return { id: uid(), name: tl("Sunday gathering"), date: new Date().toISOString().slice(0, 10), items: [] };
 }
 
 function hymnByTitle(title) {
@@ -164,7 +164,7 @@ function copyLastSunday() {
   if (!src) return null;
   const copy = {
     id: uid(),
-    name: src.name || "Sunday gathering",
+    name: src.name || tl("Sunday gathering"),
     date: nextSundayDate(src.date || new Date().toISOString().slice(0, 10)),
     items: cloneServiceItems(src.items)
   };
@@ -184,71 +184,71 @@ function builtinTemplateDefs() {
   return [
     {
       id: "builtin-communion",
-      name: "Communion Sunday",
+      name: tl("Communion Sunday"),
       builtin: true,
       build: () => ({
-        name: "Communion Sunday",
+        name: tl("Communion Sunday"),
         items: [
-          wordSlide("Welcome", "Welcome. Today we gather at the Lord's table."),
-          wordSlide("Call to worship", "O taste and see that the Lord is good:\nblessed is the man that trusteth in him.\nPsalm 34:8"),
+          wordSlide(tl("Welcome"), tl("Welcome. Today we gather at the Lord's table.")),
+          wordSlide(tl("Call to worship"), tl("O taste and see that the Lord is good:\nblessed is the man that trusteth in him.\nPsalm 34:8")),
           hymnByTitle("Holy, Holy, Holy"),
           hymnByTitle("When I Survey the Wondrous Cross"),
-          wordSlide("Prayer", "Let us pray."),
+          wordSlide(tl("Prayer"), tl("Let us pray.")),
           scriptureByRef("1 Corinthians 11:23–26"),
-          wordSlide("Sermon", "In Remembrance of Me\n1 Corinthians 11"),
-          wordSlide("The Lord's Supper", "The bread and the cup.\nThis do in remembrance of me."),
+          wordSlide(tl("Sermon"), tl("In Remembrance of Me\n1 Corinthians 11")),
+          wordSlide(tl("The Lord's Supper"), tl("The bread and the cup.\nThis do in remembrance of me.")),
           hymnByTitle("Amazing Grace"),
           hymnByTitle("Doxology"),
           scriptureByRef("Numbers 6:24–26"),
-          wordSlide("Go in peace", "Thanks be to God.")
+          wordSlide(tl("Go in peace"), tl("Thanks be to God."))
         ],
-        roles: { greeter: "", sound: "", slides: "", prayer: "", preacher: "", notes: "Prepare the table before the service. Black the screen during the supper." }
+        roles: { greeter: "", sound: "", slides: "", prayer: "", preacher: "", notes: tl("Prepare the table before the service. Black the screen during the supper.") }
       })
     },
     {
       id: "builtin-funeral",
-      name: "Funeral or memorial",
+      name: tl("Funeral or memorial"),
       builtin: true,
       build: () => ({
-        name: "Funeral or memorial",
+        name: tl("Funeral or memorial"),
         items: [
-          wordSlide("Welcome", "We gather to remember and to commend our loved one to the Lord."),
+          wordSlide(tl("Welcome"), tl("We gather to remember and to commend our loved one to the Lord.")),
           hymnByTitle("Abide with Me"),
           scriptureByRef("Psalm 23:1–6"),
           scriptureByRef("John 14:1–3"),
           hymnByTitle("Amazing Grace"),
-          wordSlide("Remembrance", "A time to share memories."),
-          wordSlide("Message", "Title goes here."),
+          wordSlide(tl("Remembrance"), tl("A time to share memories.")),
+          wordSlide(tl("Message"), tl("Title goes here.")),
           hymnByTitle("It Is Well with My Soul"),
           scriptureByRef("Psalm 46:1–2"),
           scriptureByRef("Numbers 6:24–26"),
-          wordSlide("Commendation", "Into your hands, O Lord, we commend your servant.")
+          wordSlide(tl("Commendation"), tl("Into your hands, O Lord, we commend your servant."))
         ],
-        roles: { greeter: "", sound: "", slides: "", prayer: "", preacher: "", notes: "Keep the order gentle. Black the screen during prayer." }
+        roles: { greeter: "", sound: "", slides: "", prayer: "", preacher: "", notes: tl("Keep the order gentle. Black the screen during prayer.") }
       })
     },
     {
       id: "builtin-holiday",
-      name: "Christmas / Easter holiday",
+      name: tl("Christmas / Easter holiday"),
       builtin: true,
       build: () => ({
-        name: "Christmas / Easter holiday",
+        name: tl("Christmas / Easter holiday"),
         items: [
-          wordSlide("Welcome", "Welcome. Christ is born — and Christ is risen. Edit this for the day you are celebrating."),
-          wordSlide("Call to worship", "This is the day which the Lord hath made;\nwe will rejoice and be glad in it.\nPsalm 118:24"),
+          wordSlide(tl("Welcome"), tl("Welcome. Christ is born — and Christ is risen. Edit this for the day you are celebrating.")),
+          wordSlide(tl("Call to worship"), tl("This is the day which the Lord hath made;\nwe will rejoice and be glad in it.\nPsalm 118:24")),
           hymnByTitle("Hark! the Herald Angels Sing"),
           hymnByTitle("Christ the Lord Is Risen Today"),
           scriptureByRef("Luke 2:8–14"),
           scriptureByRef("Matthew 28:1–7"),
-          wordSlide("Prayer", "Let us pray."),
-          wordSlide("Sermon", "Title goes here."),
+          wordSlide(tl("Prayer"), tl("Let us pray.")),
+          wordSlide(tl("Sermon"), tl("Title goes here.")),
           hymnByTitle("Amazing Grace"),
           hymnByTitle("Doxology"),
           scriptureByRef("John 3:16–17"),
           scriptureByRef("Numbers 6:24–26"),
-          wordSlide("Go in peace", "Thanks be to God. Merry Christmas — or He is risen indeed.")
+          wordSlide(tl("Go in peace"), tl("Thanks be to God. Merry Christmas — or He is risen indeed."))
         ],
-        roles: { greeter: "", sound: "", slides: "", prayer: "", preacher: "", notes: "Remove the Christmas or Easter pieces you are not using this Sunday." }
+        roles: { greeter: "", sound: "", slides: "", prayer: "", preacher: "", notes: tl("Remove the Christmas or Easter pieces you are not using this Sunday.") }
       })
     }
   ];
@@ -353,7 +353,7 @@ ensureTemplates();
 // The one place the church name is read. Falls back to a placeholder
 // until the church sets it (first-run guide or the Church screen).
 function churchName() {
-  return (state.churchName || "").trim() || "Your Church";
+  return (state.churchName || "").trim() || tl("Your Church");
 }
 if (!state.activeId) state.activeId = state.services[0].id;
 const screenParam = new URLSearchParams(location.search).get("screen");
@@ -399,7 +399,7 @@ function save() {
     return true;
   } catch (err) {
     if (isQuotaError(err)) {
-      showToast("This browser is out of space", "Export a backup, free some browser storage, then try again.", null);
+      showToast(tl("This browser is out of space"), tl("Export a backup, free some browser storage, then try again."), null);
     }
     return false;
   }
@@ -451,7 +451,7 @@ function showToast(title, body, undoLabel) {
   box.setAttribute("role", "status");
   box.innerHTML = `<div><strong>${escapeText(title)}</strong><p>${escapeText(body || "")}</p></div>
     <div class="row">${undoLabel ? `<button class="solid" id="toast-undo">${escapeText(undoLabel)}</button>` : ""}
-    <button class="ghost" id="toast-dismiss">Dismiss</button></div>`;
+    <button class="ghost" id="toast-dismiss">${tl("Dismiss")}</button></div>`;
   document.body.appendChild(box);
   const dismiss = () => { const el = document.getElementById("import-toast"); if (el) el.remove(); };
   box.querySelector("#toast-dismiss").onclick = dismiss;
@@ -463,7 +463,7 @@ function showToast(title, body, undoLabel) {
 function restoreUndo() {
   const packed = readUndo();
   if (!packed) {
-    showToast("Nothing to undo", "There is no previous copy saved in this browser.", null);
+    showToast(tl("Nothing to undo"), tl("There is no previous copy saved in this browser."), null);
     return;
   }
   const current = state;
@@ -478,9 +478,9 @@ function restoreUndo() {
     state = current;
     return;
   }
-  fileNote = "Restored your previous data.";
+  fileNote = tl("Restored your previous data.");
   render();
-  showToast("Previous data restored", "You can undo once more to flip back.", "Undo again");
+  showToast(tl("Previous data restored"), tl("You can undo once more to flip back."), tl("Undo again"));
 }
 
 function cloneServiceFresh(service) {
@@ -547,16 +547,16 @@ function needsBackup() {
 function backupReminder() {
   if (!["plan", "songs", "media", "run", "setup"].includes(view) || !needsBackup()) return "";
   const backed = Number(localStorage.getItem(BACKED_UP_AT) || 0);
-  const when = backed ? "Your last backup was " + Math.floor((Date.now() - backed) / DAY) + " days ago." : "You haven't saved a backup yet.";
+  const when = backed ? tl("Your last backup was {n} days ago.", { n: Math.floor((Date.now() - backed) / DAY) }) : tl("You haven't saved a backup yet.");
   return `
     <aside class="backup-reminder" id="backup-reminder" role="status">
       <div>
-        <strong>Back up your Sunday</strong>
-        <p>${when} Everything lives in this browser only. Export a copy so a cleared browser or a new computer doesn't lose your work.</p>
+        <strong>${tl("Back up your Sunday")}</strong>
+        <p>${when} ${tl("Everything lives in this browser only. Export a copy so a cleared browser or a new computer doesn't lose your work.")}</p>
       </div>
       <div class="row">
-        <button class="solid" id="backup-now">Export Sunday</button>
-        <button class="ghost" id="backup-later" aria-label="Dismiss backup reminder">Remind me later</button>
+        <button class="solid" id="backup-now">${tl("Export Sunday")}</button>
+        <button class="ghost" id="backup-later" aria-label="${escapeAttr(tl("Dismiss backup reminder"))}">${tl("Remind me later")}</button>
       </div>
     </aside>`;
 }
@@ -566,27 +566,36 @@ function setTitle() {
   document.title = name + " · Worship With Me";
 }
 
+function typeLabel(type) {
+  return tl(type);
+}
+
+// The pre-service label is stored in English by default; show it in the chosen language.
+function preLabel(label) {
+  return !label || label === "Service starts in" ? tl("Service starts in") : label;
+}
+
 function active() {
   return state.services.find((s) => s.id === state.activeId) || state.services[0];
 }
 
 function slidesFor(service) {
-  const slides = [{ kind: "title", title: churchName(), body: service.name, kicker: service.date || "Sunday" }];
+  const slides = [{ kind: "title", title: churchName(), body: service.name, kicker: service.date || tl("Sunday") }];
   service.items.forEach((item) => {
     if (item.type === "hymn") {
       slides.push({ kind: "title", title: item.title, body: item.author || "", item });
       (item.verses || []).forEach((verse, i) => {
         const body = typeof verse === "string" ? verse : (verse.body || "");
         const kicker = typeof verse === "string"
-          ? ("Verse " + (i + 1))
-          : (verse.label || ("Verse " + (i + 1)));
+          ? tl("Verse {n}", { n: i + 1 })
+          : (verse.label || tl("Verse {n}", { n: i + 1 }));
         slides.push({ kind: "verse", title: item.title, body: body, kicker: kicker, item });
       });
-      if (!item.pd) slides.push({ kind: "credit", title: item.title, body: creditBody(item), kicker: "Song", item });
+      if (!item.pd) slides.push({ kind: "credit", title: item.title, body: creditBody(item), kicker: tl("Song"), item });
     } else if (item.type === "scripture") {
       const parts = scriptureParts(item.body);
       parts.forEach((part, i) => {
-        slides.push({ kind: "scripture", title: item.title, body: part, kicker: parts.length > 1 ? "Part " + (i + 1) : item.title, item });
+        slides.push({ kind: "scripture", title: item.title, body: part, kicker: parts.length > 1 ? tl("Part {n}", { n: i + 1 }) : item.title, item });
       });
     } else {
       slides.push({ kind: item.type, title: item.title, body: item.body || "", item });
@@ -600,8 +609,8 @@ function creditBody(item) {
   if (item.author) lines.push(item.author);
   if (item.copyright) lines.push(item.copyright);
   else if (item.year) lines.push(String(item.year));
-  if (item.ccli) lines.push("License " + item.ccli);
-  return lines.join("\n") || "Add the copyright line under Songs.";
+  if (item.ccli) lines.push(tl("License {n}", { n: item.ccli }));
+  return lines.join("\n") || tl("Add the copyright line under Songs.");
 }
 
 function setView(next) {
@@ -616,13 +625,13 @@ function render() {
   const nav = document.querySelectorAll("nav button");
   nav.forEach((btn) => btn.classList.toggle("active", btn.dataset.view === view));
   const label = document.querySelector("#church-label");
-  label.textContent = state.churchName ? state.churchName : "Set your church name";
+  label.textContent = state.churchName ? state.churchName : tl("Set your church name");
   label.classList.toggle("unset", !state.churchName);
-  label.title = "Change the church name";
+  label.title = tl("Change the church name");
   label.onclick = () => { setView("setup"); const f = document.getElementById("church-name"); if (f) f.focus(); };
   label.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); label.onclick(); } };
   const versionEl = document.querySelector("#version");
-  if (versionEl) versionEl.textContent = "Version " + VERSION;
+  if (versionEl) versionEl.textContent = tl("Version {n}", { n: VERSION });
   setTitle();
   if (view === "plan") root.innerHTML = planView();
   if (view === "media") root.innerHTML = mediaView();
@@ -647,29 +656,29 @@ function planView() {
   const items = service.items.map((item, i) => `
     <div class="item">
       <div>
-        <strong>${item.title || "Untitled"}</strong>
-        <div><small>${item.type}${item.pd ? " · public domain" : ""}${item.ccli ? " · CCLI " + item.ccli : ""}</small></div>
+        <strong>${item.title || tl("Untitled")}</strong>
+        <div><small>${typeLabel(item.type)}${item.pd ? " · " + tl("public domain") : ""}${item.ccli ? " · CCLI " + item.ccli : ""}</small></div>
       </div>
       <div class="row">
-        <button class="ghost" data-up="${i}" ${i === 0 ? "disabled" : ""}>Up</button>
-        <button class="ghost" data-down="${i}" ${i === service.items.length - 1 ? "disabled" : ""}>Down</button>
-        <button class="ghost" data-del="${i}">Remove</button>
+        <button class="ghost" data-up="${i}" ${i === 0 ? "disabled" : ""}>${tl("Up")}</button>
+        <button class="ghost" data-down="${i}" ${i === service.items.length - 1 ? "disabled" : ""}>${tl("Down")}</button>
+        <button class="ghost" data-del="${i}">${tl("Remove")}</button>
       </div>
     </div>`).join("");
   return `
     <div class="top">
       <div>
-        <h1>Sunday</h1>
-        <p class="lede">Build the order here. Present opens the lyrics on the projector and leaves this laptop on the run sheet. Rehearse practices here without counting for CCLI. <a href="./for-churches.html">For another church</a></p>
+        <h1>${tl("Sunday")}</h1>
+        <p class="lede">${tl("Build the order here. Present opens the lyrics on the projector and leaves this laptop on the run sheet. Rehearse practices here without counting for CCLI.")} <a href="./for-churches.html">${tl("For another church")}</a></p>
       </div>
       <div class="row">
-        <button class="solid" id="present">Present</button>
-        <button class="ghost" id="volunteer-mode" title="Big Next, Previous and Blank buttons for whoever runs the slides">Volunteer mode</button>
-        <button class="ghost" id="open-stage-display">Stage display</button>
-        <button class="ghost" id="open-lower-thirds" title="OBS Browser Source lower-thirds">Lower-thirds</button>
-        <button class="ghost" id="rehearse" title="Practice on this screen. Does not add to the CCLI log.">Rehearse</button>
-        <button class="ghost" id="export-sunday">Export Sunday</button>
-        <label class="ghost file-btn">Import Sunday<input id="import-sunday" type="file" accept="application/json"></label>
+        <button class="solid" id="present">${tl("Present")}</button>
+        <button class="ghost" id="volunteer-mode" title="${escapeAttr(tl("Big Next, Previous and Blank buttons for whoever runs the slides"))}">${tl("Volunteer mode")}</button>
+        <button class="ghost" id="open-stage-display">${tl("Stage display")}</button>
+        <button class="ghost" id="open-lower-thirds" title="${escapeAttr(tl("OBS Browser Source lower-thirds"))}">${tl("Lower-thirds")}</button>
+        <button class="ghost" id="rehearse" title="${escapeAttr(tl("Practice on this screen. Does not add to the CCLI log."))}">${tl("Rehearse")}</button>
+        <button class="ghost" id="export-sunday">${tl("Export Sunday")}</button>
+        <label class="ghost file-btn">${tl("Import Sunday")}<input id="import-sunday" type="file" accept="application/json"></label>
       </div>
     </div>
     <p id="file-note" class="lede">${escapeText(fileNote)}</p>
@@ -677,72 +686,72 @@ function planView() {
       <section class="card">
         <div class="row">
           <select id="service-pick">${options}</select>
-          <button class="ghost" id="new-service">New Sunday</button>
-          <button class="ghost" id="copy-last-sunday" title="Create next Sunday from the most recent service. Keeps the order, songs, and roles.">Copy last Sunday</button>
+          <button class="ghost" id="new-service">${tl("New Sunday")}</button>
+          <button class="ghost" id="copy-last-sunday" title="${escapeAttr(tl("Create next Sunday from the most recent service. Keeps the order, songs, and roles."))}">${tl("Copy last Sunday")}</button>
         </div>
-        <label>Service name</label>
+        <label>${tl("Service name")}</label>
         <input id="service-name" value="${escapeAttr(service.name)}">
-        <label>Date</label>
+        <label>${tl("Date")}</label>
         <input id="service-date" type="date" value="${service.date}">
         <div class="row" style="margin-top:12px;flex-wrap:wrap">
-          <button class="ghost" id="save-as-template">Save as template</button>
+          <button class="ghost" id="save-as-template">${tl("Save as template")}</button>
           <select id="template-pick">
-            <option value="">New from template…</option>
-            ${allTemplates().map((t) => `<option value="${escapeAttr(t.id)}">${escapeText(t.name)}${t.builtin ? " (built-in)" : ""}</option>`).join("")}
+            <option value="">${tl("New from template…")}</option>
+            ${allTemplates().map((t) => `<option value="${escapeAttr(t.id)}">${escapeText(t.name)}${t.builtin ? " " + tl("(built-in)") : ""}</option>`).join("")}
           </select>
-          <button class="ghost" id="new-from-template">Use template</button>
+          <button class="ghost" id="new-from-template">${tl("Use template")}</button>
         </div>
         <div id="template-manage" class="template-manage">
-          ${(state.templates || []).length ? `<p class="lede" style="margin-top:10px">Your templates</p>` + state.templates.map((t) => `
+          ${(state.templates || []).length ? `<p class="lede" style="margin-top:10px">${tl("Your templates")}</p>` + state.templates.map((t) => `
             <div class="row template-row">
               <span>${escapeText(t.name)}</span>
-              <button class="ghost" data-rename-template="${escapeAttr(t.id)}">Rename</button>
-              <button class="ghost" data-delete-template="${escapeAttr(t.id)}">Delete</button>
-            </div>`).join("") : `<p class="lede" style="font-size:13px;margin-top:8px">Built-in starters are always available. Save this Sunday as a template to reuse your own order.</p>`}
+              <button class="ghost" data-rename-template="${escapeAttr(t.id)}">${tl("Rename")}</button>
+              <button class="ghost" data-delete-template="${escapeAttr(t.id)}">${tl("Delete")}</button>
+            </div>`).join("") : `<p class="lede" style="font-size:13px;margin-top:8px">${tl("Built-in starters are always available. Save this Sunday as a template to reuse your own order.")}</p>`}
         </div>
-        <div style="margin-top:14px">${items || "<p>No items yet.</p>"}</div>
+        <div style="margin-top:14px">${items || `<p>${tl("No items yet.")}</p>`}</div>
         ${preserviceControlsHtml()}
       </section>
       <section class="card" id="add-panel">
-        <h3>Add to this service</h3>
-        <label for="hymn-pick">Public-domain hymn <small id="hymn-count">(${HYMNS.length} built in)</small></label>
-        <input id="hymn-filter" type="search" placeholder="Search hymns by title, words, or author" autocomplete="off">
+        <h3>${tl("Add to this service")}</h3>
+        <label for="hymn-pick">${tl("Public-domain hymn")} <small id="hymn-count">(${tl("{n} built in", { n: HYMNS.length })})</small></label>
+        <input id="hymn-filter" type="search" placeholder="${escapeAttr(tl("Search hymns by title, words, or author"))}" autocomplete="off">
         <select id="hymn-pick">${HYMNS.map((h) => `<option value="${escapeAttr(h.title)}">${escapeText(h.title)}</option>`).join("")}</select>
         <p id="hymn-source" class="lede" style="font-size:12px;margin-top:6px">${escapeText(hymnSourceLine(HYMNS[0]))}</p>
-        <button class="solid" id="add-hymn" style="margin-top:10px">Add hymn</button>
-        <label>Scripture reference</label>
-        <input id="scripture-ref" placeholder="Romans 8:1–2">
-        <label>Scripture text</label>
-        <textarea id="scripture-text" placeholder="Paste any passage. A blank line starts the next slide."></textarea>
-        <label>Or start from a sample</label>
+        <button class="solid" id="add-hymn" style="margin-top:10px">${tl("Add hymn")}</button>
+        <label>${tl("Scripture reference")}</label>
+        <input id="scripture-ref" placeholder="${escapeAttr(tl("Romans 8:1–2"))}">
+        <label>${tl("Scripture text")}</label>
+        <textarea id="scripture-text" placeholder="${escapeAttr(tl("Paste any passage. A blank line starts the next slide."))}"></textarea>
+        <label>${tl("Or start from a sample")}</label>
         <select id="scripture-pick">
-          <option value="">Choose a sample</option>
+          <option value="">${tl("Choose a sample")}</option>
           ${SCRIPTURES.map((s) => `<option value="${escapeAttr(s.ref)}">${s.ref}</option>`).join("")}
         </select>
-        <button class="ghost" id="add-scripture" style="margin-top:10px">Add scripture</button>
+        <button class="ghost" id="add-scripture" style="margin-top:10px">${tl("Add scripture")}</button>
         <div class="bible-picker" style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(28,23,18,0.12)">
-          <h3 style="margin:0 0 8px">Bible (offline)</h3>
-          <p class="lede" style="font-size:13px">Public-domain translations only: WEB, KJV, ASV, Berean Standard Bible, and Reina-Valera 1909 (Spanish). Loads on this computer only; no API keys and no licensed text (not NIV/ESV).</p>
-          <label for="bible-translation">Translation</label>
+          <h3 style="margin:0 0 8px">${tl("Bible (offline)")}</h3>
+          <p class="lede" style="font-size:13px">${tl("Public-domain translations only: WEB, KJV, ASV, Berean Standard Bible, and Reina-Valera 1909 (Spanish). Loads on this computer only; no API keys and no licensed text (not NIV/ESV).")}</p>
+          <label for="bible-translation">${tl("Translation")}</label>
           <select id="bible-translation">${bibleTranslationOptions()}</select>
-          <label>Book</label>
-          <select id="bible-book"><option value="">Loading books…</option></select>
+          <label>${tl("Book")}</label>
+          <select id="bible-book"><option value="">${tl("Loading books…")}</option></select>
           <div class="row" style="margin-top:8px;flex-wrap:wrap">
-            <label style="margin:0">Chapter <input id="bible-chapter" type="number" min="1" value="1" style="width:72px"></label>
-            <label style="margin:0">From <input id="bible-from" type="number" min="1" value="1" style="width:72px"></label>
-            <label style="margin:0">To <input id="bible-to" type="number" min="1" value="1" style="width:72px"></label>
+            <label style="margin:0">${tl("Chapter")} <input id="bible-chapter" type="number" min="1" value="1" style="width:72px"></label>
+            <label style="margin:0">${tl("From")} <input id="bible-from" type="number" min="1" value="1" style="width:72px"></label>
+            <label style="margin:0">${tl("To")} <input id="bible-to" type="number" min="1" value="1" style="width:72px"></label>
           </div>
-          <button class="solid" id="add-bible" style="margin-top:10px">Add Bible slides</button>
+          <button class="solid" id="add-bible" style="margin-top:10px">${tl("Add Bible slides")}</button>
           <p id="bible-status" class="lede" style="font-size:13px;margin-top:8px"></p>
-          <button class="ghost" id="bible-save-offline" style="margin-top:4px">Save this translation for offline use</button>
+          <button class="ghost" id="bible-save-offline" style="margin-top:4px">${tl("Save this translation for offline use")}</button>
         </div>
-        <label>Words slide</label>
-        <input id="word-title" placeholder="Welcome, prayer, sermon title">
-        <textarea id="word-body" placeholder="Text for the slide"></textarea>
-        <button class="ghost" id="add-word" style="margin-top:10px">Add words</button>
-        <label>YouTube link</label>
+        <label>${tl("Words slide")}</label>
+        <input id="word-title" placeholder="${escapeAttr(tl("Welcome, prayer, sermon title"))}">
+        <textarea id="word-body" placeholder="${escapeAttr(tl("Text for the slide"))}"></textarea>
+        <button class="ghost" id="add-word" style="margin-top:10px">${tl("Add words")}</button>
+        <label>${tl("YouTube link")}</label>
         <input id="yt-url" placeholder="https://www.youtube.com/watch?v=...">
-        <button class="ghost" id="add-youtube" style="margin-top:10px">Add YouTube</button>
+        <button class="ghost" id="add-youtube" style="margin-top:10px">${tl("Add YouTube")}</button>
       </section>
     </div>`;
 }
@@ -751,29 +760,29 @@ function mediaView() {
   return `
     <div class="top">
       <div>
-        <h1>Media</h1>
-        <p class="lede">Watch a YouTube link here, add a video from this computer, or set a picture as the slide background. Computer files stay on this computer. They are not uploaded.</p>
+        <h1>${tl("Media")}</h1>
+        <p class="lede">${tl("Watch a YouTube link here, add a video from this computer, or set a picture as the slide background. Computer files stay on this computer. They are not uploaded.")}</p>
       </div>
     </div>
     <div class="grid-2">
       <section class="card">
-        <h3>YouTube</h3>
-        <label>Link</label>
+        <h3>${tl("YouTube")}</h3>
+        <label>${tl("Link")}</label>
         <input id="watch-url" placeholder="https://youtu.be/...">
-        <button class="solid" id="watch-now" style="margin-top:10px">Watch</button>
-        <button class="ghost" id="watch-add">Add to Sunday</button>
+        <button class="solid" id="watch-now" style="margin-top:10px">${tl("Watch")}</button>
+        <button class="ghost" id="watch-add">${tl("Add to Sunday")}</button>
         <div id="watch-box" style="margin-top:14px"></div>
       </section>
       <section class="card">
-        <h3>From this computer</h3>
-        <label>Video</label>
+        <h3>${tl("From this computer")}</h3>
+        <label>${tl("Video")}</label>
         <input id="local-video" type="file" accept="video/*">
-        <button class="solid" id="add-video" style="margin-top:10px">Add video to Sunday</button>
-        <label>Background picture</label>
+        <button class="solid" id="add-video" style="margin-top:10px">${tl("Add video to Sunday")}</button>
+        <label>${tl("Background picture")}</label>
         <input id="local-photo" type="file" accept="image/*">
-        <button class="ghost" id="set-photo" style="margin-top:10px">Use as slide background</button>
-        <button class="ghost" id="clear-photo">Clear background</button>
-        <p class="lede" id="media-note">${active().backgroundId ? "A background picture is set for this Sunday." : "No background picture yet."}</p>
+        <button class="ghost" id="set-photo" style="margin-top:10px">${tl("Use as slide background")}</button>
+        <button class="ghost" id="clear-photo">${tl("Clear background")}</button>
+        <p class="lede" id="media-note">${active().backgroundId ? tl("A background picture is set for this Sunday.") : tl("No background picture yet.")}</p>
       </section>
     </div>`;
 }
@@ -833,24 +842,24 @@ function saveSongFromPasteForm() {
   const finish = (mode) => {
     const result = saveImportedSong(song, mode || "add");
     if (!result.ok && result.reason === "empty") {
-      if (note) note.textContent = "Add a title and some lyrics before saving.";
+      if (note) note.textContent = tl("Add a title and some lyrics before saving.");
       return;
     }
     if (!result.ok && result.reason === "dup") {
       choiceDialog({
-        title: "Song already saved",
+        title: tl("Song already saved"),
         body: [
-          "“" + result.dup.title + "”" + (result.dup.ccli ? " (CCLI " + result.dup.ccli + ")" : "") + " is already in Songs.",
-          "Replace it with this paste, or keep the one you have?"
+          tl("“{title}”{ccli} is already in Songs.", { title: result.dup.title, ccli: result.dup.ccli ? " (CCLI " + result.dup.ccli + ")" : "" }),
+          tl("Replace it with this paste, or keep the one you have?")
         ],
         choices: [
-          { id: "replace", label: "Replace", solid: true },
-          { id: "skip", label: "Keep existing" },
-          { id: "cancel", label: "Cancel" }
+          { id: "replace", label: tl("Replace"), solid: true },
+          { id: "skip", label: tl("Keep existing") },
+          { id: "cancel", label: tl("Cancel") }
         ]
       }, (pick) => {
         if (pick === "replace") finish("replace");
-        else if (pick === "skip") { if (note) note.textContent = "Kept the existing song."; }
+        else if (pick === "skip") { if (note) note.textContent = tl("Kept the existing song."); }
       });
       return;
     }
@@ -883,7 +892,7 @@ async function importSongFiles(event) {
       save();
       render();
       const el = note();
-      if (el) el.textContent = "Import finished: " + added + " added, " + replaced + " replaced, " + skipped + " skipped, " + failed + " failed.";
+      if (el) el.textContent = tl("Import finished: {added} added, {replaced} replaced, {skipped} skipped, {failed} failed.", { added: added, replaced: replaced, skipped: skipped, failed: failed });
       return;
     }
     const item = queue[i];
@@ -895,15 +904,15 @@ async function importSongFiles(event) {
     if (result.ok && !result.skipped && !result.replaced) { added += 1; return next(i + 1); }
     if (!result.ok && result.reason === "dup") {
       choiceDialog({
-        title: "Duplicate: " + item.file,
+        title: tl("Duplicate: {file}", { file: item.file }),
         body: [
-          "“" + result.dup.title + "”" + (result.dup.ccli ? " (CCLI " + result.dup.ccli + ")" : "") + " is already saved.",
-          "Replace the saved song, skip this file, or cancel the rest?"
+          tl("“{title}”{ccli} is already saved.", { title: result.dup.title, ccli: result.dup.ccli ? " (CCLI " + result.dup.ccli + ")" : "" }),
+          tl("Replace the saved song, skip this file, or cancel the rest?")
         ],
         choices: [
-          { id: "replace", label: "Replace", solid: true },
-          { id: "skip", label: "Skip" },
-          { id: "cancel", label: "Cancel rest" }
+          { id: "replace", label: tl("Replace"), solid: true },
+          { id: "skip", label: tl("Skip") },
+          { id: "cancel", label: tl("Cancel rest") }
         ]
       }, (pick) => {
         if (pick === "replace") {
@@ -927,18 +936,18 @@ async function importSongFiles(event) {
 }
 
 function songPreviewHtml(song) {
-  if (!song || !(song.verses || []).length) return `<p class="lede">Nothing to preview yet.</p>`;
+  if (!song || !(song.verses || []).length) return `<p class="lede">${tl("Nothing to preview yet.")}</p>`;
   const meta = [
-    song.author ? "Author: " + song.author : "",
+    song.author ? tl("Author: {name}", { name: song.author }) : "",
     song.ccli ? "CCLI " + song.ccli : "",
     song.copyright || ""
   ].filter(Boolean).join(" · ");
   const blocks = song.verses.map((v, i) => {
-    const label = typeof v === "string" ? ("Verse " + (i + 1)) : (v.label || ("Verse " + (i + 1)));
+    const label = typeof v === "string" ? tl("Verse {n}", { n: i + 1 }) : (v.label || tl("Verse {n}", { n: i + 1 }));
     const body = typeof v === "string" ? v : (v.body || "");
     return `<div class="song-preview-block"><small>${escapeText(label)}</small><pre>${escapeText(body)}</pre></div>`;
   }).join("");
-  return `<p class="lede"><strong>${escapeText(song.title || "Untitled")}</strong>${meta ? "<br>" + escapeText(meta) : ""}</p>${blocks}`;
+  return `<p class="lede"><strong>${escapeText(song.title || tl("Untitled"))}</strong>${meta ? "<br>" + escapeText(meta) : ""}</p>${blocks}`;
 }
 
 function versesForStorage(verses) {
@@ -983,34 +992,34 @@ function saveImportedSong(song, mode) {
 function songsView() {
   const custom = state.songs.map((song) => `
     <div class="song">
-      <div><strong>${escapeText(song.title)}</strong><div><small>${escapeText(song.author || "Author")}${song.copyright ? " · " + escapeText(song.copyright) : ""} · CCLI ${escapeText(song.ccli || "missing")} · ${(song.verses || []).length} slides</small></div></div>
-      <button class="ghost" data-use-song="${song.id}">Add to Sunday</button>
+      <div><strong>${escapeText(song.title)}</strong><div><small>${escapeText(song.author || tl("Author"))}${song.copyright ? " · " + escapeText(song.copyright) : ""} · CCLI ${escapeText(song.ccli || tl("missing"))} · ${tl("{n} slides", { n: (song.verses || []).length })}</small></div></div>
+      <button class="ghost" data-use-song="${song.id}">${tl("Add to Sunday")}</button>
     </div>`).join("");
   return `
-    <div class="top"><div><h1>Songs</h1><p class="lede">Public-domain hymns are built in. Licensed lyrics stay on this church's machine. Paste or import from SongSelect / ChordPro only if this church holds that license. Nothing is fetched from SongSelect — only files you provide.</p></div>
-      <label class="ghost file-btn">Import song files<input id="import-songs" type="file" accept=".txt,.cho,.chordpro,.pro,text/plain" multiple></label>
+    <div class="top"><div><h1>${tl("Songs")}</h1><p class="lede">${tl("Public-domain hymns are built in. Licensed lyrics stay on this church's machine. Paste or import from SongSelect / ChordPro only if this church holds that license. Nothing is fetched from SongSelect — only files you provide.")}</p></div>
+      <label class="ghost file-btn">${tl("Import song files")}<input id="import-songs" type="file" accept=".txt,.cho,.chordpro,.pro,text/plain" multiple></label>
     </div>
     <p id="song-import-note" class="lede"></p>
     <div class="grid-2">
       <section class="card">
-        <h3>Paste lyrics</h3>
-        <label>Title</label><input id="lic-title" placeholder="Song title">
-        <label>Author</label><input id="lic-author">
-        <label>License number</label><input id="lic-ccli" placeholder="CCLI or OneLicense number">
-        <label>Copyright line</label><input id="lic-copy" placeholder="© 2011 Publisher name">
-        <label>Lyrics</label>
-        <textarea id="lic-lyrics" class="lyrics-paste" placeholder="Paste lyrics here. Use a blank line between slides. Labels like Verse 1, Chorus, Bridge, or [V1] become slide titles."></textarea>
+        <h3>${tl("Paste lyrics")}</h3>
+        <label>${tl("Title")}</label><input id="lic-title" placeholder="${escapeAttr(tl("Song title"))}">
+        <label>${tl("Author")}</label><input id="lic-author">
+        <label>${tl("License number")}</label><input id="lic-ccli" placeholder="${escapeAttr(tl("CCLI or OneLicense number"))}">
+        <label>${tl("Copyright line")}</label><input id="lic-copy" placeholder="${escapeAttr(tl("© 2011 Publisher name"))}">
+        <label>${tl("Lyrics")}</label>
+        <textarea id="lic-lyrics" class="lyrics-paste" placeholder="${escapeAttr(tl("Paste lyrics here. Use a blank line between slides. Labels like Verse 1, Chorus, Bridge, or [V1] become slide titles."))}"></textarea>
         <div class="row" style="margin-top:10px">
-          <button class="ghost" id="preview-licensed">Preview slides</button>
-          <button class="solid" id="save-licensed">Save song</button>
+          <button class="ghost" id="preview-licensed">${tl("Preview slides")}</button>
+          <button class="solid" id="save-licensed">${tl("Save song")}</button>
         </div>
-        <p class="lede" style="font-size:13px;margin-top:10px">Tip: SongSelect .txt and ChordPro (.cho / .chordpro / .pro) can be imported with the button above. Several files at once is fine.</p>
+        <p class="lede" style="font-size:13px;margin-top:10px">${tl("Tip: SongSelect .txt and ChordPro (.cho / .chordpro / .pro) can be imported with the button above. Several files at once is fine.")}</p>
       </section>
       <section class="card">
-        <h3>Preview</h3>
-        <div id="song-preview" class="song-preview"><p class="lede">Preview appears here before you save.</p></div>
-        <h3 style="margin-top:22px">Saved licensed songs</h3>
-        <div class="songs">${custom || "<p>None yet.</p>"}</div>
+        <h3>${tl("Preview")}</h3>
+        <div id="song-preview" class="song-preview"><p class="lede">${tl("Preview appears here before you save.")}</p></div>
+        <h3 style="margin-top:22px">${tl("Saved licensed songs")}</h3>
+        <div class="songs">${custom || `<p>${tl("None yet.")}</p>`}</div>
       </section>
     </div>`;
 }
@@ -1018,19 +1027,19 @@ function songsView() {
 function runView() {
   const r = state.roles;
   const service = active();
-  const cues = service.items.map((item) => `<li>${item.title} <span class="pill">${item.type}</span></li>`).join("");
+  const cues = service.items.map((item) => `<li>${item.title} <span class="pill">${typeLabel(item.type)}</span></li>`).join("");
   return `
-    <div class="top"><div><h1>Run sheet</h1><p class="lede">Who is doing what this Sunday. It shows on stage view, not on the congregation screen.</p></div><button class="ghost" onclick="window.print()">Print</button></div>
+    <div class="top"><div><h1>${tl("Run sheet")}</h1><p class="lede">${tl("Who is doing what this Sunday. It shows on stage view, not on the congregation screen.")}</p></div><button class="ghost" onclick="window.print()">${tl("Print")}</button></div>
     <div class="grid-2">
       <section class="card">
-        ${field("Greeter", "greeter", r.greeter)}
-        ${field("Sound", "sound", r.sound)}
-        ${field("Slides", "slides", r.slides)}
-        ${field("Prayer", "prayer", r.prayer)}
-        ${field("Preacher", "preacher", r.preacher)}
-        <label>Notes</label>
+        ${field(tl("Greeter"), "greeter", r.greeter)}
+        ${field(tl("Sound"), "sound", r.sound)}
+        ${field(tl("Slides"), "slides", r.slides)}
+        ${field(tl("Prayer"), "prayer", r.prayer)}
+        ${field(tl("Preacher"), "preacher", r.preacher)}
+        <label>${tl("Notes")}</label>
         <textarea id="role-notes">${escapeText(r.notes || "")}</textarea>
-        <button class="solid" id="save-roles" style="margin-top:10px">Save run sheet</button>
+        <button class="solid" id="save-roles" style="margin-top:10px">${tl("Save run sheet")}</button>
       </section>
       <section class="card">
         <h3>${service.name}</h3>
@@ -1048,35 +1057,35 @@ function peopleView() {
     <tr>
       <td>${escapeText(g.name)}</td>
       <td>${escapeText(g.phone || "")}</td>
-      <td>${g.visit}</td>
+      <td>${tl(g.visit)}</td>
       <td>${escapeText(g.note || "")}</td>
       <td>${new Date(g.at).toLocaleString()}</td>
-      <td><button class="ghost" data-guest="${g.id}">${g.contacted ? "Contacted" : "Mark contacted"}</button></td>
+      <td><button class="ghost" data-guest="${g.id}">${g.contacted ? tl("Contacted") : tl("Mark contacted")}</button></td>
     </tr>`).join("");
   const url = welcomeUrl();
   return `
     <div class="top">
       <div>
-        <h1>New here</h1>
-        <p class="lede">The card stays in this browser. Put the welcome page on a tablet at the door, or host this folder and point the QR at it.</p>
+        <h1>${tl("New here")}</h1>
+        <p class="lede">${tl("The card stays in this browser. Put the welcome page on a tablet at the door, or host this folder and point the QR at it.")}</p>
       </div>
       <div class="row">
-        <button class="ghost" id="export-guests">Export CSV</button>
-        <button class="solid" id="open-welcome">Open card</button>
+        <button class="ghost" id="export-guests">${tl("Export CSV")}</button>
+        <button class="solid" id="open-welcome">${tl("Open card")}</button>
       </div>
     </div>
     <div class="grid-2">
       <section class="card">
-        <img class="qr" alt="QR code for the new-here card" src="${qrDataUrl(url)}">
+        <img class="qr" alt="${escapeAttr(tl("QR code for the new-here card"))}" src="${qrDataUrl(url)}">
         <p class="lede">${escapeText(url)}</p>
-        <label>Public URL for the QR</label>
+        <label>${tl("Public URL for the QR")}</label>
         <input id="public-url" value="${escapeAttr(state.publicUrl || "")}" placeholder="https://your-church-site/church-x/">
-        <button class="ghost" id="save-url" style="margin-top:10px">Save URL</button>
+        <button class="ghost" id="save-url" style="margin-top:10px">${tl("Save URL")}</button>
       </section>
       <section class="card">
         <table>
-          <thead><tr><th>Name</th><th>Phone</th><th>Visit</th><th>Note</th><th>When</th><th></th></tr></thead>
-          <tbody>${rows || "<tr><td colspan='6'>No cards yet.</td></tr>"}</tbody>
+          <thead><tr><th>${tl("Name")}</th><th>${tl("Phone")}</th><th>${tl("Visit")}</th><th>${tl("Note")}</th><th>${tl("When")}</th><th></th></tr></thead>
+          <tbody>${rows || `<tr><td colspan='6'>${tl("No cards yet.")}</td></tr>`}</tbody>
         </table>
       </section>
     </div>`;
@@ -1137,13 +1146,13 @@ function startNewUsagePeriod() {
   const n = (state.usage || []).length;
   const start = state.usagePeriodStart;
   askDialog({
-    title: "Start a new CCLI period?",
+    title: tl("Start a new CCLI period?"),
     body: [
-      "The current period started " + formatPeriodDate(start) + " and has " + n + " song " + (n === 1 ? "entry" : "entries") + ".",
-      "It will be archived so you can still export it later. The live log will start empty from today."
+      tl(n === 1 ? "The current period started {date} and has {n} song entry." : "The current period started {date} and has {n} song entries.", { date: formatPeriodDate(start), n: n }),
+      tl("It will be archived so you can still export it later. The live log will start empty from today.")
     ],
-    yes: "Start new period",
-    no: "Cancel"
+    yes: tl("Start new period"),
+    no: tl("Cancel")
   }, (ok) => {
     if (!ok) return;
     const today = new Date().toISOString().slice(0, 10);
@@ -1166,7 +1175,7 @@ function reportView() {
     <tr>
       <td>${escapeText(u.title)}</td>
       <td>${escapeText(u.author || "")}</td>
-      <td>${u.pd ? "Public domain" : escapeText(u.ccli || "missing")}</td>
+      <td>${u.pd ? tl("Public domain") : escapeText(u.ccli || tl("missing"))}</td>
       <td>${u.count}</td>
       <td>${escapeText(u.dates.map(formatPeriodDate).join(", ") || "—")}</td>
     </tr>`).join("");
@@ -1175,32 +1184,32 @@ function reportView() {
     return `
       <div class="period-card card">
         <h3>${escapeText(formatPeriodDate(period.start))} – ${escapeText(formatPeriodDate(period.end))}</h3>
-        <p class="lede">${n} song${n === 1 ? "" : "s"} · ${(period.usage || []).length} entries</p>
-        <button class="ghost" data-export-period="${escapeAttr(period.id)}">Export CCLI report (CSV)</button>
+        <p class="lede">${tl(n === 1 ? "{n} song" : "{n} songs", { n: n })} · ${tl("{n} entries", { n: (period.usage || []).length })}</p>
+        <button class="ghost" data-export-period="${escapeAttr(period.id)}">${tl("Export CCLI report (CSV)")}</button>
       </div>`;
   }).join("");
   return `
     <div class="top">
       <div>
-        <h1>CCLI log</h1>
-        <p class="lede">A song is counted once each time you <b>Present</b> and show it. Rehearse never counts. Export the CSV for the church's CCLI report. Public-domain hymns do not need a number.</p>
+        <h1>${tl("CCLI log")}</h1>
+        <p class="lede">${tl("A song is counted once each time you <b>Present</b> and show it. Rehearse never counts. Export the CSV for the church's CCLI report. Public-domain hymns do not need a number.")}</p>
       </div>
       <div class="row">
-        <button class="ghost" id="export-ccli">Export CCLI report (CSV)</button>
-        <button class="ghost" onclick="window.print()">Print</button>
+        <button class="ghost" id="export-ccli">${tl("Export CCLI report (CSV)")}</button>
+        <button class="ghost" onclick="window.print()">${tl("Print")}</button>
       </div>
     </div>
     <div class="period-bar card">
-      <p class="lede"><strong>Current period</strong> started ${escapeText(formatPeriodDate(state.usagePeriodStart))}.</p>
-      <button class="ghost" id="new-ccli-period">Start new period</button>
+      <p class="lede"><strong>${tl("Current period")}</strong> ${tl("started {date}.", { date: escapeText(formatPeriodDate(state.usagePeriodStart)) })}</p>
+      <button class="ghost" id="new-ccli-period">${tl("Start new period")}</button>
     </div>
     <section class="card">
       <table>
-        <thead><tr><th>Song</th><th>Author</th><th>CCLI</th><th>Times shown</th><th>Dates</th></tr></thead>
-        <tbody>${rows || "<tr><td colspan='5'>Present a service to start the log. Rehearse does not add songs here.</td></tr>"}</tbody>
+        <thead><tr><th>${tl("Song")}</th><th>${tl("Author")}</th><th>${tl("CCLI")}</th><th>${tl("Times shown")}</th><th>${tl("Dates")}</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan='5'>${tl("Present a service to start the log. Rehearse does not add songs here.")}</td></tr>`}</tbody>
       </table>
     </section>
-    ${past ? `<div style="margin-top:22px"><h2>Past periods</h2><p class="lede">Archived when you started a new period. Still exportable.</p>${past}</div>` : ""}`;
+    ${past ? `<div style="margin-top:22px"><h2>${tl("Past periods")}</h2><p class="lede">${tl("Archived when you started a new period. Still exportable.")}</p>${past}</div>` : ""}`;
 }
 
 // QR drawn locally by vendor/qrcode.js (MIT, Kazuhiko Arase), so it works offline.
@@ -1217,65 +1226,65 @@ function qrDataUrl(text) {
 
 function setupView() {
   return `
-    <div class="top"><div><h1>Church</h1><p class="lede">The name you save here is the name on the title slide and in the browser tab.</p></div></div>
+    <div class="top"><div><h1>${tl("Church")}</h1><p class="lede">${tl("The name you save here is the name on the title slide and in the browser tab.")}</p></div></div>
     <section class="card" style="max-width:640px">
-      <label>Church name on the slides</label>
-      <input id="church-name" value="${escapeAttr(state.churchName || "")}" placeholder="Grace Community Church" autocomplete="organization">
-      <label>Pastor</label>
+      <label>${tl("Church name on the slides")}</label>
+      <input id="church-name" value="${escapeAttr(state.churchName || "")}" placeholder="${escapeAttr(tl("Grace Community Church"))}" autocomplete="organization">
+      <label>${tl("Pastor")}</label>
       <input id="pastor-name" value="${escapeAttr(state.pastor || "")}">
-      <label>Slide theme</label>
+      <label>${tl("Slide theme")}</label>
       <input type="hidden" id="theme" value="${escapeAttr(state.theme || "midnight")}">
       <div class="theme-grid">
-        ${THEMES.map((t) => `<button type="button" class="theme-swatch ${t.id} ${state.theme === t.id ? "on" : ""}" data-theme="${t.id}"><span>${t.name}</span></button>`).join("")}
+        ${THEMES.map((t) => `<button type="button" class="theme-swatch ${t.id} ${state.theme === t.id ? "on" : ""}" data-theme="${t.id}"><span>${tl(t.name)}</span></button>`).join("")}
       </div>
-      <p class="lede">These backgrounds are original. A picture you set on Media covers the theme for that Sunday.</p>
-      <label>Type size</label>
+      <p class="lede">${tl("These backgrounds are original. A picture you set on Media covers the theme for that Sunday.")}</p>
+      <label>${tl("Type size")}</label>
       <select id="size">
-        ${["small", "regular", "large"].map((t) => `<option ${state.size === t ? "selected" : ""}>${t}</option>`).join("")}
+        ${["small", "regular", "large"].map((t) => `<option value="${t}" ${state.size === t ? "selected" : ""}>${tl(t)}</option>`).join("")}
       </select>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="usage-consent" style="width:auto" ${state.usageConsent === true ? "checked" : ""}> Send a usage note to Worship With Me when we present (church name, service name, date, version)</label>
-      <p class="lede" style="font-size:13px"><a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms of Use</a></p>
-      <button class="solid" id="save-setup" style="margin-top:12px">Save</button>
-      <p class="lede">King James text and the built-in hymns are public domain in the United States. Licensed lyrics are the church's responsibility.</p>
-      <button class="ghost" id="export-all">Export backup</button>
-      <label>Restore backup</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="usage-consent" style="width:auto" ${state.usageConsent === true ? "checked" : ""}> ${tl("Send a usage note to Worship With Me when we present (church name, service name, date, version)")}</label>
+      <p class="lede" style="font-size:13px"><a href="./privacy.html" target="_blank" rel="noopener">${tl("Privacy Policy")}</a> · <a href="./terms.html" target="_blank" rel="noopener">${tl("Terms of Use")}</a></p>
+      <button class="solid" id="save-setup" style="margin-top:12px">${tl("Save")}</button>
+      <p class="lede">${tl("King James text and the built-in hymns are public domain in the United States. Licensed lyrics are the church's responsibility.")}</p>
+      <button class="ghost" id="export-all">${tl("Export backup")}</button>
+      <label>${tl("Restore backup")}</label>
       <input id="import-all" type="file" accept="application/json">
-      ${hasUndo() ? `<p class="lede" style="margin-top:14px">A previous copy is saved in this browser after your last import or restore.</p><button class="ghost" id="undo-restore">Restore previous data</button>` : ""}
+      ${hasUndo() ? `<p class="lede" style="margin-top:14px">${tl("A previous copy is saved in this browser after your last import or restore.")}</p><button class="ghost" id="undo-restore">${tl("Restore previous data")}</button>` : ""}
     </section>`;
 }
 
 function aboutView() {
-  const post = "Worship With Me puts the lyrics on the projector and the run sheet on the laptop.\n\nPublic-domain hymns are built in. Your church name is the title slide. It still opens if the wifi drops.\n\nTry it this Sunday.\nhttps://churchofx4u.github.io/church-x/for-churches.html";
+  const post = tl("Worship With Me puts the lyrics on the projector and the run sheet on the laptop.\n\nPublic-domain hymns are built in. Your church name is the title slide. It still opens if the wifi drops.\n\nTry it this Sunday.\nhttps://churchofx4u.github.io/church-x/for-churches.html");
   return `
     <div class="top">
       <div>
-        <h1>About</h1>
-        <p class="lede">Worship With Me is Sunday slides for a church. Lyrics on the projector. The run sheet on the laptop.</p>
+        <h1>${tl("About")}</h1>
+        <p class="lede">${tl("Worship With Me is Sunday slides for a church. Lyrics on the projector. The run sheet on the laptop.")}</p>
       </div>
       <div class="row">
-        <a class="solid" href="./for-churches.html" style="text-decoration:none">Page for churches</a>
-        <a class="ghost" href="https://x.com/realchurchx" target="_blank" rel="noopener" style="text-decoration:none">@realchurchx</a>
+        <a class="solid" href="./for-churches.html" style="text-decoration:none">${tl("Page for churches")}</a>
+        <a class="ghost" href="https://x.com/realchurchx" target="_blank" rel="noopener" style="text-decoration:none">${tl("@realchurchx")}</a>
       </div>
     </div>
     <div class="grid-2">
       <section class="card">
-        <h3>What it does</h3>
-        <p>Present opens the projector window. This laptop keeps the run sheet.</p>
-        <p>Public-domain hymns are built in. A licensed song ends with the author and the license number.</p>
-        <p>Export Sunday and open that file at the building. If the wifi drops after the first open, it still opens.</p>
+        <h3>${tl("What it does")}</h3>
+        <p>${tl("Present opens the projector window. This laptop keeps the run sheet.")}</p>
+        <p>${tl("Public-domain hymns are built in. A licensed song ends with the author and the license number.")}</p>
+        <p>${tl("Export Sunday and open that file at the building. If the wifi drops after the first open, it still opens.")}</p>
       </section>
       <section class="card">
-        <h3>Price</h3>
-        <p>Try it on a real Sunday. After a church that is not Church X has presented a real service, it is $9 a month or $79 a year.</p>
-        <p>Payment is not turned on. There is nothing to buy yet.</p>
-        <p><a href="mailto:churchofx4u@gmail.com?subject=Worship%20With%20Me">Email churchofx4u@gmail.com</a></p>
+        <h3>${tl("Price")}</h3>
+        <p>${tl("Try it on a real Sunday. After a church that is not Church X has presented a real service, it is $9 a month or $79 a year.")}</p>
+        <p>${tl("Payment is not turned on. There is nothing to buy yet.")}</p>
+        <p><a href="mailto:churchofx4u@gmail.com?subject=Worship%20With%20Me">${tl("Email churchofx4u@gmail.com")}</a></p>
       </section>
     </div>
     <section class="card" style="max-width:640px;margin-top:18px">
-      <h3>A post to share</h3>
+      <h3>${tl("A post to share")}</h3>
       <textarea id="share-post" readonly>${escapeText(post)}</textarea>
-      <button class="solid" id="copy-share" style="margin-top:12px">Copy post</button>
-      <p id="share-note" class="lede hidden">Copied. Paste it on X with the card from the church page.</p>
+      <button class="solid" id="copy-share" style="margin-top:12px">${tl("Copy post")}</button>
+      <p id="share-note" class="lede hidden">${tl("Copied. Paste it on X with the card from the church page.")}</p>
     </section>`;
 }
 
@@ -1284,8 +1293,8 @@ function supportBlock() {
   const plans = typeof wwmBillingLinks === "function" ? wwmBillingLinks() : [];
   const donate = typeof wwmDonateUrl === "function" ? wwmDonateUrl() : "";
   const ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : "";
-  return `<p class="support-line">Worship With Me is kept going by Church X. <a href="${escapeAttr(href)}"${ext}>Support the work</a></p>`
-    + (donate ? `<p><a class="ghost" href="${escapeAttr(donate)}" target="_blank" rel="noopener">Donate</a></p>` : "")
+  return `<p class="support-line">${tl("Worship With Me is kept going by Church X.")} <a href="${escapeAttr(href)}"${ext}>${tl("Support the work")}</a></p>`
+    + (donate ? `<p><a class="ghost" href="${escapeAttr(donate)}" target="_blank" rel="noopener">${tl("Donate")}</a></p>` : "")
     + (plans.length ? `<div class="row">${plans.map((p) => `<a class="ghost" href="${escapeAttr(p.url)}" target="_blank" rel="noopener">${escapeText(p.label)}</a>`).join("")}</div>` : "");
 }
 
@@ -1293,133 +1302,133 @@ function helpView() {
   return `
     <div class="top">
       <div>
-        <h1>Help</h1>
-        <p class="lede">Worship With Me puts the lyrics on the projector and the run sheet on the laptop. It is for one church on Sunday morning. This copy is version ${VERSION}.</p>
+        <h1>${tl("Help")}</h1>
+        <p class="lede">${tl("Worship With Me puts the lyrics on the projector and the run sheet on the laptop. It is for one church on Sunday morning.")} ${tl("This copy is version {n}.", { n: VERSION })}</p>
       </div>
     </div>
     <div class="grid-2">
       <section class="card">
-        <h3>Sunday morning</h3>
-        <p>1. On Church, set the church name. That name is the title slide and the browser tab.</p>
-        <p>2. On Sunday, add the hymns, scripture, and words. Export Sunday if you built it on another computer, then Import Sunday at the building.</p>
-        <p>3. Press Present. Allow the popup. Drag that window onto the projector and make it full screen. This laptop stays on the run sheet.</p>
-        <p>4. Next, Back, the arrow keys, or the space bar move the slides. B blacks the screen. T shows the church name. Esc returns to the order.</p>
-        <p>Rehearse uses this screen only, with stage notes in the corner, when you do not have a second display. Rehearse never adds songs to the CCLI log.</p>
-        <p>Volunteer mode (on Sunday, or the Volunteer tab) is one simple screen: what is on the projector now, what comes next, and big Previous, Next, and Blank buttons. It works with a mouse, a touch screen, the arrow keys, or a presentation clicker.</p>
+        <h3>${tl("Sunday morning")}</h3>
+        <p>${tl("1. On Church, set the church name. That name is the title slide and the browser tab.")}</p>
+        <p>${tl("2. On Sunday, add the hymns, scripture, and words. Export Sunday if you built it on another computer, then Import Sunday at the building.")}</p>
+        <p>${tl("3. Press Present. Allow the popup. Drag that window onto the projector and make it full screen. This laptop stays on the run sheet.")}</p>
+        <p>${tl("4. Next, Back, the arrow keys, or the space bar move the slides. B blacks the screen. T shows the church name. Esc returns to the order.")}</p>
+        <p>${tl("Rehearse uses this screen only, with stage notes in the corner, when you do not have a second display. Rehearse never adds songs to the CCLI log.")}</p>
+        <p>${tl("Volunteer mode (on Sunday, or the Volunteer tab) is one simple screen: what is on the projector now, what comes next, and big Previous, Next, and Blank buttons. It works with a mouse, a touch screen, the arrow keys, or a presentation clicker.")}</p>
         <div class="row">
-          <button class="ghost" id="open-wizard">Run the setup guide again</button>
-          <button class="ghost" id="open-tour">Take the 2-minute tour</button>
+          <button class="ghost" id="open-wizard">${tl("Run the setup guide again")}</button>
+          <button class="ghost" id="open-tour">${tl("Take the 2-minute tour")}</button>
         </div>
       </section>
       <section class="card">
-        <h3>Phone remote and clicker</h3>
-        <p>Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.</p>
-        <p>When on: during Present, press <b>Start phone remote</b> on the booth. Scan the QR or open the link on a phone on the same internet; a new random room code is made each session.</p>
-        <p><b>No internet?</b> Use a USB or Bluetooth presentation clicker. Arrow keys, Space, <b>Page Down</b> (next), and <b>Page Up</b> (previous) work on the laptop during Present / Rehearse — same as the on-screen buttons. B blanks the screen.</p>
+        <h3>${tl("Phone remote and clicker")}</h3>
+        <p>${tl("Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.")}</p>
+        <p>${tl("When on: during Present, press <b>Start phone remote</b> on the booth. Scan the QR or open the link on a phone on the same internet; a new random room code is made each session.")}</p>
+        <p>${tl("<b>No internet?</b> Use a USB or Bluetooth presentation clicker. Arrow keys, Space, <b>Page Down</b> (next), and <b>Page Up</b> (previous) work on the laptop during Present / Rehearse — same as the on-screen buttons. B blanks the screen.")}</p>
       </section>
       <section class="card">
-        <h3>Livestream lower-thirds (OBS)</h3>
-        <p>1. During Present, open <b>Lower-thirds</b> from Sunday or the booth, or use this page: <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code></p>
-        <p>2. In OBS, add a <b>Browser Source</b>. Paste that URL. Width 1920, height 1080 (or your canvas size). Leave “Shutdown source when not visible” off if you want it ready.</p>
-        <p>3. Transparent mode is the default — OBS shows only the lower-third bar over your camera/program. If transparency fails on your OS, switch to <b>green screen</b> in the lower-thirds window (or from the booth) and add an OBS <b>Chroma Key</b> filter on that source.</p>
-        <p>4. It stays in sync with Present on this computer (same browser profile) over the existing live channel — offline, no trackers.</p>
+        <h3>${tl("Livestream lower-thirds (OBS)")}</h3>
+        <p>${tl("1. During Present, open <b>Lower-thirds</b> from Sunday or the booth, or use this page:")} <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code></p>
+        <p>${tl("2. In OBS, add a <b>Browser Source</b>. Paste that URL. Width 1920, height 1080 (or your canvas size). Leave “Shutdown source when not visible” off if you want it ready.")}</p>
+        <p>${tl("3. Transparent mode is the default — OBS shows only the lower-third bar over your camera/program. If transparency fails on your OS, switch to <b>green screen</b> in the lower-thirds window (or from the booth) and add an OBS <b>Chroma Key</b> filter on that source.")}</p>
+        <p>${tl("4. It stays in sync with Present on this computer (same browser profile) over the existing live channel — offline, no trackers.")}</p>
       </section>
       <section class="card">
-        <h3>Before anyone is charged</h3>
-        <p>Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year. Billing is not connected.</p>
-        <p>The first Present sends a note to churchofx4u@gmail.com. Open the confirmation mail from FormSubmit and click it once, or later notices will not arrive.</p>
-        <p>After that Sunday, record a two-minute video of the real service. That is the page people should see. A made-up video is not a substitute.</p>
-        <p>The public address is still https://churchofx4u.github.io/church-x/ until you point your own domain at this site. Put that address under New here.</p>
-        <p>If the building wifi drops after the app has been opened once, it still opens from the copy saved on this computer. Files you imported stay on this computer too.</p>
+        <h3>${tl("Before anyone is charged")}</h3>
+        <p>${tl("Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year. Billing is not connected.")}</p>
+        <p>${tl("The first Present sends a note to churchofx4u@gmail.com. Open the confirmation mail from FormSubmit and click it once, or later notices will not arrive.")}</p>
+        <p>${tl("After that Sunday, record a two-minute video of the real service. That is the page people should see. A made-up video is not a substitute.")}</p>
+        <p>${tl("The public address is still https://churchofx4u.github.io/church-x/ until you point your own domain at this site. Put that address under New here.")}</p>
+        <p>${tl("If the building wifi drops after the app has been opened once, it still opens from the copy saved on this computer. Files you imported stay on this computer too.")}</p>
       </section>
     </div>
     ${hasUndo() ? `<section class="card" style="max-width:640px;margin-top:18px">
-      <h3>Undo last import</h3>
-      <p>Bring back the data that was here before your last import or restore. Only the most recent copy is kept.</p>
-      <button class="solid" id="undo-restore">Restore previous data</button>
+      <h3>${tl("Undo last import")}</h3>
+      <p>${tl("Bring back the data that was here before your last import or restore. Only the most recent copy is kept.")}</p>
+      <button class="solid" id="undo-restore">${tl("Restore previous data")}</button>
     </section>` : ""}
     <section class="card" style="max-width:640px;margin-top:18px">
-      <h3>Ask Church X</h3>
-      <p><a href="mailto:churchofx4u@gmail.com?subject=${encodeURIComponent("Help with Worship With Me " + VERSION)}">Email churchofx4u@gmail.com</a></p>
-      <p><a href="https://x.com/realchurchx" target="_blank" rel="noopener">Message @realchurchx on X</a></p>
+      <h3>${tl("Ask Church X")}</h3>
+      <p><a href="mailto:churchofx4u@gmail.com?subject=${encodeURIComponent("Help with Worship With Me " + VERSION)}">${tl("Email churchofx4u@gmail.com")}</a></p>
+      <p><a href="https://x.com/realchurchx" target="_blank" rel="noopener">${tl("Message @realchurchx on X")}</a></p>
       ${supportBlock()}
-      <label>Your email</label>
-      <input id="help-email" placeholder="you@church.org">
-      <label>What do you need?</label>
-      <textarea id="help-note" placeholder="What happened, and what you expected"></textarea>
-      <button class="solid" id="send-help" style="margin-top:12px">Email this note</button>
-      <p id="help-thanks" class="lede hidden">Your email app should open with this note. Send it there.</p>
+      <label>${tl("Your email")}</label>
+      <input id="help-email" placeholder="${escapeAttr(tl("you@church.org"))}">
+      <label>${tl("What do you need?")}</label>
+      <textarea id="help-note" placeholder="${escapeAttr(tl("What happened, and what you expected"))}"></textarea>
+      <button class="solid" id="send-help" style="margin-top:12px">${tl("Email this note")}</button>
+      <p id="help-thanks" class="lede hidden">${tl("Your email app should open with this note. Send it there.")}</p>
     </section>`;
 }
 
 function boothView() {
   const slides = slidesFor(active());
   const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
-  const slide = titleCard ? { title: churchName(), body: active().name, kicker: "Title" } : (slides[index] || { title: "Empty", body: "" });
+  const slide = titleCard ? { title: churchName(), body: active().name, kicker: tl("Title") } : (slides[index] || { title: tl("Empty"), body: "" });
   const next = slides[index + 1];
   const blocked = !houseWindow || houseWindow.closed;
   return `
     <div class="top">
       <div>
         <h1>${escapeText(active().name)}</h1>
-        <p class="lede">${blocked ? "The projector window did not open. Allow pop-ups, then press Open projector." : "The projector is the other window. Keep this laptop here."}</p>
+        <p class="lede">${blocked ? tl("The projector window did not open. Allow pop-ups, then press Open projector.") : tl("The projector is the other window. Keep this laptop here.")}</p>
       </div>
       <div class="row">
-        <button class="ghost" id="open-house">Open projector</button>
-        <button class="ghost" id="open-stage-display">Stage display</button>
-        <button class="ghost" id="leave-booth">Back to Sunday</button>
+        <button class="ghost" id="open-house">${tl("Open projector")}</button>
+        <button class="ghost" id="open-stage-display">${tl("Stage display")}</button>
+        <button class="ghost" id="leave-booth">${tl("Back to Sunday")}</button>
       </div>
     </div>
     <div class="grid-2">
       <section>
         <div class="booth-slide ${escapeAttr(state.theme || "midnight")}">
           <div class="kicker">${escapeText(slide.kicker || churchName())}</div>
-          <h2>${escapeText(black ? "Black" : (slide.title || ""))}</h2>
+          <h2>${escapeText(black ? tl("Black") : (slide.title || ""))}</h2>
           <p>${escapeText(black ? "" : (slide.body || ""))}</p>
         </div>
         <div class="row" style="margin-top:12px">
-          <button class="ghost" id="go-back">Back</button>
-          <button class="solid" id="go-next">Next</button>
-          <button class="ghost" id="go-black">${black ? "Show slide" : "Black"}</button>
-          <button class="ghost" id="go-title">${titleCard ? "Show slide" : "Title"}</button>
+          <button class="ghost" id="go-back">${tl("Back")}</button>
+          <button class="solid" id="go-next">${tl("Next")}</button>
+          <button class="ghost" id="go-black">${black ? tl("Show slide") : tl("Black")}</button>
+          <button class="ghost" id="go-title">${titleCard ? tl("Show slide") : tl("Title")}</button>
         </div>
-        <p class="lede">${index + 1} / ${slides.length}. Next: ${escapeText(next ? next.title : "End")}</p>
+        <p class="lede">${index + 1} / ${slides.length}. ${tl("Next:")} ${escapeText(next ? next.title : tl("End"))}</p>
         <section class="card booth-stage-controls" style="margin-top:14px">
-          <h3>Stage display</h3>
-          <p class="lede">For the band or pastor. Shows this slide, the next one, a clock, and your message — no network.</p>
-          <label>Message line</label>
-          <input id="stage-message" value="${escapeAttr(stageMessage)}" placeholder="Wrap up, Repeat chorus…">
+          <h3>${tl("Stage display")}</h3>
+          <p class="lede">${tl("For the band or pastor. Shows this slide, the next one, a clock, and your message — no network.")}</p>
+          <label>${tl("Message line")}</label>
+          <input id="stage-message" value="${escapeAttr(stageMessage)}" placeholder="${escapeAttr(tl("Wrap up, Repeat chorus…"))}">
           <div class="row">
-            <button class="solid" id="stage-message-send">Send message</button>
-            <button class="ghost" id="stage-message-clear">Clear</button>
+            <button class="solid" id="stage-message-send">${tl("Send message")}</button>
+            <button class="ghost" id="stage-message-clear">${tl("Clear")}</button>
           </div>
-          <label>Countdown (minutes)</label>
+          <label>${tl("Countdown (minutes)")}</label>
           <div class="row">
             <input id="stage-countdown-mins" type="number" min="1" max="180" step="1" value="5" style="max-width:100px">
-            <button class="ghost" id="stage-countdown-start">Start</button>
-            <button class="ghost" id="stage-countdown-clear">Clear timer</button>
+            <button class="ghost" id="stage-countdown-start">${tl("Start")}</button>
+            <button class="ghost" id="stage-countdown-clear">${tl("Clear timer")}</button>
           </div>
-          <p class="lede" style="font-size:13px;margin-top:8px">${countdownEnd && countdownEnd > Date.now() ? ("Timer ends at " + formatClock(new Date(countdownEnd)) + ".") : "No timer running."} Theme on the stage window: ${stageTheme === "light" ? "light" : "dark"}.</p>
+          <p class="lede" style="font-size:13px;margin-top:8px">${countdownEnd && countdownEnd > Date.now() ? tl("Timer ends at {time}.", { time: formatClock(new Date(countdownEnd)) }) : tl("No timer running.")} ${tl("Theme on the stage window: {theme}.", { theme: stageTheme === "light" ? tl("light") : tl("dark") })}</p>
         </section>
         <section class="card booth-lower-controls" style="margin-top:14px">
-          <h3>Livestream lower-thirds</h3>
-          <p class="lede">For OBS Browser Source. Shows the current lyric, verse, or title as a lower-third. Transparent by default; green screen if your setup needs chroma key.</p>
+          <h3>${tl("Livestream lower-thirds")}</h3>
+          <p class="lede">${tl("For OBS Browser Source. Shows the current lyric, verse, or title as a lower-third. Transparent by default; green screen if your setup needs chroma key.")}</p>
           <div class="row">
-            <button class="solid" id="open-lower-thirds">Open lower-thirds</button>
-            <button class="ghost" id="lower-bg-toggle">${lowerBg === "green" ? "Use transparent" : "Use green screen"}</button>
+            <button class="solid" id="open-lower-thirds">${tl("Open lower-thirds")}</button>
+            <button class="ghost" id="lower-bg-toggle">${lowerBg === "green" ? tl("Use transparent") : tl("Use green screen")}</button>
           </div>
-          <p class="lede" style="font-size:13px;margin-top:8px">URL: <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code> · Background: ${lowerBg === "green" ? "green screen" : "transparent"}</p>
+          <p class="lede" style="font-size:13px;margin-top:8px">${tl("URL:")} <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code> · ${tl("Background: {bg}", { bg: lowerBg === "green" ? tl("green screen") : tl("transparent") })}</p>
         </section>
         ${preserviceControlsHtml()}
         ${phoneRemoteBoothHtml()}
       </section>
       <section class="card">
-        <h3>Run sheet</h3>
-        <p>Greeter ${escapeText(state.roles.greeter || "—")}</p>
-        <p>Sound ${escapeText(state.roles.sound || "—")}</p>
-        <p>Slides ${escapeText(state.roles.slides || "—")}</p>
-        <p>Prayer ${escapeText(state.roles.prayer || "—")}</p>
-        <p>Preacher ${escapeText(state.roles.preacher || "—")}</p>
+        <h3>${tl("Run sheet")}</h3>
+        <p>${tl("Greeter")} ${escapeText(state.roles.greeter || "—")}</p>
+        <p>${tl("Sound")} ${escapeText(state.roles.sound || "—")}</p>
+        <p>${tl("Slides")} ${escapeText(state.roles.slides || "—")}</p>
+        <p>${tl("Prayer")} ${escapeText(state.roles.prayer || "—")}</p>
+        <p>${tl("Preacher")} ${escapeText(state.roles.preacher || "—")}</p>
         <p>${escapeText(state.roles.notes || "")}</p>
       </section>
     </div>`;
@@ -1427,17 +1436,17 @@ function boothView() {
 
 function welcomeView() {
   return `
-    <div class="top"><div><h1>Welcome to ${escapeText(churchName())}</h1><p class="lede">Tell us you were here. This stays with the church. It is not posted.</p></div></div>
+    <div class="top"><div><h1>${tl("Welcome to {name}", { name: escapeText(churchName()) })}</h1><p class="lede">${tl("Tell us you were here. This stays with the church. It is not posted.")}</p></div></div>
     <section class="card" style="max-width:560px">
-      <label>Name</label><input id="guest-name">
-      <label>Phone</label><input id="guest-phone">
-      <label>Visit</label>
-      <select id="guest-visit"><option>First time</option><option>Returning</option></select>
-      <label>Prayer or note, optional</label>
+      <label>${tl("Name")}</label><input id="guest-name">
+      <label>${tl("Phone")}</label><input id="guest-phone">
+      <label>${tl("Visit")}</label>
+      <select id="guest-visit"><option value="First time">${tl("First time")}</option><option value="Returning">${tl("Returning")}</option></select>
+      <label>${tl("Prayer or note, optional")}</label>
       <textarea id="guest-note"></textarea>
-      <button class="solid" id="save-guest" style="margin-top:12px">I'm here</button>
-      <p id="guest-thanks" class="lede hidden">Got it. Someone from the church can follow up.</p>
-      <p class="lede" style="font-size:13px;margin-top:12px">Your details stay with ${escapeText(churchName())} on this device and are only used to follow up with you. They are not posted or shared. <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <button class="solid" id="save-guest" style="margin-top:12px">${tl("I'm here")}</button>
+      <p id="guest-thanks" class="lede hidden">${tl("Got it. Someone from the church can follow up.")}</p>
+      <p class="lede" style="font-size:13px;margin-top:12px">${tl("Your details stay with {name} on this device and are only used to follow up with you. They are not posted or shared.", { name: escapeText(churchName()) })} <a href="./privacy.html" target="_blank" rel="noopener">${tl("Privacy")}</a></p>
     </section>`;
 }
 
@@ -1499,7 +1508,7 @@ function bind() {
   if (byId("service-pick")) byId("service-pick").onchange = (e) => { state.activeId = e.target.value; save(); render(); };
   if (byId("new-service")) byId("new-service").onclick = () => {
     const s = sampleService();
-    s.name = "Sunday gathering";
+    s.name = tl("Sunday gathering");
     state.services.unshift(s);
     state.activeId = s.id;
     save(); render();
@@ -1507,30 +1516,30 @@ function bind() {
   if (byId("copy-last-sunday")) byId("copy-last-sunday").onclick = () => {
     const copy = copyLastSunday();
     if (!copy) {
-      fileNote = "There is no Sunday to copy yet.";
+      fileNote = tl("There is no Sunday to copy yet.");
     } else {
-      fileNote = "Copied to " + copy.date + ". Same order, songs, and roles — edit what changed this week.";
+      fileNote = tl("Copied to {date}. Same order, songs, and roles — edit what changed this week.", { date: copy.date });
     }
     render();
   };
   if (byId("save-as-template")) byId("save-as-template").onclick = () => {
-    const name = prompt("Name for this template", active().name || "My template");
+    const name = prompt(tl("Name for this template"), active().name || tl("My template"));
     if (name === null) return;
     const tpl = saveActiveAsTemplate(name);
-    fileNote = tpl ? ("Saved template “" + tpl.name + "”. It is included in Export backup.") : "Could not save that template.";
+    fileNote = tpl ? tl("Saved template “{name}”. It is included in Export backup.", { name: tpl.name }) : tl("Could not save that template.");
     render();
   };
   if (byId("new-from-template")) byId("new-from-template").onclick = () => {
     const id = byId("template-pick").value;
     if (!id) return;
     const service = serviceFromTemplate(id);
-    fileNote = service ? ("Started “" + service.name + "” for " + service.date + " from a template.") : "That template was not found.";
+    fileNote = service ? tl("Started “{name}” for {date} from a template.", { name: service.name, date: service.date }) : tl("That template was not found.");
     render();
   };
   document.querySelectorAll("[data-rename-template]").forEach((btn) => btn.onclick = () => {
     const tpl = (state.templates || []).find((t) => t.id === btn.dataset.renameTemplate);
     if (!tpl) return;
-    const name = prompt("Rename template", tpl.name);
+    const name = prompt(tl("Rename template"), tpl.name);
     if (name === null) return;
     renameUserTemplate(tpl.id, name);
     render();
@@ -1539,10 +1548,10 @@ function bind() {
     const tpl = (state.templates || []).find((t) => t.id === btn.dataset.deleteTemplate);
     if (!tpl) return;
     askDialog({
-      title: "Delete template?",
-      body: ["Delete “" + tpl.name + "”? Built-in starters cannot be deleted. This only removes your saved copy."],
-      yes: "Delete",
-      no: "Cancel"
+      title: tl("Delete template?"),
+      body: [tl("Delete “{name}”? Built-in starters cannot be deleted. This only removes your saved copy.", { name: tpl.name })],
+      yes: tl("Delete"),
+      no: tl("Cancel")
     }, (ok) => {
       if (!ok) return;
       deleteUserTemplate(tpl.id);
@@ -1588,13 +1597,13 @@ function bind() {
   if (byId("bible-chapter")) byId("bible-chapter").onchange = () => onBibleChapterChange();
   if (byId("add-bible")) byId("add-bible").onclick = () => addBiblePassage();
   if (byId("add-word")) byId("add-word").onclick = () => {
-    active().items.push({ id: uid(), type: "word", title: byId("word-title").value || "Words", body: byId("word-body").value });
+    active().items.push({ id: uid(), type: "word", title: byId("word-title").value || tl("Words"), body: byId("word-body").value });
     save(); render();
   };
   if (byId("add-youtube")) byId("add-youtube").onclick = () => addYoutube(byId("yt-url").value);
   if (byId("watch-now")) byId("watch-now").onclick = () => {
     const id = youtubeId(byId("watch-url").value);
-    byId("watch-box").innerHTML = id ? `<iframe class="watch" src="https://www.youtube.com/embed/${id}?rel=0" allow="encrypted-media; fullscreen" allowfullscreen></iframe>` : "<p>That is not a YouTube link.</p>";
+    byId("watch-box").innerHTML = id ? `<iframe class="watch" src="https://www.youtube.com/embed/${id}?rel=0" allow="encrypted-media; fullscreen" allowfullscreen></iframe>` : `<p>${tl("That is not a YouTube link.")}</p>`;
   };
   if (byId("watch-add")) byId("watch-add").onclick = () => addYoutube(byId("watch-url").value);
   if (byId("add-video")) byId("add-video").onclick = async () => {
@@ -1619,9 +1628,9 @@ function bind() {
     const note = byId("share-note");
     try {
       await navigator.clipboard.writeText(text);
-      note.textContent = "Copied. Paste it on X with the card from the church page.";
+      note.textContent = tl("Copied. Paste it on X with the card from the church page.");
     } catch (err) {
-      note.textContent = "Select the post and copy it.";
+      note.textContent = tl("Select the post and copy it.");
     }
     note.classList.remove("hidden");
   };
@@ -1629,12 +1638,12 @@ function bind() {
     const from = byId("help-email").value.trim();
     const note = byId("help-note").value.trim();
     if (!from || !note) {
-      byId("help-thanks").textContent = "Add your email and what you need, or use the email link above.";
+      byId("help-thanks").textContent = tl("Add your email and what you need, or use the email link above.");
       byId("help-thanks").classList.remove("hidden");
       return;
     }
     location.href = "mailto:churchofx4u@gmail.com?subject=" + encodeURIComponent("Help with Worship With Me " + VERSION) + "&body=" + encodeURIComponent("From: " + from + "\nVersion: " + VERSION + "\n\n" + note);
-    byId("help-thanks").textContent = "Your email app should open with this note. Send it there.";
+    byId("help-thanks").textContent = tl("Your email app should open with this note. Send it there.");
     byId("help-thanks").classList.remove("hidden");
   };
   if (byId("preview-licensed")) byId("preview-licensed").onclick = () => {
@@ -1700,9 +1709,12 @@ function setBibleStatus(msg) {
 }
 
 function bibleTranslationOptions() {
-  if (typeof WwmBible === "undefined") return `<option value="web">WEB — World English Bible</option>`;
+  if (typeof WwmBible === "undefined") return `<option value="web">${tl("WEB — World English Bible")}</option>`;
   const cur = WwmBible.getTranslation();
-  return WwmBible.translations
+  // In Spanish, Reina-Valera 1909 is offered first (it is only the default until the user picks another).
+  const list = WwmBible.translations.slice();
+  if (wwmLang() === "es") list.sort((x, y) => (y.id === "rv1909") - (x.id === "rv1909"));
+  return list
     .map((t) => `<option value="${escapeAttr(t.id)}"${t.id === cur ? " selected" : ""}>${escapeText(t.label + " — " + t.name)}</option>`)
     .join("");
 }
@@ -1720,10 +1732,10 @@ function filterHymnPicker(query) {
   const prev = sel.value;
   sel.innerHTML = matches.length
     ? matches.map((h) => `<option value="${escapeAttr(h.title)}">${escapeText(h.title)}</option>`).join("")
-    : `<option value="">No hymns match</option>`;
+    : `<option value="">${tl("No hymns match")}</option>`;
   if (matches.some((h) => h.title === prev)) sel.value = prev;
   const count = document.getElementById("hymn-count");
-  if (count) count.textContent = q ? "(" + matches.length + " of " + HYMNS.length + ")" : "(" + HYMNS.length + " built in)";
+  if (count) count.textContent = q ? "(" + tl("{n} of {total}", { n: matches.length, total: HYMNS.length }) + ")" : "(" + tl("{n} built in", { n: HYMNS.length }) + ")";
   showHymnSource();
 }
 
@@ -1739,9 +1751,9 @@ function saveBibleOffline() {
   const t = WwmBible.translationInfo();
   const btn = document.getElementById("bible-save-offline");
   if (btn) btn.disabled = true;
-  WwmBible.saveForOffline(t.id, (done, total) => setBibleStatus("Saving " + t.label + " for offline… " + done + " of " + total + " books"))
-    .then((n) => setBibleStatus(t.label + " saved for offline use (" + n + " books)."))
-    .catch((err) => setBibleStatus(err && err.message ? err.message : "Could not save for offline."))
+  WwmBible.saveForOffline(t.id, (done, total) => setBibleStatus(tl("Saving {label} for offline… {n} of {total} books", { label: t.label, n: done, total: total })))
+    .then((n) => setBibleStatus(tl("{label} saved for offline use ({n} books).", { label: t.label, n: n })))
+    .catch((err) => setBibleStatus(err && err.message ? err.message : tl("Could not save for offline.")))
     .then(() => { if (btn) btn.disabled = false; });
 }
 
@@ -1756,13 +1768,13 @@ function fillBibleBookSelect() {
       `<optgroup label="${escapeAttr(label)}">` +
       books.map((b) => `<option value="${escapeAttr(b.id)}">${escapeText(b.name)}</option>`).join("") +
       `</optgroup>`;
-    sel.innerHTML = optGroup("Old Testament", ot) + optGroup("New Testament", nt);
+    sel.innerHTML = optGroup(tl("Old Testament"), ot) + optGroup(tl("New Testament"), nt);
     if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
     else sel.value = "john";
     onBibleBookChange();
   }).catch((err) => {
-    sel.innerHTML = `<option value="">Bible unavailable</option>`;
-    setBibleStatus(err && err.message ? err.message : "Could not load Bible index.");
+    sel.innerHTML = `<option value="">${tl("Bible unavailable")}</option>`;
+    setBibleStatus(err && err.message ? err.message : tl("Could not load Bible index."));
   });
 }
 
@@ -1770,13 +1782,13 @@ function onBibleBookChange() {
   const sel = document.getElementById("bible-book");
   const chInput = document.getElementById("bible-chapter");
   if (!sel || !chInput || !sel.value || typeof WwmBible === "undefined") return;
-  setBibleStatus("Loading " + sel.options[sel.selectedIndex].text + "…");
+  setBibleStatus(tl("Loading {name}…", { name: sel.options[sel.selectedIndex].text }));
   WwmBible.loadBook(sel.value).then((pack) => {
     chInput.max = pack.meta.chapters;
     if (Number(chInput.value) > pack.meta.chapters) chInput.value = 1;
-    setBibleStatus(pack.meta.name + " · " + pack.meta.chapters + " chapters (" + WwmBible.translationInfo(pack.translation).label + ", offline)");
+    setBibleStatus(tl("{name} · {n} chapters ({label}, offline)", { name: pack.meta.name, n: pack.meta.chapters, label: WwmBible.translationInfo(pack.translation).label }));
     onBibleChapterChange();
-  }).catch((err) => setBibleStatus(err && err.message ? err.message : "Could not load that book."));
+  }).catch((err) => setBibleStatus(err && err.message ? err.message : tl("Could not load that book.")));
 }
 
 function onBibleChapterChange() {
@@ -1802,7 +1814,7 @@ function onBibleChapterChange() {
 
 function addBiblePassage() {
   if (typeof WwmBible === "undefined") {
-    fileNote = "Bible module did not load.";
+    fileNote = tl("Bible module did not load.");
     render();
     return;
   }
@@ -1812,7 +1824,7 @@ function addBiblePassage() {
   let toV = Number((document.getElementById("bible-to") || {}).value || fromV);
   if (!bookId) return;
   if (toV < fromV) { const t = fromV; fromV = toV; toV = t; }
-  setBibleStatus("Adding…");
+  setBibleStatus(tl("Adding…"));
   WwmBible.loadBook(bookId).then((pack) => {
     const maxV = WwmBible.verseCount(pack.chapters, chapter);
     fromV = Math.max(1, Math.min(fromV, maxV));
@@ -1822,10 +1834,10 @@ function addBiblePassage() {
     const body = WwmBible.passageBody(pack.chapters, chapter, fromV, toV, 2);
     active().items.push({ id: uid(), type: "scripture", title, body, translation: tr.label });
     save();
-    fileNote = "Added " + title + " from the offline " + tr.name + ".";
+    fileNote = tl("Added {title} from the offline {name}.", { title: title, name: tr.name });
     setView("plan");
   }).catch((err) => {
-    fileNote = err && err.message ? err.message : "Could not add that passage.";
+    fileNote = err && err.message ? err.message : tl("Could not add that passage.");
     render();
   });
 }
@@ -1882,10 +1894,10 @@ function startPresent(returnView) {
     // Never stack the usage-note question on top of the tour or setup guide:
     // wait until they are closed, then ask once.
     whenOverlaysClear(() => askDialog({
-      title: "Help us know Worship With Me is working",
-      body: ["May we get a short note when your church presents? It sends only your church name, the service name, the date, and the app version to churchofx4u@gmail.com, at most once a day. No songs, lyrics, or visitor cards.", "You can change this anytime on the Church screen."],
-      yes: "Yes, send the note",
-      no: "No thanks"
+      title: tl("Help us know Worship With Me is working"),
+      body: [tl("May we get a short note when your church presents? It sends only your church name, the service name, the date, and the app version to churchofx4u@gmail.com, at most once a day. No songs, lyrics, or visitor cards."), tl("You can change this anytime on the Church screen.")],
+      yes: tl("Yes, send the note"),
+      no: tl("No thanks")
     }, (answer) => {
       state.usageConsent = answer;
       save();
@@ -1946,7 +1958,7 @@ function ensurePreservice(service) {
   const ps = service.preservice;
   if (!Array.isArray(ps.selectedIds)) ps.selectedIds = [];
   if (!Array.isArray(ps.extraSlides)) ps.extraSlides = [];
-  if (!ps.label) ps.label = "Service starts in";
+  if (!ps.label) ps.label = "Service starts in"; // stored in English; shown through preLabel()
   if (!ps.countdownKind) ps.countdownKind = "minutes";
   if (!ps.onZero) ps.onZero = "first";
   return ps;
@@ -1967,7 +1979,7 @@ function resolveLoopSlides(service) {
   const fromItems = (service.items || [])
     .filter((it) => selected.has(it.id) && (it.type === "word" || it.type === "scripture" || it.type === "hymn"))
     .map((it) => ({ title: it.title || "", body: it.body || (Array.isArray(it.verses) ? (typeof it.verses[0] === "string" ? it.verses[0] : (it.verses[0] && it.verses[0].body) || "") : "") }));
-  const extras = (ps.extraSlides || []).map((s) => ({ title: s.title || "Announcement", body: s.body || "" }));
+  const extras = (ps.extraSlides || []).map((s) => ({ title: s.title || tl("Announcement"), body: s.body || "" }));
   return fromItems.concat(extras).filter((s) => (s.title || s.body));
 }
 
@@ -1975,7 +1987,8 @@ function savePreserviceForm() {
   const service = active();
   const ps = ensurePreservice(service);
   const byId = (id) => document.getElementById(id);
-  if (byId("pre-label")) ps.label = byId("pre-label").value.trim() || "Service starts in";
+  if (byId("pre-label")) ps.label = byId("pre-label").value.trim();
+    if (!ps.label || ps.label === tl("Service starts in")) ps.label = "Service starts in";
   if (byId("pre-kind")) ps.countdownKind = byId("pre-kind").value === "clock" ? "clock" : "minutes";
   if (byId("pre-minutes")) ps.minutes = Math.max(1, Number(byId("pre-minutes").value) || 10);
   if (byId("pre-start-time")) ps.startTime = byId("pre-start-time").value || "10:30";
@@ -1997,7 +2010,7 @@ function addPreserviceExtraSlide() {
   const title = (document.getElementById("pre-extra-title") || {}).value || "";
   const body = (document.getElementById("pre-extra-body") || {}).value || "";
   if (!title.trim() && !body.trim()) return;
-  ps.extraSlides.push({ id: uid(), title: title.trim() || "Announcement", body: body.trim() });
+  ps.extraSlides.push({ id: uid(), title: title.trim() || tl("Announcement"), body: body.trim() });
   const et = document.getElementById("pre-extra-title");
   const eb = document.getElementById("pre-extra-body");
   if (et) et.value = "";
@@ -2017,13 +2030,13 @@ function startPreservice() {
   const service = active();
   const ps = savePreserviceForm();
   if (!ps.withCountdown && !ps.withLoop) {
-    fileNote = "Turn on the countdown, the announcement loop, or both.";
+    fileNote = tl("Turn on the countdown, the announcement loop, or both.");
     render();
     return;
   }
   const slides = ps.withLoop ? resolveLoopSlides(service) : [];
   if (ps.withLoop && !slides.length) {
-    fileNote = "Pick at least one announcement slide for the loop, or add one below.";
+    fileNote = tl("Pick at least one announcement slide for the loop, or add one below.");
     render();
     return;
   }
@@ -2033,7 +2046,7 @@ function startPreservice() {
       ? countdownEndFromClock(ps.startTime)
       : Date.now() + Math.round((ps.minutes || 10) * 60 * 1000);
     if (!endAt) {
-      fileNote = "Enter a valid start time like 10:30.";
+      fileNote = tl("Enter a valid start time like 10:30.");
       render();
       return;
     }
@@ -2058,7 +2071,7 @@ function startPreservice() {
   if (!houseWindow || houseWindow.closed) {
     houseWindow = window.open("./index.html?screen=house", "wwm-house");
   }
-  fileNote = "Pre-service running on the projector.";
+  fileNote = tl("Pre-service running on the projector.");
   if (view !== "booth" && view !== "volunteer") setView("booth");
   else render();
 }
@@ -2074,7 +2087,7 @@ function stopPreserviceAndStart(forceOnZero) {
   publishLive();
   if (isHouse || (stageRoot() && stageRoot().classList.contains("on"))) paintSlide();
   if (isStage) paintStageDisplay();
-  fileNote = onZero === "welcome" ? "Pre-service ended — showing Welcome." : "Pre-service ended — first service slide.";
+  fileNote = onZero === "welcome" ? tl("Pre-service ended — showing Welcome.") : tl("Pre-service ended — first service slide.");
   if (!isHouse && !isStage) render();
 }
 
@@ -2122,16 +2135,16 @@ function paintPreserviceScreen(screen) {
   const cd = left === null ? "" : formatCountdown(left);
   let html = "";
   if (preRuntime.withLoop && slide) {
-    html += `<div class="kicker">${escapeText(slide.title || "Announcement")}</div>`;
+    html += `<div class="kicker">${escapeText(slide.title || tl("Announcement"))}</div>`;
     html += `<h2 class="pre-announce-body">${escapeText(slide.body || "")}</h2>`;
   } else if (preRuntime.withCountdown) {
-    html += `<div class="kicker">${escapeText(preRuntime.label || "Service starts in")}</div>`;
+    html += `<div class="kicker">${escapeText(preLabel(preRuntime.label))}</div>`;
     html += `<h2 class="pre-countdown-big">${escapeText(cd)}</h2>`;
   }
   if (preRuntime.withCountdown && preRuntime.withLoop) {
-    html += `<div class="pre-countdown-corner"><span>${escapeText(preRuntime.label || "")}</span><strong>${escapeText(cd)}</strong></div>`;
+    html += `<div class="pre-countdown-corner"><span>${escapeText(preRuntime.label ? preLabel(preRuntime.label) : "")}</span><strong>${escapeText(cd)}</strong></div>`;
   }
-  screen.innerHTML = html || `<div class="kicker">Pre-service</div><h2>…</h2>`;
+  screen.innerHTML = html || `<div class="kicker">${tl("Pre-service")}</div><h2>…</h2>`;
 }
 
 function preserviceControlsHtml() {
@@ -2140,51 +2153,51 @@ function preserviceControlsHtml() {
   const wordItems = (service.items || []).filter((it) => it.type === "word" || /announce/i.test(it.title || ""));
   const picks = wordItems.map((it) => {
     const checked = ps.selectedIds.includes(it.id) || (/announce/i.test(it.title || "") && !ps.selectedIds.length);
-    return `<label class="pre-pick"><input type="checkbox" data-pre-item value="${escapeAttr(it.id)}" ${checked ? "checked" : ""}> ${escapeText(it.title || "Untitled")}</label>`;
-  }).join("") || `<p class="lede">No word slides yet. Add announcements on Sunday, or use the extra slide fields below.</p>`;
+    return `<label class="pre-pick"><input type="checkbox" data-pre-item value="${escapeAttr(it.id)}" ${checked ? "checked" : ""}> ${escapeText(it.title || tl("Untitled"))}</label>`;
+  }).join("") || `<p class="lede">${tl("No word slides yet. Add announcements on Sunday, or use the extra slide fields below.")}</p>`;
   const extras = (ps.extraSlides || []).map((s) => `
     <div class="row template-row">
       <span>${escapeText(s.title)}</span>
-      <button type="button" class="ghost" data-pre-extra-del="${escapeAttr(s.id)}">Remove</button>
+      <button type="button" class="ghost" data-pre-extra-del="${escapeAttr(s.id)}">${tl("Remove")}</button>
     </div>`).join("");
-  const running = preActive ? `<p class="lede"><strong>Running now.</strong> Projector shows the loop/countdown.</p>
-    <button class="solid" id="pre-stop">Stop loop / start service</button>` : "";
+  const running = preActive ? `<p class="lede"><strong>${tl("Running now.")}</strong> ${tl("Projector shows the loop/countdown.")}</p>
+    <button class="solid" id="pre-stop">${tl("Stop loop / start service")}</button>` : "";
   return `
     <section class="card pre-service-card" style="margin-top:14px">
-      <h3>Pre-service</h3>
-      <p class="lede">Countdown and/or looping announcements on the projector before you start. Saved with this Sunday and included in backups.</p>
+      <h3>${tl("Pre-service")}</h3>
+      <p class="lede">${tl("Countdown and/or looping announcements on the projector before you start. Saved with this Sunday and included in backups.")}</p>
       ${running}
-      <label>Countdown label</label>
-      <input id="pre-label" value="${escapeAttr(ps.label)}">
-      <label>Countdown</label>
+      <label>${tl("Countdown label")}</label>
+      <input id="pre-label" value="${escapeAttr(preLabel(ps.label))}">
+      <label>${tl("Countdown")}</label>
       <select id="pre-kind">
-        <option value="minutes" ${ps.countdownKind !== "clock" ? "selected" : ""}>For N minutes</option>
-        <option value="clock" ${ps.countdownKind === "clock" ? "selected" : ""}>Until a clock time</option>
+        <option value="minutes" ${ps.countdownKind !== "clock" ? "selected" : ""}>${tl("For N minutes")}</option>
+        <option value="clock" ${ps.countdownKind === "clock" ? "selected" : ""}>${tl("Until a clock time")}</option>
       </select>
       <div class="row" style="margin-top:8px">
-        <label style="margin:0">Minutes <input id="pre-minutes" type="number" min="1" max="180" value="${escapeAttr(ps.minutes || 10)}" style="width:80px"></label>
-        <label style="margin:0">Start time <input id="pre-start-time" type="time" value="${escapeAttr(ps.startTime || "10:30")}"></label>
+        <label style="margin:0">${tl("Minutes")} <input id="pre-minutes" type="number" min="1" max="180" value="${escapeAttr(ps.minutes || 10)}" style="width:80px"></label>
+        <label style="margin:0">${tl("Start time")} <input id="pre-start-time" type="time" value="${escapeAttr(ps.startTime || "10:30")}"></label>
       </div>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pre-with-countdown" style="width:auto" ${ps.withCountdown !== false ? "checked" : ""}> Show countdown</label>
-      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pre-with-loop" style="width:auto" ${ps.withLoop !== false ? "checked" : ""}> Loop announcements</label>
-      <label>Seconds per announcement</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pre-with-countdown" style="width:auto" ${ps.withCountdown !== false ? "checked" : ""}> ${tl("Show countdown")}</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pre-with-loop" style="width:auto" ${ps.withLoop !== false ? "checked" : ""}> ${tl("Loop announcements")}</label>
+      <label>${tl("Seconds per announcement")}</label>
       <input id="pre-loop-seconds" type="number" min="3" max="120" value="${escapeAttr(ps.loopSeconds || 8)}" style="max-width:100px">
-      <label>When countdown hits zero</label>
+      <label>${tl("When countdown hits zero")}</label>
       <select id="pre-on-zero">
-        <option value="first" ${ps.onZero !== "welcome" ? "selected" : ""}>Show first service slide</option>
-        <option value="welcome" ${ps.onZero === "welcome" ? "selected" : ""}>Show Welcome (title card)</option>
+        <option value="first" ${ps.onZero !== "welcome" ? "selected" : ""}>${tl("Show first service slide")}</option>
+        <option value="welcome" ${ps.onZero === "welcome" ? "selected" : ""}>${tl("Show Welcome (title card)")}</option>
       </select>
-      <h3 style="margin-top:16px">Announcement loop</h3>
-      <p class="lede">Pick word slides from this Sunday:</p>
+      <h3 style="margin-top:16px">${tl("Announcement loop")}</h3>
+      <p class="lede">${tl("Pick word slides from this Sunday:")}</p>
       <div class="pre-picks">${picks}</div>
-      <label>Extra loop slide (optional)</label>
-      <input id="pre-extra-title" placeholder="Title">
-      <textarea id="pre-extra-body" placeholder="Announcement text"></textarea>
-      <button type="button" class="ghost" id="pre-extra-add" style="margin-top:8px">Add to loop list</button>
+      <label>${tl("Extra loop slide (optional)")}</label>
+      <input id="pre-extra-title" placeholder="${escapeAttr(tl("Title"))}">
+      <textarea id="pre-extra-body" placeholder="${escapeAttr(tl("Announcement text"))}"></textarea>
+      <button type="button" class="ghost" id="pre-extra-add" style="margin-top:8px">${tl("Add to loop list")}</button>
       ${extras ? `<div style="margin-top:10px">${extras}</div>` : ""}
       <div class="row" style="margin-top:14px">
-        <button type="button" class="ghost" id="pre-save">Save settings</button>
-        <button type="button" class="solid" id="pre-start">${preActive ? "Restart pre-service" : "Start pre-service"}</button>
+        <button type="button" class="ghost" id="pre-save">${tl("Save settings")}</button>
+        <button type="button" class="solid" id="pre-start">${preActive ? tl("Restart pre-service") : tl("Start pre-service")}</button>
       </div>
     </section>`;
 }
@@ -2263,7 +2276,7 @@ function formatCountdown(msLeft) {
 }
 
 function slidePlain(slide) {
-  if (!slide) return { kicker: "", title: "End", body: "" };
+  if (!slide) return { kicker: "", title: tl("End"), body: "" };
   return {
     kicker: slide.kicker || "",
     title: slide.title || "",
@@ -2277,33 +2290,33 @@ function paintStageDisplay() {
   root.hidden = false;
   root.classList.toggle("light", stageTheme === "light");
   const themeBtn = document.getElementById("sd-theme-toggle");
-  if (themeBtn) themeBtn.textContent = stageTheme === "light" ? "Dark mode" : "Light mode";
+  if (themeBtn) themeBtn.textContent = stageTheme === "light" ? tl("Dark mode") : tl("Light mode");
 
   const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text || ""; };
   if (preActive && preRuntime) {
     const slides = preRuntime.slides || [];
     const slide = slides.length ? slides[(preRuntime.loopIndex || 0) % slides.length] : null;
     const left = preRuntime.withCountdown && preRuntime.countdownEnd ? Math.max(0, preRuntime.countdownEnd - Date.now()) : null;
-    set("sd-cur-kicker", preRuntime.withLoop && slide ? (slide.title || "Announcement") : (preRuntime.label || "Pre-service"));
-    set("sd-cur-title", preRuntime.withLoop && slide ? (slide.body || slide.title || "") : (left === null ? "Pre-service" : formatCountdown(left)));
+    set("sd-cur-kicker", preRuntime.withLoop && slide ? (slide.title || tl("Announcement")) : (preRuntime.label ? preLabel(preRuntime.label) : tl("Pre-service")));
+    set("sd-cur-title", preRuntime.withLoop && slide ? (slide.body || slide.title || "") : (left === null ? tl("Pre-service") : formatCountdown(left)));
     set("sd-cur-body", preRuntime.withCountdown && preRuntime.withLoop && left !== null
-      ? ((preRuntime.label || "Service starts in") + "  " + formatCountdown(left))
+      ? (preLabel(preRuntime.label) + "  " + formatCountdown(left))
       : "");
-    set("sd-next-kicker", "Pre-service");
-    set("sd-next-title", preRuntime.withLoop ? "Announcement loop" : "Countdown");
-    set("sd-next-body", "Stop from the laptop when ready.");
+    set("sd-next-kicker", tl("Pre-service"));
+    set("sd-next-title", preRuntime.withLoop ? tl("Announcement loop") : tl("Countdown"));
+    set("sd-next-body", tl("Stop from the laptop when ready."));
   } else {
   const slides = slidesFor(active());
   const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
   const current = titleCard
-    ? { kicker: "Title", title: churchName(), body: active().name }
+    ? { kicker: tl("Title"), title: churchName(), body: active().name }
     : (black ? { kicker: "", title: "", body: "" } : slidePlain(slides[index]));
   const next = black || titleCard ? null : slidePlain(slides[index + 1]);
   set("sd-cur-kicker", current.kicker);
   set("sd-cur-title", current.title);
   set("sd-cur-body", current.body);
   set("sd-next-kicker", next ? next.kicker : "");
-  set("sd-next-title", next ? next.title : "End");
+  set("sd-next-title", next ? next.title : tl("End"));
   set("sd-next-body", next ? next.body : "");
   }
 
@@ -2361,7 +2374,7 @@ function lowerThirdContent() {
   if (titleCard) {
     return {
       hidden: false,
-      kicker: "Welcome",
+      kicker: tl("Welcome"),
       title: churchName(),
       body: active().name || "",
       speaker: speaker
@@ -2375,9 +2388,9 @@ function lowerThirdContent() {
   let body = String(slide.body || "").trim();
   // Prefer the lyric/verse lines; keep title as the song or passage name.
   if (kind === "credit") {
-    return { hidden: false, kicker: "Song", title: slide.title || "", body: body, speaker: "" };
+    return { hidden: false, kicker: tl("Song"), title: slide.title || "", body: body, speaker: "" };
   }
-  const kicker = slide.kicker || (kind === "verse" ? "Lyrics" : kind === "scripture" ? "Scripture" : "");
+  const kicker = slide.kicker || (kind === "verse" ? tl("Lyrics") : kind === "scripture" ? tl("Scripture") : "");
   const showSpeaker = !!(speaker && (kind === "word" || kind === "title" || !body));
   return {
     hidden: !(slide.title || body),
@@ -2410,7 +2423,7 @@ function paintLowerThirds() {
   }
   if (bar) bar.hidden = !!content.hidden;
   const toggle = document.getElementById("lt-bg-toggle");
-  if (toggle) toggle.textContent = lowerBg === "green" ? "Transparent" : "Green screen";
+  if (toggle) toggle.textContent = lowerBg === "green" ? tl("Transparent") : tl("Green screen");
 }
 
 function openStageDisplay() {
@@ -2462,7 +2475,7 @@ function exportSunday() {
   const name = "worship-with-me-" + (service.date || "sunday") + ".json";
   download(name, JSON.stringify(state, null, 2));
   markBackedUp();
-  fileNote = "Saved " + name + ". Import that file on the church computer.";
+  fileNote = tl("Saved {name}. Import that file on the church computer.", { name: name });
   const note = document.getElementById("file-note");
   if (note) note.textContent = fileNote;
 }
@@ -2476,7 +2489,7 @@ async function importSunday(event) {
     data = JSON.parse(await file.text());
     if (!data || !Array.isArray(data.services) || !data.services.length) throw new Error("bad");
   } catch (err) {
-    fileNote = "That file is not a Worship With Me Sunday.";
+    fileNote = tl("That file is not a Worship With Me Sunday.");
     const note = document.getElementById("file-note");
     if (note) note.textContent = fileNote;
     input.value = "";
@@ -2484,19 +2497,19 @@ async function importSunday(event) {
   }
   const count = data.services.length;
   const label = count === 1
-    ? (data.services[0].name || "Sunday") + (data.services[0].date ? " (" + data.services[0].date + ")" : "")
-    : count + " Sundays";
+    ? (data.services[0].name || tl("Sunday")) + (data.services[0].date ? " (" + data.services[0].date + ")" : "")
+    : tl("{n} Sundays", { n: count });
   choiceDialog({
-    title: "Import " + file.name + "?",
+    title: tl("Import {file}?", { file: file.name }),
     body: [
-      "This file has " + label + ".",
-      "Add as new Sunday keeps what you already have and adds the Sunday(s) from the file.",
-      "Replace everything overwrites your church name, Sundays, songs, visitor cards, and settings. A one-step undo copy is saved first when there is room."
+      tl("This file has {label}.", { label: label }),
+      tl("Add as new Sunday keeps what you already have and adds the Sunday(s) from the file."),
+      tl("Replace everything overwrites your church name, Sundays, songs, visitor cards, and settings. A one-step undo copy is saved first when there is room.")
     ],
     choices: [
-      { id: "add", label: "Add as new Sunday", solid: true },
-      { id: "replace", label: "Replace everything" },
-      { id: "cancel", label: "Cancel" }
+      { id: "add", label: tl("Add as new Sunday"), solid: true },
+      { id: "replace", label: tl("Replace everything") },
+      { id: "cancel", label: tl("Cancel") }
     ]
   }, (pick) => {
     input.value = "";
@@ -2504,18 +2517,18 @@ async function importSunday(event) {
     try {
       const hadUndo = applyImportedData(data, pick === "add" ? "add" : "replace");
       fileNote = pick === "add"
-        ? "Added " + label + " from " + file.name + "."
-        : "Replaced everything with " + file.name + ".";
+        ? tl("Added {label} from {file}.", { label: label, file: file.name })
+        : tl("Replaced everything with {file}.", { file: file.name });
       render();
       showToast(
-        pick === "add" ? "Sunday added" : "Import complete",
-        hadUndo ? fileNote + " You can undo this." : fileNote + " Could not save an undo copy (browser storage is full). Export a backup if you need one.",
-        hadUndo ? "Undo import" : null
+        pick === "add" ? tl("Sunday added") : tl("Import complete"),
+        hadUndo ? fileNote + " " + tl("You can undo this.") : fileNote + " " + tl("Could not save an undo copy (browser storage is full). Export a backup if you need one."),
+        hadUndo ? tl("Undo import") : null
       );
     } catch (err) {
       fileNote = err && err.message === "quota"
-        ? "Import failed: this browser is out of space."
-        : "That file is not a Worship With Me Sunday.";
+        ? tl("Import failed: this browser is out of space.")
+        : tl("That file is not a Worship With Me Sunday.");
       render();
     }
   });
@@ -2530,34 +2543,34 @@ async function restoreBackupFile(event) {
     data = JSON.parse(await file.text());
     if (!data || !Array.isArray(data.services)) throw new Error("bad");
   } catch (err) {
-    showToast("Not a Worship With Me backup", "Pick an Export backup file from this app.", null);
+    showToast(tl("Not a Worship With Me backup"), tl("Pick an Export backup file from this app."), null);
     input.value = "";
     return;
   }
   choiceDialog({
-    title: "Restore this backup?",
+    title: tl("Restore this backup?"),
     body: [
-      "This replaces your church name, Sundays, songs, visitor cards, and settings with the file “" + file.name + "”.",
-      "A one-step undo copy of what you have now is saved first when there is room."
+      tl("This replaces your church name, Sundays, songs, visitor cards, and settings with the file “{file}”.", { file: file.name }),
+      tl("A one-step undo copy of what you have now is saved first when there is room.")
     ],
     choices: [
-      { id: "replace", label: "Replace everything", solid: true },
-      { id: "cancel", label: "Cancel" }
+      { id: "replace", label: tl("Replace everything"), solid: true },
+      { id: "cancel", label: tl("Cancel") }
     ]
   }, (pick) => {
     input.value = "";
     if (pick !== "replace") return;
     try {
       const hadUndo = applyImportedData(data, "replace");
-      fileNote = "Restored backup " + file.name + ".";
+      fileNote = tl("Restored backup {file}.", { file: file.name });
       render();
       showToast(
-        "Backup restored",
-        hadUndo ? "Your previous data can be brought back once." : "Could not save an undo copy (browser storage is full).",
-        hadUndo ? "Restore previous data" : null
+        tl("Backup restored"),
+        hadUndo ? tl("Your previous data can be brought back once.") : tl("Could not save an undo copy (browser storage is full)."),
+        hadUndo ? tl("Restore previous data") : null
       );
     } catch (err) {
-      showToast("Restore failed", "This browser is out of space. Export what you can, free storage, then try again.", null);
+      showToast(tl("Restore failed"), tl("This browser is out of space. Export what you can, free storage, then try again."), null);
     }
   });
 }
@@ -2605,9 +2618,9 @@ function paintSlide() {
     applyBackground(screen);
     paintPreserviceScreen(screen);
     const pos = document.querySelector("#pos");
-    if (pos) pos.textContent = "Pre-service";
+    if (pos) pos.textContent = tl("Pre-service");
     const notes = document.querySelector("#notes");
-    if (notes) notes.innerHTML = "<b>Pre-service</b><div>Loop / countdown on the projector</div>";
+    if (notes) notes.innerHTML = `<b>${tl("Pre-service")}</b><div>${tl("Loop / countdown on the projector")}</div>`;
     return;
   }
   const slides = slidesFor(active());
@@ -2629,29 +2642,29 @@ function paintSlide() {
     if (slide.item && slide.item.type === "youtube" && isHouse) {
       screen.innerHTML = `<iframe class="watch" src="https://www.youtube.com/embed/${slide.item.videoId}?rel=0&autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
     } else if (slide.item && slide.item.type === "youtube") {
-      screen.innerHTML = "<h2>YouTube</h2><p>Playing on the projector.</p>";
+      screen.innerHTML = `<h2>${tl("YouTube")}</h2><p>${tl("Playing on the projector.")}</p>`;
     } else if (slide.item && slide.item.type === "video" && isHouse) {
-      screen.innerHTML = "<p>Loading video from this computer...</p>";
+      screen.innerHTML = `<p>${tl("Loading video from this computer...")}</p>`;
       loadMedia(slide.item.mediaId).then((file) => {
-        if (!file) { screen.innerHTML = "<h2>That video is not on this computer.</h2>"; return; }
+        if (!file) { screen.innerHTML = `<h2>${tl("That video is not on this computer.")}</h2>`; return; }
         const url = URL.createObjectURL(file);
         screen.innerHTML = `<video class="watch" src="${url}" controls autoplay></video>`;
       });
     } else if (slide.item && slide.item.type === "video") {
-      screen.innerHTML = "<h2>" + escapeText(slide.item.title || "Video") + "</h2><p>Playing on the projector.</p>";
+      screen.innerHTML = `<h2>${escapeText(slide.item.title || tl("Video"))}</h2><p>${tl("Playing on the projector.")}</p>`;
     } else {
       screen.innerHTML = `<div class="kicker">${escapeText(slide.kicker || churchName())}</div><h2>${escapeText(slide.title || "")}</h2><p>${escapeText(slide.body || "")}</p>`;
     }
   }
   document.querySelector("#pos").textContent = (slideIndex + 1) + " / " + slides.length;
   document.querySelector("#notes").innerHTML = `
-    <b>Next</b>
+    <b>${tl("Next")}</b>
     <div>${escapeText(slides[slideIndex + 1] ? slides[slideIndex + 1].title : "End")}</div>
-    <b style="margin-top:8px">Team</b>
-    <div>Greeter ${escapeText(state.roles.greeter || "—")}</div>
-    <div>Sound ${escapeText(state.roles.sound || "—")}</div>
-    <div>Slides ${escapeText(state.roles.slides || "—")}</div>
-    <div>Prayer ${escapeText(state.roles.prayer || "—")}</div>
+    <b style="margin-top:8px">${tl("Team")}</b>
+    <div>${tl("Greeter")} ${escapeText(state.roles.greeter || "—")}</div>
+    <div>${tl("Sound")} ${escapeText(state.roles.sound || "—")}</div>
+    <div>${tl("Slides")} ${escapeText(state.roles.slides || "—")}</div>
+    <div>${tl("Prayer")} ${escapeText(state.roles.prayer || "—")}</div>
     <div>${escapeText(state.roles.notes || "")}</div>`;
 }
 
@@ -2710,8 +2723,8 @@ function phoneRemoteBoothHtml() {
   if (!phoneRemoteConfigured()) {
     return `
       <section class="card booth-remote-controls" style="margin-top:14px">
-        <h3>Phone remote</h3>
-        <p class="lede">Off. When Church X enables it in <code>config.js</code> (Supabase URL + anon key), you can pair a phone here. Until then nothing loads Supabase. A USB/Bluetooth clicker still works (arrows / Page Up / Page Down).</p>
+        <h3>${tl("Phone remote")}</h3>
+        <p class="lede">${tl("Off. When Church X enables it in <code>config.js</code> (Supabase URL + anon key), you can pair a phone here. Until then nothing loads Supabase. A USB/Bluetooth clicker still works (arrows / Page Up / Page Down).")}</p>
       </section>`;
   }
   if (remoteSessionCode) {
@@ -2719,20 +2732,20 @@ function phoneRemoteBoothHtml() {
     const qr = qrDataUrl(url);
     return `
       <section class="card booth-remote-controls" style="margin-top:14px">
-        <h3>Phone remote</h3>
-        <p class="lede">Phone joins this room. New code each time you start.</p>
+        <h3>${tl("Phone remote")}</h3>
+        <p class="lede">${tl("Phone joins this room. New code each time you start.")}</p>
         <div class="remote-code-big">${escapeText(remoteSessionCode)}</div>
-        ${qr ? `<img class="remote-qr" alt="QR code for phone remote" src="${qr}">` : ""}
+        ${qr ? `<img class="remote-qr" alt="${escapeAttr(tl("QR code for phone remote"))}" src="${qr}">` : ""}
         <p class="lede" style="font-size:13px;word-break:break-all"><code style="user-select:all">${escapeText(url)}</code></p>
-        <button class="ghost" id="remote-stop">Stop remote</button>
+        <button class="ghost" id="remote-stop">${tl("Stop remote")}</button>
         ${remoteHostError ? `<p class="lede">${escapeText(remoteHostError)}</p>` : ""}
       </section>`;
   }
   return `
     <section class="card booth-remote-controls" style="margin-top:14px">
-      <h3>Phone remote</h3>
-      <p class="lede">Pair a phone over Supabase Realtime (broadcast only). Or use a USB/Bluetooth clicker with no internet.</p>
-      <button class="solid" id="remote-start"${remoteHostBusy ? " disabled" : ""}>${remoteHostBusy ? "Starting…" : "Start phone remote"}</button>
+      <h3>${tl("Phone remote")}</h3>
+      <p class="lede">${tl("Pair a phone over Supabase Realtime (broadcast only). Or use a USB/Bluetooth clicker with no internet.")}</p>
+      <button class="solid" id="remote-start"${remoteHostBusy ? " disabled" : ""}>${remoteHostBusy ? tl("Starting…") : tl("Start phone remote")}</button>
       ${remoteHostError ? `<p class="lede">${escapeText(remoteHostError)}</p>` : ""}
     </section>`;
 }
@@ -2785,7 +2798,7 @@ function publishRemoteStatus() {
 
 function startPhoneRemoteHost() {
   if (!phoneRemoteConfigured()) {
-    remoteHostError = "Remote is not configured.";
+    remoteHostError = tl("Remote is not configured.");
     render();
     return;
   }
@@ -2801,7 +2814,7 @@ function startPhoneRemoteHost() {
   }).catch((err) => {
     remoteHostBusy = false;
     remoteSessionCode = "";
-    remoteHostError = err && err.message ? err.message : "Could not start remote.";
+    remoteHostError = err && err.message ? err.message : tl("Could not start remote.");
     render();
   });
 }
@@ -2818,7 +2831,7 @@ function paintRemotePhone() {
   const root = document.getElementById("remote-root");
   if (root) root.hidden = false;
   document.body.classList.add("remote-mode");
-  document.title = "Phone remote · Worship With Me";
+  document.title = tl("Phone remote") + " · Worship With Me";
   const params = new URLSearchParams(location.search);
   const preset = (params.get("room") || "").toUpperCase();
   const codeInput = document.getElementById("remote-code");
@@ -2827,31 +2840,31 @@ function paintRemotePhone() {
   const lede = document.getElementById("remote-lede");
   const pad = document.getElementById("remote-pad");
   if (!phoneRemoteConfigured()) {
-    if (lede) lede.textContent = "Phone remote is off on this site.";
-    if (status) status.textContent = "Ask Church X to set remoteEnabled and the Supabase URL/anon key in config.js. No Supabase script is loaded while it is off.";
+    if (lede) lede.textContent = tl("Phone remote is off on this site.");
+    if (status) status.textContent = tl("Ask Church X to set remoteEnabled and the Supabase URL/anon key in config.js. No Supabase script is loaded while it is off.");
     return;
   }
-  if (lede) lede.textContent = "Enter the room code shown on the laptop (or open the QR link).";
+  if (lede) lede.textContent = tl("Enter the room code shown on the laptop (or open the QR link).");
   const join = document.getElementById("remote-join");
   if (join) join.onclick = () => {
     const code = (document.getElementById("remote-code") || {}).value || "";
-    if (status) status.textContent = "Connecting…";
+    if (status) status.textContent = tl("Connecting…");
     WwmRemote.joinPhone(code, {
       onStatus: (info) => {
         const pos = document.getElementById("remote-pos");
         if (pos && info) {
           pos.textContent = info.black
-            ? "Screen blank"
-            : ("Slide " + ((info.slideIndex || 0) + 1) + " / " + (info.total || "?") + (info.title ? (" · " + info.title) : ""));
+            ? tl("Screen blank")
+            : (tl("Slide") + " " + ((info.slideIndex || 0) + 1) + " / " + (info.total || "?") + (info.title ? (" · " + info.title) : ""));
         }
       }
     }).then(() => {
-      if (status) status.textContent = "Connected to " + (WwmRemote.roomCode || code).toUpperCase();
+      if (status) status.textContent = tl("Connected to {code}", { code: (WwmRemote.roomCode || code).toUpperCase() });
       if (pad) pad.classList.remove("hidden");
       // Ask the laptop for the current slide so the phone shows it right away.
       WwmRemote.sendCommand("hello").catch(() => {});
     }).catch((err) => {
-      if (status) status.textContent = err && err.message ? err.message : "Could not join.";
+      if (status) status.textContent = err && err.message ? err.message : tl("Could not join.");
     });
   };
   const bindSend = (id, cmd, extra) => {
@@ -2859,7 +2872,7 @@ function paintRemotePhone() {
     if (!btn) return;
     btn.onclick = () => {
       WwmRemote.sendCommand(cmd, extra).catch((err) => {
-        if (status) status.textContent = err && err.message ? err.message : "Send failed.";
+        if (status) status.textContent = err && err.message ? err.message : tl("Send failed.");
       });
     };
   };
@@ -2922,7 +2935,7 @@ if (!isHouse && !isStage && !isRemote && !isLower && typeof wwmGoatLoad === "fun
 if (isRemote) {
   paintRemotePhone();
 } else if (isLower) {
-  document.title = "Lower-thirds · Worship With Me";
+  document.title = tl("Lower-thirds") + " · Worship With Me";
   const bgParam = new URLSearchParams(location.search).get("bg");
   if (bgParam === "green") lowerBg = "green";
   if (bgParam === "transparent") lowerBg = "transparent";
@@ -2935,7 +2948,7 @@ if (isRemote) {
   applyLive();
 } else if (isStage) {
   document.body.classList.add("stage-mode");
-  document.title = "Stage display · Worship With Me";
+  document.title = tl("Stage display") + " · Worship With Me";
   const sd = document.getElementById("stage-display");
   if (sd) sd.hidden = false;
   const themeBtn = document.getElementById("sd-theme-toggle");
@@ -2961,3 +2974,16 @@ if (isRemote) {
   }
   render();
 }
+
+// The language switch (English / Español) repaints whatever is on this window.
+document.addEventListener("wwm-lang-change", () => {
+  if (isRemote) { location.reload(); return; }
+  if (isLower) { document.title = tl("Lower-thirds") + " · Worship With Me"; paintLowerThirds(); return; }
+  if (isStage) { document.title = tl("Stage display") + " · Worship With Me"; paintStageDisplay(); return; }
+  if (isHouse) { applyLive(); return; }
+  const wizName = document.getElementById("wiz-name");
+  if (wizName && wizName.value.trim()) state.churchName = wizName.value.trim();
+  render();
+  if (document.getElementById("wizard") && typeof paintWizard === "function") paintWizard();
+  if (document.getElementById("tour") && typeof paintTour === "function") paintTour();
+});

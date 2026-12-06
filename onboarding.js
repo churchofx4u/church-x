@@ -102,34 +102,35 @@ function startBlank() {
 
 function wizardBody() {
   if (wizardStep === 0) return `
-    <h2 id="wizard-title">Welcome. What is your church called?</h2>
-    <p class="lede">The name is the title slide and the browser tab. You can change it on the Church screen.</p>
-    <label for="wiz-name">Church name</label>
-    <input id="wiz-name" value="${escapeAttr(state.churchName || "")}" placeholder="Grace Community Church">`;
+    ${langSwitchHtml()}
+    <h2 id="wizard-title">${tl("Welcome. What is your church called?")}</h2>
+    <p class="lede">${tl("The name is the title slide and the browser tab. You can change it on the Church screen.")}</p>
+    <label for="wiz-name">${tl("Church name")}</label>
+    <input id="wiz-name" value="${escapeAttr(state.churchName || "")}" placeholder="${escapeAttr(tl("Grace Community Church"))}">`;
   if (wizardStep === 1) return `
-    <h2 id="wizard-title">Pick a look for the projector</h2>
-    <p class="lede">This is the background behind the lyrics.</p>
+    <h2 id="wizard-title">${tl("Pick a look for the projector")}</h2>
+    <p class="lede">${tl("This is the background behind the lyrics.")}</p>
     <div class="theme-grid">
-      ${THEMES.map((t) => `<button type="button" class="theme-swatch ${t.id} ${state.theme === t.id ? "on" : ""}" data-wiz-theme="${t.id}"><span>${t.name}</span></button>`).join("")}
+      ${THEMES.map((t) => `<button type="button" class="theme-swatch ${t.id} ${state.theme === t.id ? "on" : ""}" data-wiz-theme="${t.id}"><span>${tl(t.name)}</span></button>`).join("")}
     </div>`;
   if (wizardStep === 2) return `
-    <h2 id="wizard-title">Start with a sample Sunday?</h2>
-    <p class="lede">A full order of service: welcome and call to worship, public-domain hymns (“Holy, Holy, Holy”; “Come, Thou Fount”; “It Is Well”; the Doxology), Psalm 23 and the benediction from the King James Bible, a sermon slide, the offering, and run sheet roles. Change or remove any of it.</p>
+    <h2 id="wizard-title">${tl("Start with a sample Sunday?")}</h2>
+    <p class="lede">${tl("A full order of service: welcome and call to worship, public-domain hymns (“Holy, Holy, Holy”; “Come, Thou Fount”; “It Is Well”; the Doxology), Psalm 23 and the benediction from the King James Bible, a sermon slide, the offering, and run sheet roles. Change or remove any of it.")}</p>
     <div class="row overlay-actions">
-      <button class="solid" id="wiz-sample">Load sample Sunday</button>
-      <button class="ghost" id="wiz-blank">Start blank</button>
+      <button class="solid" id="wiz-sample">${tl("Load sample Sunday")}</button>
+      <button class="ghost" id="wiz-blank">${tl("Start blank")}</button>
     </div>`;
   return `
-    <h2 id="wizard-title">Try Present</h2>
-    <p class="lede">Present opens the lyrics in a second window for the projector. This laptop keeps the run sheet. Rehearse shows it here on one screen.</p>
+    <h2 id="wizard-title">${tl("Try Present")}</h2>
+    <p class="lede">${tl("Present opens the lyrics in a second window for the projector. This laptop keeps the run sheet. Rehearse shows it here on one screen.")}</p>
     <div class="keys">
-      <p><kbd>→</kbd> or <kbd>Space</kbd> next slide · <kbd>←</kbd> back</p>
-      <p><kbd>B</kbd> blacks the screen</p>
-      <p><kbd>T</kbd> shows the title</p>
-      <p><kbd>Esc</kbd> leaves</p>
+      <p>${tl("<kbd>→</kbd> or <kbd>Space</kbd> next slide · <kbd>←</kbd> back")}</p>
+      <p>${tl("<kbd>B</kbd> blacks the screen")}</p>
+      <p>${tl("<kbd>T</kbd> shows the title")}</p>
+      <p>${tl("<kbd>Esc</kbd> leaves")}</p>
     </div>
     <div class="row overlay-actions">
-      <button class="solid" id="wiz-rehearse">Rehearse now</button>
+      <button class="solid" id="wiz-rehearse">${tl("Rehearse now")}</button>
     </div>`;
 }
 
@@ -147,12 +148,12 @@ function paintWizard() {
   const last = wizardStep === WIZARD_STEPS - 1;
   box.innerHTML = `
     <section class="card overlay-card">
-      <div class="wizard-dots">${Array.from({ length: WIZARD_STEPS }, (_, i) => `<span class="${i === wizardStep ? "on" : ""}"></span>`).join("")}<small>Step ${wizardStep + 1} of ${WIZARD_STEPS}</small></div>
+      <div class="wizard-dots">${Array.from({ length: WIZARD_STEPS }, (_, i) => `<span class="${i === wizardStep ? "on" : ""}"></span>`).join("")}<small>${tl("Step {n} of {total}", { n: wizardStep + 1, total: WIZARD_STEPS })}</small></div>
       ${wizardBody()}
       <div class="row overlay-actions wizard-nav">
-        <button class="ghost" id="wiz-back" ${wizardStep === 0 ? "disabled" : ""}>Back</button>
-        <button class="ghost" id="wiz-skip">Skip</button>
-        <button class="solid" id="wiz-next">${last ? "Done" : "Next"}</button>
+        <button class="ghost" id="wiz-back" ${wizardStep === 0 ? "disabled" : ""}>${tl("Back")}</button>
+        <button class="ghost" id="wiz-skip">${tl("Skip")}</button>
+        <button class="solid" id="wiz-next">${last ? tl("Done") : tl("Next")}</button>
       </div>
     </section>`;
   const q = (id) => box.querySelector("#" + id);
