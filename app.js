@@ -1335,7 +1335,7 @@ function helpView() {
       </section>
       <section class="card">
         <h3>${tl("Before anyone is charged")}</h3>
-        <p>${tl("Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year. Billing is not connected.")}</p>
+        <p>${tl("Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year.")}${typeof wwmBillingLinks === "function" && wwmBillingLinks().length ? "" : " " + tl("Billing is not connected.")}</p>
         <p>${tl("The first Present sends a note to churchofx4u@gmail.com. Open the confirmation mail from FormSubmit and click it once, or later notices will not arrive.")}</p>
         <p>${tl("After that Sunday, record a two-minute video of the real service. That is the page people should see. A made-up video is not a substitute.")}</p>
         <p>${tl("The public address is still https://churchofx4u.github.io/church-x/ until you point your own domain at this site. Put that address under New here.")}</p>

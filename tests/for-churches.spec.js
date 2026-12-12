@@ -71,13 +71,13 @@ test("for-churches has a finished-looking 2-minute demo video slot", async ({ pa
   expect(html).toContain("<video controls");
 });
 
-test("for-churches keeps billing and prices hidden while billingEnabled is false", async ({ page }) => {
+test("for-churches shows no prices or billing on the page even though billingEnabled is true", async ({ page }) => {
   await page.goto(PAGE);
   const cfg = await page.evaluate(() => ({
     billing: window.WWM_CONFIG.billingEnabled,
     donate: window.WWM_CONFIG.donateEnabled
   }));
-  expect(cfg.billing).toBe(false);
+  expect(cfg.billing).toBe(true);
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/\$\s?\d/);
   expect(text).not.toMatch(/\/\s?(month|mo|year|yr)\b/i);
@@ -143,13 +143,13 @@ test("for-churches internal links resolve and point at existing pages", async ({
   }
 });
 
-test("service worker caches for-churches.html under church-x-v36", async ({ page, request }) => {
+test("service worker caches for-churches.html under church-x-v37", async ({ page, request }) => {
   const sw = await (await request.get("/sw.js")).text();
-  expect(sw).toContain('const CACHE = "church-x-v36"');
+  expect(sw).toContain('const CACHE = "church-x-v37"');
   expect(sw).toContain('"./for-churches.html"');
   await page.goto("/index.html");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect
-    .poll(() => page.evaluate(async () => (await caches.keys()).includes("church-x-v36")))
+    .poll(() => page.evaluate(async () => (await caches.keys()).includes("church-x-v37")))
     .toBe(true);
 });
