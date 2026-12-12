@@ -1322,7 +1322,7 @@ function helpView() {
       </section>
       <section class="card">
         <h3>${tl("Phone remote and clicker")}</h3>
-        <p>${tl("Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.")}</p>
+        <p>${phoneRemoteConfigured() ? tl("Phone remote is <b>on</b>. It uses Supabase Realtime broadcast (no database tables). Supabase is only contacted after you press Start phone remote (or a phone joins a room); until then the app makes no calls to it.") : tl("Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.")}</p>
         <p>${tl("When on: during Present, press <b>Start phone remote</b> on the booth. Scan the QR or open the link on a phone on the same internet; a new random room code is made each session.")}</p>
         <p>${tl("<b>No internet?</b> Use a USB or Bluetooth presentation clicker. Arrow keys, Space, <b>Page Down</b> (next), and <b>Page Up</b> (previous) work on the laptop during Present / Rehearse — same as the on-screen buttons. B blanks the screen.")}</p>
       </section>

@@ -40,9 +40,9 @@ test.describe("Stripe donations and billing (on)", () => {
       { label: "$9 a month", url: MONTHLY },
       { label: "$79 a year", url: YEARLY }
     ]);
-    // Untouched by this change.
+    // Phone remote is on in the same release (see phone-remote.spec.js).
     expect(c.goatcounterCode).toBe("churchx");
-    expect(c.remoteEnabled).toBe(false);
+    expect(c.remoteEnabled).toBe(true);
   });
 
   for (const lang of ["en", "es"]) {
