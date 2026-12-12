@@ -79,6 +79,33 @@ test.describe("Phone remote (Supabase Realtime, on with the free Supabase projec
     expect(hasGlobal).toBe(false);
   });
 
+  for (const lang of ["en", "es"]) {
+    test("Help screen does not say phone remote is off while it is enabled (" + lang + ")", async ({ page }) => {
+      if (lang === "es") await page.addInitScript(() => localStorage.setItem("churchx.lang", "es"));
+      await seedAndGoto(page, fixtureState());
+      await page.locator("nav button[data-view='help']").click();
+      const text = await page.locator("body").innerText();
+      expect(text).not.toMatch(/is off until Church X sets remoteEnabled/i);
+      expect(text).not.toMatch(/It is off until/i);
+      expect(text).not.toMatch(/Est[aá] apagado hasta que Church X active remoteEnabled/i);
+      expect(text).not.toMatch(/Mientras est[eé] apagado, la aplicaci[oó]n nunca carga Supabase/i);
+      expect(text).toMatch(lang === "es" ? /control remoto desde el tel[eé]fono est[aá] activado/i : /Phone remote is on\./i);
+    });
+  }
+
+  test("Help screen keeps the off wording only when phone remote is switched off", async ({ page }) => {
+    await page.context().route("**/config.js", async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace(/remoteEnabled:\s*true,/, "remoteEnabled: false,");
+      await route.fulfill({ response: res, body, contentType: "application/javascript" });
+    });
+    await seedAndGoto(page, fixtureState());
+    await page.locator("nav button[data-view='help']").click();
+    const text = await page.locator("body").innerText();
+    expect(text).toMatch(/off until Church X sets remoteEnabled/i);
+    expect(text).not.toMatch(/Phone remote is on\./i);
+  });
+
   test("vendor supabase UMD and remote.js are present; sw is v38", async ({ request }) => {
     const sw = await (await request.get("/sw.js")).text();
     expect(sw).toContain("church-x-v38");

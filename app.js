@@ -1322,7 +1322,7 @@ function helpView() {
       </section>
       <section class="card">
         <h3>${tl("Phone remote and clicker")}</h3>
-        <p>${tl("Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.")}</p>
+        <p>${phoneRemoteConfigured() ? tl("Phone remote is <b>on</b>. It uses Supabase Realtime broadcast (no database tables). Supabase is only contacted after you press Start phone remote (or a phone joins a room); until then the app makes no calls to it.") : tl("Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.")}</p>
         <p>${tl("When on: during Present, press <b>Start phone remote</b> on the booth. Scan the QR or open the link on a phone on the same internet; a new random room code is made each session.")}</p>
         <p>${tl("<b>No internet?</b> Use a USB or Bluetooth presentation clicker. Arrow keys, Space, <b>Page Down</b> (next), and <b>Page Up</b> (previous) work on the laptop during Present / Rehearse — same as the on-screen buttons. B blanks the screen.")}</p>
       </section>
@@ -1335,7 +1335,7 @@ function helpView() {
       </section>
       <section class="card">
         <h3>${tl("Before anyone is charged")}</h3>
-        <p>${tl("Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year. Billing is not connected.")}</p>
+        <p>${tl("Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year.")}${typeof wwmBillingLinks === "function" && wwmBillingLinks().length ? "" : " " + tl("Billing is not connected.")}</p>
         <p>${tl("The first Present sends a note to churchofx4u@gmail.com. Open the confirmation mail from FormSubmit and click it once, or later notices will not arrive.")}</p>
         <p>${tl("After that Sunday, record a two-minute video of the real service. That is the page people should see. A made-up video is not a substitute.")}</p>
         <p>${tl("The public address is still https://churchofx4u.github.io/church-x/ until you point your own domain at this site. Put that address under New here.")}</p>
