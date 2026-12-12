@@ -66,6 +66,11 @@ test.describe("Stripe donations and billing (on)", () => {
         await expect(link).toHaveAttribute("target", "_blank");
         expect(await link.getAttribute("rel")).toMatch(/\bnoopener\b/);
       }
+      // The stale "Billing is not connected." note is gone while billing is on.
+      await expect(page.locator("body")).not.toContainText("Billing is not connected.");
+      await expect(page.locator("body")).not.toContainText("El cobro no está conectado.");
+      // The rest of the pricing note is still there, in the right language.
+      await expect(page.locator("body")).toContainText(lang === "es" ? "$9 al mes o $79 al año." : "$9 a month or $79 a year.");
       // No old Payment Links are left on the page.
       await expect(page.locator("a[href*='buy.stripe.com']")).toHaveCount(3);
       expect(errors).toEqual([]);
