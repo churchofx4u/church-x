@@ -121,7 +121,7 @@ test.describe("Free Bible translations", () => {
     const dirs = fs.readdirSync(path.join(ROOT, "bible"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
     expect(dirs).toEqual(["asv", "bsb", "kjv", "rv1909", "web"]);
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain("church-x-v35");
+    expect(sw).toContain("church-x-v36");
     expect(sw).toContain("./hymns.js");
     for (const b of BIBLES) expect(sw).toContain(`./bible/${b.id}/index.json`);
   });

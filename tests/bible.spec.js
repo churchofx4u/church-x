@@ -15,7 +15,7 @@ test.describe("Offline Bible (WEB)", () => {
 
   test("service worker lists bible.js, index, and cache v35", async ({ request }) => {
     const body = await (await request.get("/sw.js")).text();
-    expect(body).toContain("church-x-v35");
+    expect(body).toContain("church-x-v36");
     expect(body).toContain("./bible.js");
     expect(body).toContain("./bible/web/index.json");
   });

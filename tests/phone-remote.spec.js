@@ -49,7 +49,7 @@ test.describe("Phone remote (Supabase Realtime, off by default)", () => {
 
   test("vendor supabase UMD and remote.js are present; sw is v35", async ({ request }) => {
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain("church-x-v35");
+    expect(sw).toContain("church-x-v36");
     expect(sw).toContain("./remote.js");
     expect(sw).toContain("./vendor/supabase.js");
     const remote = await (await request.get("/remote.js")).text();
