@@ -60,10 +60,11 @@ async function wireContext(context, hub, cloudHits) {
   await context.route("**/config.js", async (route) => {
     const res = await route.fetch();
     let body = await res.text();
+    // Shipped config has the real project; point the test at the fake instead.
     body = body
-      .replace(/remoteEnabled:\s*false/, "remoteEnabled: true")
-      .replace(/supabaseUrl:\s*""/, `supabaseUrl: "${FAKE_URL}"`)
-      .replace(/supabaseAnonKey:\s*""/, `supabaseAnonKey: "${FAKE_KEY}"`);
+      .replace(/remoteEnabled:\s*(true|false)/, "remoteEnabled: true")
+      .replace(/supabaseUrl:\s*"[^"]*"/, `supabaseUrl: "${FAKE_URL}"`)
+      .replace(/supabaseAnonKey:\s*"[^"]*"/, `supabaseAnonKey: "${FAKE_KEY}"`);
     await route.fulfill({ response: res, body, contentType: "application/javascript" });
   });
   await context.route("**/vendor/supabase.js", (route) =>
@@ -198,6 +199,13 @@ test("phone page with remote off is simple, has no setup guide, and loads nothin
   const hits = [];
   ctx.on("request", (r) => { if (/supabase|gc\.zgo\.at|goatcounter/i.test(r.url())) hits.push(r.url()); });
   await ctx.route("https://gc.zgo.at/**", (route) => route.abort());
+  // Shipped config has remote on; serve it switched off for this check.
+  await ctx.route("**/config.js", async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace(/remoteEnabled:\s*true,/, "remoteEnabled: false");
+    await route.fulfill({ response: res, body, contentType: "application/javascript" });
+  });
+  await ctx.route(/supabase\.(co|in)/, (route) => { hits.push(route.request().url()); return route.abort(); });
   const phone = await ctx.newPage();
   await phone.goto("/index.html?screen=remote&room=ABC123");
   await expect(phone.locator("body")).toHaveClass(/remote-mode/);

@@ -1,8 +1,12 @@
 const { test, expect } = require("@playwright/test");
 const { fixtureState, seedAndGoto } = require("./helpers");
 
-test.describe("Phone remote (Supabase Realtime, off by default)", () => {
-  test("config defaults keep remote off and reject empty credentials", async ({ page }) => {
+// The service worker would serve config.js from its cache and skip the
+// switched-off copy that one test serves in its place.
+test.use({ serviceWorkers: "block" });
+
+test.describe("Phone remote (Supabase Realtime, on with the free Supabase project)", () => {
+  test("shipped config turns phone remote on with the Supabase URL and publishable key", async ({ page }) => {
     await seedAndGoto(page, fixtureState());
     const flags = await page.evaluate(() => {
       const c = window.WWM_CONFIG || {};
@@ -13,13 +17,41 @@ test.describe("Phone remote (Supabase Realtime, off by default)", () => {
         configured: typeof wwmRemoteConfigured === "function" && wwmRemoteConfigured()
       };
     });
-    expect(flags.remoteEnabled).toBe(false);
-    expect(flags.url).toBe("");
-    expect(flags.key).toBe("");
-    expect(flags.configured).toBe(false);
+    expect(flags.remoteEnabled).toBe(true);
+    expect(flags.url).toBe("https://ndmclmqfipdhhiickyhp.supabase.co");
+    expect(flags.key).toMatch(/^sb_publishable_/);
+    expect(flags.key).not.toMatch(/service_role|sb_secret_/);
+    expect(flags.configured).toBe(true);
   });
 
-  test("disabled remote makes zero Supabase network calls and never injects supabase.js", async ({ page }) => {
+  test("wwmRemoteConfigured still rejects off, empty, or secret credentials", async ({ page }) => {
+    await seedAndGoto(page, fixtureState());
+    const checks = await page.evaluate(() => {
+      const saved = Object.assign({}, window.WWM_CONFIG);
+      const run = (patch) => {
+        Object.assign(window.WWM_CONFIG, saved, patch);
+        return wwmRemoteConfigured();
+      };
+      const out = {
+        off: run({ remoteEnabled: false }),
+        emptyUrl: run({ supabaseUrl: "" }),
+        emptyKey: run({ supabaseAnonKey: "" }),
+        secret: run({ supabaseAnonKey: "sb_secret_0123456789abcdefghijklmnop" }),
+        serviceRole: run({ supabaseAnonKey: "service_role_0123456789abcdefghij" }),
+        restored: run({})
+      };
+      Object.assign(window.WWM_CONFIG, saved);
+      return out;
+    });
+    expect(checks).toEqual({ off: false, emptyUrl: false, emptyKey: false, secret: false, serviceRole: false, restored: true });
+  });
+
+  test("disabled remote (config switched off) makes zero Supabase network calls and never injects supabase.js", async ({ page }) => {
+    await page.context().route("**/config.js", async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace(/remoteEnabled:\s*true,/, "remoteEnabled: false");
+      await route.fulfill({ response: res, body, contentType: "application/javascript" });
+    });
     const hits = [];
     page.on("request", (req) => {
       const u = req.url();
@@ -47,9 +79,9 @@ test.describe("Phone remote (Supabase Realtime, off by default)", () => {
     expect(hasGlobal).toBe(false);
   });
 
-  test("vendor supabase UMD and remote.js are present; sw is v35", async ({ request }) => {
+  test("vendor supabase UMD and remote.js are present; sw is v38", async ({ request }) => {
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain("church-x-v35");
+    expect(sw).toContain("church-x-v38");
     expect(sw).toContain("./remote.js");
     expect(sw).toContain("./vendor/supabase.js");
     const remote = await (await request.get("/remote.js")).text();

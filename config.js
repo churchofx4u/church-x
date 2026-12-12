@@ -33,14 +33,14 @@ window.WWM_CONFIG = {
     monthly: { label: "$9 a month", url: "https://buy.stripe.com/00wfZh9TX8j72jM3wUdby00" }, // verified: $9.00 per month
     yearly: { label: "$79 a year", url: "https://buy.stripe.com/7sY3cv1nr6aZ7E6gjGdby01" }  // verified: $79.00 per year
   },
-  // Phone remote (Supabase Realtime broadcast). OFF by default.
+  // Phone remote (Supabase Realtime broadcast). ON: uses the free Supabase project below.
   // Church X: create a free Supabase project, enable Realtime, paste the project
   // URL and anon/publishable key below, then set remoteEnabled: true.
   // Leave empty / false → vendor/supabase.js is never loaded and no Supabase
   // network calls are made. Never put a service_role / secret key here.
-  remoteEnabled: false,
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  remoteEnabled: true,
+  supabaseUrl: "https://ndmclmqfipdhhiickyhp.supabase.co",
+  supabaseAnonKey: "sb_publishable_Zn3jvnbpt8l4I_LXoqh_Vw_LispOPz-"
 };
 
 window.wwmSupportHref = function () {
