@@ -13,10 +13,10 @@
 //   A "Donate" Stripe button shows only when donateEnabled is true AND
 //   donateStripeUrl is a https://buy.stripe.com/ link.
 //
-// BILLING (Pro) - OFF.
-//   billingEnabled must stay false until Church X approves charging.
-//   When ready, create Stripe Payment Links in the Stripe dashboard
-//   ($9/month and $79/year), paste them below, then set billingEnabled: true.
+// BILLING (Pro) - ON (Church X approved).
+//   billingEnabled is true now that Church X approved charging.
+//   The Stripe Payment Links ($9/month and $79/year) are pasted below.
+//   To turn billing off again, set billingEnabled: false.
 //   Nothing billing-related renders while billingEnabled is false.
 // VISITOR COUNTS (GoatCounter) - OFF while the code is empty.
 // Church X: at https://www.goatcounter.com create a site, pick a site code
@@ -26,12 +26,12 @@
 // "Ignore visits from …" / "Don't track me" so your own visits are skipped.
 window.WWM_CONFIG = {
   goatcounterCode: "churchx", // GoatCounter site: https://churchx.goatcounter.com
-  donateEnabled: false,
-  donateStripeUrl: "https://buy.stripe.com/6oU28r9TXczncYq4AYdby03", // verified: one-time, customer chooses amount
-  billingEnabled: false,
+  donateEnabled: true,
+  donateStripeUrl: "https://buy.stripe.com/8x24gz9TX9nb5vYffCdby06", // $10 donate
+  billingEnabled: true,
   stripe: {
-    monthly: { label: "$9 a month", url: "https://buy.stripe.com/00wfZh9TX8j72jM3wUdby00" }, // verified: $9.00 per month
-    yearly: { label: "$79 a year", url: "https://buy.stripe.com/7sY3cv1nr6aZ7E6gjGdby01" }  // verified: $79.00 per year
+    monthly: { label: "$9 a month", url: "https://buy.stripe.com/3cI3cvc251UJ1fId7udby04" }, // $9/month
+    yearly: { label: "$79 a year", url: "https://buy.stripe.com/28EaEX1nr56V4rU7Nadby05" }  // $79/year
   },
   // Phone remote (Supabase Realtime broadcast). OFF by default.
   // Church X: create a free Supabase project, enable Realtime, paste the project
