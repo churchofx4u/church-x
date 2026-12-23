@@ -8,6 +8,7 @@
   let roomCode = null;
   let onCommand = null;
   let statusHandler = null;
+  let channelStatusHandler = null;
 
   function configured() {
     return typeof global.wwmRemoteConfigured === "function" && global.wwmRemoteConfigured();
@@ -80,31 +81,50 @@
     channel = null;
     role = null;
     roomCode = null;
+    onCommand = null;
+    statusHandler = null;
+    channelStatusHandler = null;
   }
 
   function subscribe(code, asRole, handlers) {
     handlers = handlers || {};
-    onCommand = handlers.onCommand || null;
-    statusHandler = handlers.onStatus || null;
     return getClient().then((sbClient) => {
       leave();
+      onCommand = handlers.onCommand || null;
+      statusHandler = handlers.onStatus || null;
+      channelStatusHandler = handlers.onChannelStatus || null;
       roomCode = String(code || "").toUpperCase();
       role = asRole;
-      channel = sbClient.channel(topicFor(roomCode), {
+      const currentCh = sbClient.channel(topicFor(roomCode), {
         config: { broadcast: { self: false } }
       });
-      channel.on("broadcast", { event: "cmd" }, (payload) => {
+      channel = currentCh;
+      currentCh.on("broadcast", { event: "cmd" }, (payload) => {
+        if (channel !== currentCh) return;
         const data = (payload && payload.payload) || payload || {};
         if (role === "host" && typeof onCommand === "function") onCommand(data);
       });
-      channel.on("broadcast", { event: "status" }, (payload) => {
+      currentCh.on("broadcast", { event: "status" }, (payload) => {
+        if (channel !== currentCh) return;
         const data = (payload && payload.payload) || payload || {};
         if (role === "phone" && typeof statusHandler === "function") statusHandler(data);
       });
       return new Promise((resolve, reject) => {
-        channel.subscribe((status) => {
-          if (status === "SUBSCRIBED") resolve({ roomCode, role });
-          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(new Error("Could not join remote room (" + status + ")"));
+        let settled = false;
+        currentCh.subscribe((status) => {
+          if (channel !== currentCh) return;
+          if (typeof channelStatusHandler === "function") {
+            try { channelStatusHandler(status); } catch (err) {}
+          }
+          if (!settled) {
+            if (status === "SUBSCRIBED") {
+              settled = true;
+              resolve({ roomCode, role });
+            } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              settled = true;
+              reject(new Error("Could not join remote room (" + status + ")"));
+            }
+          }
         });
       });
     });
@@ -121,8 +141,8 @@
     return channel.send({ type: "broadcast", event: "status", payload: info || {} });
   }
 
-  function startHost(handlers) {
-    const code = randomRoomCode();
+  function startHost(handlers, fixedCode) {
+    const code = fixedCode ? String(fixedCode).toUpperCase().replace(/[^A-Z0-9]/g, "") : randomRoomCode();
     return subscribe(code, "host", handlers).then(() => code);
   }
 

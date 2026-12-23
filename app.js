@@ -376,6 +376,12 @@ let countdownEnd = null; // epoch ms, or null
 let stageTheme = "dark"; // dark | light
 let stageClockTimer = null;
 let remoteSessionCode = "";
+let remoteHostState = "idle";
+let remoteHostHeartbeat = null;
+let remoteHostRetry = null;
+let projectorPopupBlocked = false;
+let songSearchQuery = "";
+let editingSongId = null;
 let remoteHostBusy = false;
 let remoteHostError = "";
 let lowerWindow = null;
@@ -391,10 +397,12 @@ let liveChannel = null;
 let fileNote = "";
 try { liveChannel = new BroadcastChannel("wwm-sunday"); } catch (err) { liveChannel = null; }
 
-function save() {
+function save(opts) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
-    localStorage.setItem(EDITED_AT, String(Date.now()));
+    if (!(opts && opts.silentBackup)) {
+      localStorage.setItem(EDITED_AT, String(Date.now()));
+    }
     setTitle();
     return true;
   } catch (err) {
@@ -836,9 +844,49 @@ function buildSongFromPasteForm() {
   return parsed;
 }
 
+function formatSongLyricsForEdit(song) {
+  const verses = (song && song.verses) || [];
+  return verses.map((v) => {
+    if (typeof v === "string") return v;
+    const label = (v && v.label ? String(v.label).trim() : "");
+    const body = (v && v.body ? String(v.body).trim() : "");
+    return label ? (label + "\n" + body) : body;
+  }).filter(Boolean).join("\n\n");
+}
+
 function saveSongFromPasteForm() {
   const song = buildSongFromPasteForm();
   const note = document.getElementById("song-import-note");
+  if (editingSongId) {
+    const title = String(song.title || "").trim();
+    const verses = (song.verses || []).filter((v) => {
+      const b = typeof v === "string" ? v : (v && v.body);
+      return b && String(b).trim();
+    });
+    if (!title || !verses.length) {
+      if (note) note.textContent = tl("Add a title and some lyrics before saving.");
+      return;
+    }
+    const idx = state.songs.findIndex((s) => s.id === editingSongId);
+    if (idx !== -1) {
+      state.songs[idx] = {
+        id: editingSongId,
+        title: title,
+        author: String(song.author || "").trim(),
+        ccli: String(song.ccli || "").trim(),
+        copyright: String(song.copyright || "").trim(),
+        pd: false,
+        verses: verses
+      };
+      editingSongId = null;
+      save();
+      render();
+      const updatedNote = document.getElementById("song-import-note");
+      if (updatedNote) updatedNote.textContent = tl("Updated “{title}”.", { title: title });
+      return;
+    }
+    editingSongId = null;
+  }
   const finish = (mode) => {
     const result = saveImportedSong(song, mode || "add");
     if (!result.ok && result.reason === "empty") {
@@ -989,37 +1037,72 @@ function saveImportedSong(song, mode) {
   return { ok: true, song: payload };
 }
 
-function songsView() {
-  const custom = state.songs.map((song) => `
-    <div class="song">
+function filteredSavedSongs() {
+  const q = String(songSearchQuery || "").trim().toLowerCase();
+  if (!q) return state.songs;
+  return state.songs.filter((song) => {
+    const parts = [song.title, song.author, song.ccli, song.copyright];
+    (song.verses || []).forEach((v) => {
+      if (typeof v === "string") parts.push(v);
+      else if (v) { parts.push(v.label || ""); parts.push(v.body || ""); }
+    });
+    return parts.join(" ").toLowerCase().includes(q);
+  });
+}
+
+function savedSongsListHtml() {
+  if (!state.songs.length) return `<p>${tl("None yet.")}</p>`;
+  const list = filteredSavedSongs();
+  if (!list.length) return `<p class="lede">${tl("No saved songs match your search.")}</p>`;
+  return list.map((song) => `
+    <div class="song" data-song-id="${escapeAttr(song.id)}">
       <div><strong>${escapeText(song.title)}</strong><div><small>${escapeText(song.author || tl("Author"))}${song.copyright ? " · " + escapeText(song.copyright) : ""} · CCLI ${escapeText(song.ccli || tl("missing"))} · ${tl("{n} slides", { n: (song.verses || []).length })}</small></div></div>
-      <button class="ghost" data-use-song="${song.id}">${tl("Add to Sunday")}</button>
+      <div class="row song-actions">
+        <button type="button" class="ghost" data-use-song="${escapeAttr(song.id)}">${tl("Add to Sunday")}</button>
+        <button type="button" class="ghost" data-edit-song="${escapeAttr(song.id)}">${tl("Edit")}</button>
+        <button type="button" class="ghost danger" data-delete-song="${escapeAttr(song.id)}">${tl("Delete")}</button>
+      </div>
     </div>`).join("");
+}
+
+function songsView() {
+  const editingSong = editingSongId ? state.songs.find((s) => s.id === editingSongId) : null;
+  if (editingSongId && !editingSong) editingSongId = null;
+  const editLyrics = editingSong ? formatSongLyricsForEdit(editingSong) : "";
   return `
     <div class="top"><div><h1>${tl("Songs")}</h1><p class="lede">${tl("Public-domain hymns are built in. Licensed lyrics stay on this church's machine. Paste or import from SongSelect / ChordPro only if this church holds that license. Nothing is fetched from SongSelect — only files you provide.")}</p></div>
       <label class="ghost file-btn">${tl("Import song files")}<input id="import-songs" type="file" accept=".txt,.cho,.chordpro,.pro,text/plain" multiple></label>
     </div>
+    <section class="card songselect-guide" id="songselect-guide" style="margin-bottom:16px">
+      <h3>${tl("Paste from SongSelect in 30 seconds")}</h3>
+      <p>${tl("1. Copy the song lyrics from CCLI SongSelect (or download the .txt file).")}</p>
+      <p>${tl("2. Paste the lyrics below with a blank line between slides — or click Import song files.")}</p>
+      <p>${tl("3. Type the CCLI song number and press Save song. Then click Add to Sunday.")}</p>
+      <p class="lede ccli-compliance-note">${tl("CCLI compliance note: only paste or import songs covered by your church's CCLI or OneLicense subscription, and enter the CCLI song number so your usage report stays accurate.")}</p>
+    </section>
     <p id="song-import-note" class="lede"></p>
     <div class="grid-2">
       <section class="card">
-        <h3>${tl("Paste lyrics")}</h3>
-        <label>${tl("Title")}</label><input id="lic-title" placeholder="${escapeAttr(tl("Song title"))}">
-        <label>${tl("Author")}</label><input id="lic-author">
-        <label>${tl("License number")}</label><input id="lic-ccli" placeholder="${escapeAttr(tl("CCLI or OneLicense number"))}">
-        <label>${tl("Copyright line")}</label><input id="lic-copy" placeholder="${escapeAttr(tl("© 2011 Publisher name"))}">
+        <h3>${editingSong ? tl("Edit saved song") : tl("Paste lyrics")}</h3>
+        <label>${tl("Title")}</label><input id="lic-title" value="${escapeAttr(editingSong ? (editingSong.title || "") : "")}" placeholder="${escapeAttr(tl("Song title"))}">
+        <label>${tl("Author")}</label><input id="lic-author" value="${escapeAttr(editingSong ? (editingSong.author || "") : "")}">
+        <label>${tl("License number")}</label><input id="lic-ccli" value="${escapeAttr(editingSong ? (editingSong.ccli || "") : "")}" placeholder="${escapeAttr(tl("CCLI or OneLicense number"))}">
+        <label>${tl("Copyright line")}</label><input id="lic-copy" value="${escapeAttr(editingSong ? (editingSong.copyright || "") : "")}" placeholder="${escapeAttr(tl("© 2011 Publisher name"))}">
         <label>${tl("Lyrics")}</label>
-        <textarea id="lic-lyrics" class="lyrics-paste" placeholder="${escapeAttr(tl("Paste lyrics here. Use a blank line between slides. Labels like Verse 1, Chorus, Bridge, or [V1] become slide titles."))}"></textarea>
+        <textarea id="lic-lyrics" class="lyrics-paste" placeholder="${escapeAttr(tl("Paste lyrics here. Use a blank line between slides. Labels like Verse 1, Chorus, Bridge, or [V1] become slide titles."))}">${escapeText(editLyrics)}</textarea>
         <div class="row" style="margin-top:10px">
-          <button class="ghost" id="preview-licensed">${tl("Preview slides")}</button>
-          <button class="solid" id="save-licensed">${tl("Save song")}</button>
+          <button type="button" class="ghost" id="preview-licensed">${tl("Preview slides")}</button>
+          <button type="button" class="solid" id="save-licensed">${editingSong ? tl("Save changes") : tl("Save song")}</button>
+          ${editingSong ? `<button type="button" class="ghost" id="cancel-edit-song">${tl("Cancel edit")}</button>` : ""}
         </div>
         <p class="lede" style="font-size:13px;margin-top:10px">${tl("Tip: SongSelect .txt and ChordPro (.cho / .chordpro / .pro) can be imported with the button above. Several files at once is fine.")}</p>
       </section>
       <section class="card">
         <h3>${tl("Preview")}</h3>
-        <div id="song-preview" class="song-preview"><p class="lede">${tl("Preview appears here before you save.")}</p></div>
+        <div id="song-preview" class="song-preview">${editingSong ? songPreviewHtml(editingSong) : `<p class="lede">${tl("Preview appears here before you save.")}</p>`}</div>
         <h3 style="margin-top:22px">${tl("Saved licensed songs")}</h3>
-        <div class="songs">${custom || `<p>${tl("None yet.")}</p>`}</div>
+        <input id="song-search" type="search" value="${escapeAttr(songSearchQuery)}" placeholder="${escapeAttr(tl("Search by title, author, CCLI #, or lyrics…"))}" aria-label="${escapeAttr(tl("Search saved licensed songs"))}" style="margin-bottom:10px">
+        <div class="songs" id="saved-songs-list">${savedSongsListHtml()}</div>
       </section>
     </div>`;
 }
@@ -1336,10 +1419,19 @@ function helpView() {
           <button class="ghost" id="open-tour">${tl("Take the 2-minute tour")}</button>
         </div>
       </section>
+      <section class="card saturday-check" id="saturday-check">
+        <h3>${tl("Saturday 5-minute check")}</h3>
+        <ul class="checklist">
+          <li>${tl("Open this app once while online on the church laptop so offline mode and Bibles are cached.")}</li>
+          <li>${tl("Remember your Sunday is saved locally in this browser only — use Export Sunday (or Export backup) to save a copy or move it to the church laptop with Import Sunday.")}</li>
+          <li>${tl("Test Present on the projector and (if using a phone) tap Start phone remote to check Next and Back.")}</li>
+          <li>${tl("Wifi-free fallback: if church wifi drops, keep running slides with the laptop arrow keys, Space, Page Down / Page Up, or a USB/Bluetooth clicker (B blanks the screen).")}</li>
+        </ul>
+      </section>
+      ${projectorSetupCardHtml()}
       <section class="card">
         <h3>${tl("Phone remote and clicker")}</h3>
-        <p>${phoneRemoteConfigured() ? tl("Phone remote is <b>on</b>. It uses Supabase Realtime broadcast (no database tables). Supabase is only contacted after you press Start phone remote (or a phone joins a room); until then the app makes no calls to it.") : tl("Optional phone remote uses Supabase Realtime broadcast (no database tables). It is <b>off</b> until Church X sets <code>remoteEnabled</code> and the project URL / anon key in <code>config.js</code>. When off, the app never loads Supabase and makes no calls to it.")}</p>
-        <p>${tl("When on: during Present, press <b>Start phone remote</b> on the booth. Scan the QR or open the link on a phone on the same internet; a new random room code is made each session.")}</p>
+        <p>${phoneRemoteConfigured() ? tl("Phone remote is <b>on</b>. During Present, press <b>Start phone remote</b> on the laptop, then scan the QR code or type the room code on any phone to move slides. Nothing is sent over the internet until you start a room.") : tl("Phone remote is <b>off</b> until Church X sets <code>remoteEnabled</code> in <code>config.js</code>. While off, nothing is sent over the internet.")}</p>
         <p>${tl("<b>No internet?</b> Use a USB or Bluetooth presentation clicker. Arrow keys, Space, <b>Page Down</b> (next), and <b>Page Up</b> (previous) work on the laptop during Present / Rehearse — same as the on-screen buttons. B blanks the screen.")}</p>
       </section>
       <section class="card">
@@ -1370,6 +1462,37 @@ function helpView() {
     ${supportCard()}`;
 }
 
+function openProjectorWindow() {
+  publishLive();
+  houseWindow = window.open("./index.html?screen=house", "wwm-house");
+  projectorPopupBlocked = !houseWindow;
+  return houseWindow;
+}
+
+function popupBlockedBannerHtml() {
+  if (!projectorPopupBlocked || (houseWindow && !houseWindow.closed)) return "";
+  return `
+    <aside class="popup-blocked-banner" id="popup-blocked-prompt" role="alert">
+      <div>
+        <strong>${tl("Projector window was blocked")}</strong>
+        <p>${tl("Your browser blocked the second window for the projector. Click the blocked pop-up icon in your address bar, allow pop-ups for this site, and press Try again.")}</p>
+      </div>
+      <div class="row">
+        <button type="button" class="solid" id="retry-projector-window">${tl("Try again")}</button>
+      </div>
+    </aside>`;
+}
+
+function projectorSetupCardHtml() {
+  return `
+    <section class="card projector-setup-card" id="projector-setup-card">
+      <h3>${tl("Projector setup (30 seconds)")}</h3>
+      <p>${tl("1. Plug in HDMI and set this laptop to <b>Extend</b> display (Windows: Win + P → Extend; Mac: System Settings → Displays → Extend).")}</p>
+      <p>${tl("2. Press <b>Present</b> (or <b>Open projector window</b>) and allow pop-ups if your browser asks.")}</p>
+      <p>${tl("3. Drag the projector window onto the second screen and make it full screen (F11 on Windows, green button on Mac). This laptop keeps the run sheet.")}</p>
+    </section>`;
+}
+
 function boothView() {
   const slides = slidesFor(active());
   const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
@@ -1388,6 +1511,7 @@ function boothView() {
         <button class="ghost" id="leave-booth">${tl("Back to Sunday")}</button>
       </div>
     </div>
+    ${popupBlockedBannerHtml()}
     <div class="grid-2">
       <section>
         <div class="booth-slide ${escapeAttr(state.theme || "midnight")}">
@@ -1402,6 +1526,7 @@ function boothView() {
           <button class="ghost" id="go-title">${titleCard ? tl("Show slide") : tl("Title")}</button>
         </div>
         <p class="lede">${index + 1} / ${slides.length}. ${tl("Next:")} ${escapeText(next ? next.title : tl("End"))}</p>
+        ${phoneRemoteBoothHtml()}
         <section class="card booth-stage-controls" style="margin-top:14px">
           <h3>${tl("Stage display")}</h3>
           <p class="lede">${tl("For the band or pastor. Shows this slide, the next one, a clock, and your message — no network.")}</p>
@@ -1429,8 +1554,8 @@ function boothView() {
           <p class="lede" style="font-size:13px;margin-top:8px">${tl("URL:")} <code style="user-select:all">${escapeText(lowerThirdsUrl())}</code> · ${tl("Background: {bg}", { bg: lowerBg === "green" ? tl("green screen") : tl("transparent") })}</p>
         </section>
         ${preserviceControlsHtml()}
-        ${phoneRemoteBoothHtml()}
       </section>
+      <div>
       <section class="card">
         <h3>${tl("Run sheet")}</h3>
         <p>${tl("Greeter")} ${escapeText(state.roles.greeter || "—")}</p>
@@ -1440,6 +1565,9 @@ function boothView() {
         <p>${tl("Preacher")} ${escapeText(state.roles.preacher || "—")}</p>
         <p>${escapeText(state.roles.notes || "")}</p>
       </section>
+    
+      ${projectorSetupCardHtml()}
+      </div>
     </div>`;
 }
 
@@ -1495,7 +1623,8 @@ function bind() {
   if (byId("go-back")) byId("go-back").onclick = () => step(-1);
   if (byId("go-black")) byId("go-black").onclick = () => { black = !black; titleCard = false; publishLive(); render(); publishRemoteStatus(); };
   if (byId("go-title")) byId("go-title").onclick = () => { titleCard = !titleCard; black = false; publishLive(); render(); publishRemoteStatus(); };
-  if (byId("open-house")) byId("open-house").onclick = () => { publishLive(); houseWindow = window.open("./index.html?screen=house", "wwm-house"); render(); };
+  if (byId("open-house")) byId("open-house").onclick = () => { openProjectorWindow(); render(); };
+  if (byId("retry-projector-window")) byId("retry-projector-window").onclick = () => { openProjectorWindow(); render(); };
   if (byId("open-stage-display")) byId("open-stage-display").onclick = () => { openStageDisplay(); render(); };
   if (byId("remote-start")) byId("remote-start").onclick = () => startPhoneRemoteHost();
   if (byId("remote-stop")) byId("remote-stop").onclick = () => stopPhoneRemoteHost();
@@ -1669,11 +1798,52 @@ function bind() {
       if (box) box.innerHTML = songPreviewHtml(buildSongFromPasteForm());
     };
   }
-  document.querySelectorAll("[data-use-song]").forEach((btn) => btn.onclick = () => {
-    const song = state.songs.find((s) => s.id === btn.dataset.useSong);
-    active().items.push({ ...song, id: uid(), type: "hymn" });
-    save(); setView("plan");
-  });
+  const bindSavedSongButtons = () => {
+    document.querySelectorAll("[data-use-song]").forEach((btn) => btn.onclick = () => {
+      const song = state.songs.find((s) => s.id === btn.dataset.useSong);
+      if (!song) return;
+      active().items.push({ ...song, id: uid(), type: "hymn" });
+      save(); setView("plan");
+    });
+    document.querySelectorAll("[data-edit-song]").forEach((btn) => btn.onclick = () => {
+      editingSongId = btn.dataset.editSong;
+      render();
+      const titleInput = byId("lic-title");
+      if (titleInput) {
+        titleInput.focus();
+        titleInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    document.querySelectorAll("[data-delete-song]").forEach((btn) => btn.onclick = () => {
+      const song = state.songs.find((s) => s.id === btn.dataset.deleteSong);
+      if (!song) return;
+      askDialog({
+        title: tl("Delete this song?"),
+        body: [tl("Remove “{title}” from Saved licensed songs? Services that already include it will keep their copy.", { title: song.title })],
+        yes: tl("Delete song"),
+        no: tl("Cancel")
+      }, (yes) => {
+        if (!yes) return;
+        state.songs = state.songs.filter((s) => s.id !== song.id);
+        if (editingSongId === song.id) editingSongId = null;
+        save();
+        render();
+      });
+    });
+  };
+  bindSavedSongButtons();
+  if (byId("cancel-edit-song")) byId("cancel-edit-song").onclick = () => {
+    editingSongId = null;
+    render();
+  };
+  if (byId("song-search")) byId("song-search").oninput = (e) => {
+    songSearchQuery = e.target.value || "";
+    const listEl = byId("saved-songs-list");
+    if (listEl) {
+      listEl.innerHTML = savedSongsListHtml();
+      bindSavedSongButtons();
+    }
+  };
   if (byId("save-roles")) byId("save-roles").onclick = () => {
     document.querySelectorAll("[data-role]").forEach((input) => { state.roles[input.dataset.role] = input.value; });
     state.roles.notes = byId("role-notes").value;
@@ -1894,8 +2064,8 @@ function startPresent(returnView) {
   showNotes = false;
   countingUsage = true;
   logged = new Set();
-  publishLive();
-  houseWindow = window.open("./index.html?screen=house", "wwm-house");
+  openProjectorWindow();
+  try { localStorage.setItem(EDITED_AT, String(Date.now())); } catch (err) {}
   if (typeof wwmCountEvent === "function") wwmCountEvent("present-started", "Present started");
   setView(returnView === "volunteer" ? "volunteer" : "booth");
   const today = new Date().toISOString().slice(0, 10);
@@ -2078,7 +2248,7 @@ function startPreservice() {
   publishLive();
   startPreTick();
   if (!houseWindow || houseWindow.closed) {
-    houseWindow = window.open("./index.html?screen=house", "wwm-house");
+    openProjectorWindow();
   }
   fileNote = tl("Pre-service running on the projector.");
   if (view !== "booth" && view !== "volunteer") setView("booth");
@@ -2733,7 +2903,7 @@ function phoneRemoteBoothHtml() {
     return `
       <section class="card booth-remote-controls" style="margin-top:14px">
         <h3>${tl("Phone remote")}</h3>
-        <p class="lede">${tl("Off. When Church X enables it in <code>config.js</code> (Supabase URL + anon key), you can pair a phone here. Until then nothing loads Supabase. A USB/Bluetooth clicker still works (arrows / Page Up / Page Down).")}</p>
+        <p class="lede">${tl("Off. When Church X enables it in <code>config.js</code>, you can pair a phone here. A USB/Bluetooth clicker still works (arrows / Page Up / Page Down).")}</p>
       </section>`;
   }
   if (remoteSessionCode) {
@@ -2742,19 +2912,19 @@ function phoneRemoteBoothHtml() {
     return `
       <section class="card booth-remote-controls" style="margin-top:14px">
         <h3>${tl("Phone remote")}</h3>
-        <p class="lede">${tl("Phone joins this room. New code each time you start.")}</p>
+        <p class="lede" id="remote-host-status">${remoteHostState === "reconnecting" ? tl("Reconnecting…") : tl("Scan this code or type the room code on any phone to move slides. A new code is made each time you start.")}</p>
         <div class="remote-code-big">${escapeText(remoteSessionCode)}</div>
         ${qr ? `<img class="remote-qr" alt="${escapeAttr(tl("QR code for phone remote"))}" src="${qr}">` : ""}
         <p class="lede" style="font-size:13px;word-break:break-all"><code style="user-select:all">${escapeText(url)}</code></p>
-        <button class="ghost" id="remote-stop">${tl("Stop remote")}</button>
+        <button type="button" class="ghost" id="remote-stop">${tl("Stop remote")}</button>
         ${remoteHostError ? `<p class="lede">${escapeText(remoteHostError)}</p>` : ""}
       </section>`;
   }
   return `
     <section class="card booth-remote-controls" style="margin-top:14px">
       <h3>${tl("Phone remote")}</h3>
-      <p class="lede">${tl("Pair a phone over Supabase Realtime (broadcast only). Or use a USB/Bluetooth clicker with no internet.")}</p>
-      <button class="solid" id="remote-start"${remoteHostBusy ? " disabled" : ""}>${remoteHostBusy ? tl("Starting…") : tl("Start phone remote")}</button>
+      <p class="lede">${tl("Control slides from your phone — scan the code or type the room code on any phone. Or use a USB/Bluetooth clicker with no internet.")}</p>
+      <button type="button" class="solid" id="remote-start"${remoteHostBusy ? " disabled" : ""}>${remoteHostBusy ? tl("Starting…") : tl("Start phone remote")}</button>
       ${remoteHostError ? `<p class="lede">${escapeText(remoteHostError)}</p>` : ""}
     </section>`;
 }
@@ -2762,10 +2932,11 @@ function phoneRemoteBoothHtml() {
 function applyRemoteCommand(data) {
   if (isHouse || isStage || isRemote || isLower) return;
   if (!data || !data.cmd) return;
+  if (!remoteSessionCode) return;
   const slides = slidesFor(active());
   const cmd = String(data.cmd);
-  if (cmd === "hello") {
-    // A phone just joined: tell it where we are without moving any slide.
+  if (cmd === "hello" || cmd === "ping") {
+    // A phone just joined or checked in: reply immediately with current slide state.
     publishRemoteStatus();
     return;
   }
@@ -2793,47 +2964,123 @@ function applyRemoteCommand(data) {
   publishRemoteStatus();
 }
 
-function publishRemoteStatus() {
-  if (typeof WwmRemote === "undefined" || !remoteSessionCode) return;
+function publishRemoteStatus(extra) {
+  if (typeof WwmRemote === "undefined" || !remoteSessionCode) return Promise.resolve();
   const slides = slidesFor(active());
-  WwmRemote.sendStatus({
+  return Promise.resolve(WwmRemote.sendStatus(Object.assign({
+    ok: true,
     slideIndex: slideIndex,
     total: slides.length,
     black: !!black,
     title: (titleCard ? churchName() : ((slides[slideIndex] || {}).title || "")),
-    room: remoteSessionCode
-  });
+    room: remoteSessionCode,
+    at: Date.now()
+  }, extra || {}))).catch(() => {});
 }
 
-function startPhoneRemoteHost() {
+function clearHostRemoteTimers() {
+  if (remoteHostHeartbeat) { clearInterval(remoteHostHeartbeat); remoteHostHeartbeat = null; }
+  if (remoteHostRetry) { clearTimeout(remoteHostRetry); remoteHostRetry = null; }
+}
+
+function scheduleHostReconnect() {
+  if (!remoteSessionCode || remoteHostState !== "reconnecting") return;
+  if (remoteHostRetry) clearTimeout(remoteHostRetry);
+  const rt = window.__WWM_REMOTE_TIMINGS || {};
+  remoteHostRetry = setTimeout(() => {
+    remoteHostRetry = null;
+    if (!remoteSessionCode || remoteHostState !== "reconnecting") return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    startPhoneRemoteHost(remoteSessionCode);
+  }, rt.retryMs || 3000);
+}
+
+function handleHostChannelStatus(status) {
+  if (!remoteSessionCode) return;
+  if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+    if (remoteHostState !== "reconnecting") {
+      remoteHostState = "reconnecting";
+      if (view === "booth") render();
+    }
+    scheduleHostReconnect();
+  } else if (status === "SUBSCRIBED" && remoteHostState === "reconnecting") {
+    remoteHostState = "active";
+    publishRemoteStatus();
+    if (view === "booth") render();
+  }
+}
+
+function startPhoneRemoteHost(existingCode) {
   if (!phoneRemoteConfigured()) {
     remoteHostError = tl("Remote is not configured.");
     render();
     return;
   }
-  remoteHostBusy = true;
+  clearHostRemoteTimers();
+  remoteHostBusy = !existingCode;
   remoteHostError = "";
-  render();
-  WwmRemote.startHost({ onCommand: applyRemoteCommand }).then((code) => {
+  if (!existingCode) render();
+  WwmRemote.startHost({
+    onCommand: applyRemoteCommand,
+    onChannelStatus: handleHostChannelStatus
+  }, existingCode || undefined).then((code) => {
     remoteSessionCode = code;
+    remoteHostState = "active";
     remoteHostBusy = false;
     remoteHostError = "";
     publishRemoteStatus();
+    const rt = window.__WWM_REMOTE_TIMINGS || {};
+    remoteHostHeartbeat = setInterval(() => {
+      if (remoteSessionCode && remoteHostState === "active") publishRemoteStatus();
+    }, rt.hostHeartbeatMs || 10000);
     render();
   }).catch((err) => {
     remoteHostBusy = false;
-    remoteSessionCode = "";
-    remoteHostError = err && err.message ? err.message : tl("Could not start remote.");
+    if (existingCode && remoteSessionCode === existingCode) {
+      remoteHostState = "reconnecting";
+      scheduleHostReconnect();
+    } else {
+      remoteSessionCode = "";
+      remoteHostState = "idle";
+      remoteHostError = err && err.message ? err.message : tl("Could not start remote.");
+    }
     render();
   });
 }
 
 function stopPhoneRemoteHost() {
-  if (typeof WwmRemote !== "undefined") WwmRemote.leave();
+  clearHostRemoteTimers();
+  const code = remoteSessionCode;
   remoteSessionCode = "";
+  remoteHostState = "idle";
   remoteHostBusy = false;
   remoteHostError = "";
+  if (typeof WwmRemote !== "undefined") {
+    if (code) {
+      Promise.resolve(WwmRemote.sendStatus({ stopped: true, room: code, at: Date.now() }))
+        .catch(() => {})
+        .finally(() => {
+          if (!remoteSessionCode) WwmRemote.leave();
+        });
+    } else {
+      WwmRemote.leave();
+    }
+  }
   render();
+}
+
+if (!isHouse && !isStage && !isRemote && !isLower) {
+  window.addEventListener("offline", () => {
+    if (remoteSessionCode && remoteHostState === "active") {
+      remoteHostState = "reconnecting";
+      if (view === "booth") render();
+    }
+  });
+  window.addEventListener("online", () => {
+    if (remoteSessionCode && remoteHostState === "reconnecting") {
+      startPhoneRemoteHost(remoteSessionCode);
+    }
+  });
 }
 
 function paintRemotePhone() {
@@ -2848,40 +3095,183 @@ function paintRemotePhone() {
   const status = document.getElementById("remote-status");
   const lede = document.getElementById("remote-lede");
   const pad = document.getElementById("remote-pad");
+  const pos = document.getElementById("remote-pos");
   if (!phoneRemoteConfigured()) {
     if (lede) lede.textContent = tl("Phone remote is off on this site.");
-    if (status) status.textContent = tl("Ask Church X to set remoteEnabled and the Supabase URL/anon key in config.js. No Supabase script is loaded while it is off.");
+    if (status) status.textContent = tl("Ask Church X to set remoteEnabled in config.js.");
     return;
   }
   if (lede) lede.textContent = tl("Enter the room code shown on the laptop (or open the QR link).");
-  const join = document.getElementById("remote-join");
-  if (join) join.onclick = () => {
-    const code = (document.getElementById("remote-code") || {}).value || "";
-    if (status) status.textContent = tl("Connecting…");
-    WwmRemote.joinPhone(code, {
-      onStatus: (info) => {
-        const pos = document.getElementById("remote-pos");
-        if (pos && info) {
-          pos.textContent = info.black
-            ? tl("Screen blank")
-            : (tl("Slide") + " " + ((info.slideIndex || 0) + 1) + " / " + (info.total || "?") + (info.title ? (" · " + info.title) : ""));
-        }
+
+  const rt = window.__WWM_REMOTE_TIMINGS || {};
+  const HANDSHAKE_MS = rt.handshakeMs || 3500;
+  const PING_MS = rt.pingMs || 8000;
+  const MISSED_MS = rt.missedMs || 5000;
+  const RETRY_MS = rt.retryMs || 3000;
+
+  let phoneState = "idle"; // idle | connecting | connected | not-found | reconnecting | stopped
+  let activeRoom = "";
+  let lastHostSeen = 0;
+  let handshakeTimer = null;
+  let pingTimer = null;
+  let retryTimer = null;
+
+  const setStatus = (msg, kind) => {
+    if (!status) return;
+    status.textContent = msg;
+    status.dataset.state = kind || phoneState;
+  };
+
+  const setPadEnabled = (enabled) => {
+    if (!pad) return;
+    pad.classList.toggle("remote-pad-inactive", !enabled);
+    pad.querySelectorAll("button, input").forEach((el) => { el.disabled = !enabled; });
+  };
+
+  const clearPhoneTimers = () => {
+    if (handshakeTimer) { clearTimeout(handshakeTimer); handshakeTimer = null; }
+    if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  };
+
+  const startPingLoop = () => {
+    if (pingTimer) clearInterval(pingTimer);
+    pingTimer = setInterval(() => {
+      if (phoneState !== "connected") return;
+      if (Date.now() - lastHostSeen > PING_MS + MISSED_MS) {
+        enterReconnecting();
+        return;
       }
+      WwmRemote.sendCommand("ping").catch(() => enterReconnecting());
+    }, PING_MS);
+  };
+
+  const handlePhoneStatus = (info) => {
+    if (!info) return;
+    if (info.stopped) {
+      clearPhoneTimers();
+      phoneState = "stopped";
+      WwmRemote.leave();
+      setStatus(tl("Remote stopped"), "stopped");
+      setPadEnabled(false);
+      if (pos) pos.textContent = tl("Start phone remote on the laptop to connect again.");
+      return;
+    }
+    if (phoneState === "stopped" || phoneState === "not-found") return;
+    if (handshakeTimer) { clearTimeout(handshakeTimer); handshakeTimer = null; }
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    lastHostSeen = Date.now();
+    phoneState = "connected";
+    const shownCode = (info.room || activeRoom || WwmRemote.roomCode || "").toUpperCase();
+    setStatus(tl("Laptop found ({code})", { code: shownCode }), "connected");
+    if (pad) pad.classList.remove("hidden");
+    setPadEnabled(true);
+    if (pos) {
+      pos.textContent = info.black
+        ? tl("Screen blank")
+        : (tl("Slide") + " " + ((info.slideIndex || 0) + 1) + " / " + (info.total || "?") + (info.title ? (" · " + info.title) : ""));
+    }
+    startPingLoop();
+  };
+
+  const handlePhoneChannelStatus = (chStatus) => {
+    if (chStatus === "CHANNEL_ERROR" || chStatus === "TIMED_OUT" || chStatus === "CLOSED") {
+      if (phoneState === "connected" || phoneState === "reconnecting") {
+        enterReconnecting();
+      }
+    }
+  };
+
+  const scheduleReconnect = () => {
+    if (phoneState !== "reconnecting") return;
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      attemptReconnect();
+    }, RETRY_MS);
+  };
+
+  const attemptReconnect = () => {
+    if (phoneState !== "reconnecting" || !activeRoom) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    WwmRemote.joinPhone(activeRoom, {
+      onStatus: handlePhoneStatus,
+      onChannelStatus: handlePhoneChannelStatus
     }).then(() => {
-      if (status) status.textContent = tl("Connected to {code}", { code: (WwmRemote.roomCode || code).toUpperCase() });
-      if (pad) pad.classList.remove("hidden");
-      // Ask the laptop for the current slide so the phone shows it right away.
+      if (phoneState !== "reconnecting") return;
       WwmRemote.sendCommand("hello").catch(() => {});
-    }).catch((err) => {
-      if (status) status.textContent = err && err.message ? err.message : tl("Could not join.");
+      scheduleReconnect();
+    }).catch(() => {
+      if (phoneState === "reconnecting") scheduleReconnect();
     });
   };
+
+  const enterReconnecting = () => {
+    if (phoneState === "stopped" || phoneState === "not-found" || !activeRoom) return;
+    if (handshakeTimer) { clearTimeout(handshakeTimer); handshakeTimer = null; }
+    if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+    phoneState = "reconnecting";
+    setStatus(tl("Reconnecting…"), "reconnecting");
+    setPadEnabled(false);
+    scheduleReconnect();
+  };
+
+  window.addEventListener("offline", () => {
+    if (phoneState === "connected" || phoneState === "connecting") {
+      enterReconnecting();
+    }
+  });
+  window.addEventListener("online", () => {
+    if (phoneState === "reconnecting") {
+      attemptReconnect();
+    }
+  });
+
+  const join = document.getElementById("remote-join");
+  if (join) join.onclick = () => {
+    clearPhoneTimers();
+    const raw = (document.getElementById("remote-code") || {}).value || "";
+    const clean = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (clean.length < 4) {
+      phoneState = "idle";
+      setStatus(tl("Enter the room code from the laptop."), "idle");
+      return;
+    }
+    activeRoom = clean;
+    phoneState = "connecting";
+    setStatus(tl("Looking for laptop…"), "connecting");
+    if (pad) pad.classList.add("hidden");
+    setPadEnabled(false);
+    if (pos) pos.textContent = "";
+
+    WwmRemote.joinPhone(clean, {
+      onStatus: handlePhoneStatus,
+      onChannelStatus: handlePhoneChannelStatus
+    }).then(() => {
+      if (phoneState !== "connecting") return;
+      WwmRemote.sendCommand("hello").catch(() => {});
+      handshakeTimer = setTimeout(() => {
+        handshakeTimer = null;
+        if (phoneState !== "connecting") return;
+        phoneState = "not-found";
+        WwmRemote.leave();
+        if (pad) pad.classList.add("hidden");
+        setPadEnabled(false);
+        setStatus(tl("No laptop with that code"), "not-found");
+      }, HANDSHAKE_MS);
+    }).catch((err) => {
+      phoneState = "idle";
+      setStatus(err && err.message ? err.message : tl("Could not join."), "error");
+    });
+  };
+
   const bindSend = (id, cmd, extra) => {
     const btn = document.getElementById(id);
     if (!btn) return;
     btn.onclick = () => {
-      WwmRemote.sendCommand(cmd, extra).catch((err) => {
-        if (status) status.textContent = err && err.message ? err.message : tl("Send failed.");
+      if (phoneState !== "connected") return;
+      WwmRemote.sendCommand(cmd, extra).catch(() => {
+        enterReconnecting();
       });
     };
   };
@@ -2890,8 +3280,11 @@ function paintRemotePhone() {
   bindSend("remote-black", "black");
   const goBtn = document.getElementById("remote-goto-btn");
   if (goBtn) goBtn.onclick = () => {
+    if (phoneState !== "connected") return;
     const n = Number((document.getElementById("remote-goto") || {}).value || 1);
-    WwmRemote.sendCommand("goto", { index: n }).catch(() => {});
+    WwmRemote.sendCommand("goto", { index: n }).catch(() => {
+      enterReconnecting();
+    });
   };
   if (preset) join && join.click();
 }

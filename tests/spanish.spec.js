@@ -159,6 +159,8 @@ test.describe("Spanish interface", () => {
 
   test("the guided tour is in Spanish, can be skipped, and does not come back", async ({ page }) => {
     await goSpanish(page, { tour: null });
+    await page.locator("nav button[data-view='help']").click();
+    await page.locator("#open-tour").click();
     const tour = page.locator("#tour");
     await expect(tour).toBeVisible();
     await expect(tour).toContainText("Un recorrido de 2 minutos");

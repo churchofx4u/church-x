@@ -733,3 +733,28 @@ body.volunteer-on .main { max-width: none; padding: 16px clamp(12px, 3vw, 32px) 
 .lang-switch-inline { max-width: 260px; margin-bottom: 12px; }
 .overlay-card .lang-switch button, .remote-card .lang-switch button { color: var(--ink, #1c1712); }
 .overlay-card .lang-switch button[aria-pressed="true"], .remote-card .lang-switch button[aria-pressed="true"] { color: #14110e; }
+
+/* PR #3: Popup blocked prompt, Projector setup, SongSelect guide, Saturday check, Song actions, Remote states */
+.popup-blocked-banner {
+  display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid #b44332; border-left: 4px solid #b44332;
+  border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.popup-blocked-banner strong { font-family: var(--serif); font-size: 18px; font-weight: 600; color: #8c281b; }
+.popup-blocked-banner p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.booth-view .projector-setup-card,
+.grid-2 > div > .projector-setup-card { margin-top: 14px; }
+.songselect-guide p { margin: 6px 0; }
+.ccli-compliance-note { font-size: 13px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.checklist { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.checklist li { line-height: 1.45; }
+.song { flex-wrap: wrap; gap: 10px; }
+.song-actions { flex-wrap: wrap; gap: 6px; }
+.ghost.danger { color: #8c281b; border-color: rgba(180, 67, 50, 0.45); }
+.ghost.danger:hover { background: rgba(180, 67, 50, 0.08); }
+.remote-pad-inactive { opacity: 0.55; }
+.remote-pad-inactive button, .remote-pad-inactive input { cursor: not-allowed; }
+#remote-status[data-state="connected"] { color: var(--good, #2e6b3e); font-weight: 600; }
+#remote-status[data-state="not-found"],
+#remote-status[data-state="stopped"] { color: #8c281b; font-weight: 600; }
+#remote-status[data-state="reconnecting"] { color: #8a5a14; font-weight: 600; }

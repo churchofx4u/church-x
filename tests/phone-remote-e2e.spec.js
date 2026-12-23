@@ -125,7 +125,7 @@ for (const profileName of ["Pixel 7", "iPhone 13"]) {
     hub.push(phone);
     await phone.goto(`/index.html?screen=remote&room=${code}`);
     await expect(phone.locator("body")).toHaveClass(/remote-mode/);
-    await expect(phone.locator("#remote-status")).toContainText(`Connected to ${code}`);
+    await expect(phone.locator("#remote-status")).toContainText(`Laptop found (${code})`);
     await expect(phone.locator("#remote-pad")).toBeVisible();
     // First-run setup guide must not cover the phone remote.
     await expect(phone.locator("#wizard")).toHaveCount(0);
@@ -180,11 +180,13 @@ for (const profileName of ["Pixel 7", "iPhone 13"]) {
     expect(created[0].url).toBe(FAKE_URL);
     expect(created[0].opts.auth.persistSession).toBe(false);
 
-    // Stop remote: laptop leaves the room, phone commands are ignored.
+    // Stop remote: laptop broadcasts stopped and leaves; phone immediately shows "Remote stopped" and disables controls.
     await page.locator("#remote-stop").click();
     await expect(page.locator("#remote-start")).toBeVisible();
+    await expect(phone.locator("#remote-status")).toContainText("Remote stopped");
+    await expect(phone.locator("#remote-next")).toBeDisabled();
     const before = await page.evaluate(() => slideIndex);
-    await tap("#remote-next");
+    await phone.locator("#remote-next").click({ force: true });
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => slideIndex)).toBe(before);
 
@@ -215,4 +217,64 @@ test("phone page with remote off is simple, has no setup guide, and loads nothin
   await phone.waitForTimeout(500);
   expect(hits).toEqual([]);
   await ctx.close();
+});
+
+test("phone shows 'No laptop with that code' when no laptop answers a wrong room code", async ({ browser, browserName, baseURL }) => {
+  const profile = phoneProfiles(browserName)[0];
+  const hub = [];
+  const cloudHits = [];
+  const phoneCtx = await browser.newContext({ ...profile.opts, baseURL, serviceWorkers: "block" });
+  await wireContext(phoneCtx, hub, cloudHits);
+  const phone = await phoneCtx.newPage();
+  await phone.addInitScript(() => {
+    window.__WWM_REMOTE_TIMINGS = { handshakeMs: 500, retryMs: 400 };
+  });
+  hub.push(phone);
+
+  await phone.goto("/index.html?screen=remote&room=WRONG9");
+  await expect(phone.locator("#remote-status")).toContainText("No laptop with that code", { timeout: 5000 });
+  await expect(phone.locator("#remote-pad")).toBeHidden();
+  expect(cloudHits).toEqual([]);
+  await phoneCtx.close();
+});
+
+test("phone shows 'Reconnecting…' when offline and recovers to 'Laptop found' when back online", async ({ browser, browserName, page, baseURL }) => {
+  const profile = phoneProfiles(browserName)[0];
+  const hub = [];
+  const cloudHits = [];
+
+  const laptopCtx = page.context();
+  await wireContext(laptopCtx, hub, cloudHits);
+  hub.push(page);
+  await seedAndGoto(page, fixtureState());
+  await page.getByRole("button", { name: "Present" }).click();
+  const dialog = page.locator("#ask-dialog");
+  if (await dialog.isVisible().catch(() => false)) await dialog.locator("#ask-no").click();
+  await page.locator("#remote-start").click();
+  const code = (await page.locator(".remote-code-big").textContent()).trim();
+
+  const phoneCtx = await browser.newContext({ ...profile.opts, baseURL, serviceWorkers: "block" });
+  await wireContext(phoneCtx, hub, cloudHits);
+  const phone = await phoneCtx.newPage();
+  await phone.addInitScript(() => {
+    window.__WWM_REMOTE_TIMINGS = { handshakeMs: 1200, retryMs: 300 };
+  });
+  hub.push(phone);
+
+  await phone.goto(`/index.html?screen=remote&room=${code}`);
+  await expect(phone.locator("#remote-status")).toContainText(`Laptop found (${code})`);
+  await expect(phone.locator("#remote-next")).toBeEnabled();
+
+  // Drop network -> phone immediately shows Reconnecting… and disables controls
+  await phone.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await expect(phone.locator("#remote-status")).toContainText("Reconnecting…");
+  await expect(phone.locator("#remote-next")).toBeDisabled();
+
+  // Back online -> phone automatically reconnects and restores Laptop found
+  await phone.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(phone.locator("#remote-status")).toContainText(`Laptop found (${code})`);
+  await expect(phone.locator("#remote-next")).toBeEnabled();
+
+  expect(cloudHits).toEqual([]);
+  await phoneCtx.close();
 });

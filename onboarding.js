@@ -75,7 +75,7 @@ function openWizard(first) {
 
 function endWizard(how) {
   if (!localStorage.getItem(FIRST_RUN)) localStorage.setItem(FIRST_RUN, how);
-  save();
+  save({ silentBackup: true });
   closeOverlay("wizard");
   view = "plan";
   render();
@@ -89,7 +89,7 @@ function loadSample() {
   if (wizardFirst) state.services = [svc];
   else state.services.unshift(svc);
   state.activeId = svc.id;
-  save();
+  save({ silentBackup: true });
 }
 
 function startBlank() {
@@ -97,7 +97,7 @@ function startBlank() {
   if (wizardFirst) state.services = [svc];
   else state.services.unshift(svc);
   state.activeId = svc.id;
-  save();
+  save({ silentBackup: true });
 }
 
 function wizardBody() {
@@ -115,7 +115,9 @@ function wizardBody() {
     </div>`;
   if (wizardStep === 2) return `
     <h2 id="wizard-title">${tl("Start with a sample Sunday?")}</h2>
-    <p class="lede">${tl("A full order of service: welcome and call to worship, public-domain hymns (“Holy, Holy, Holy”; “Come, Thou Fount”; “It Is Well”; the Doxology), Psalm 23 and the benediction from the King James Bible, a sermon slide, the offering, and run sheet roles. Change or remove any of it.")}</p>
+    <p class="lede">${tl("Choose how you want your first Sunday order to start:")}</p>
+    <p class="lede"><strong>${tl("Load sample Sunday")}</strong> — ${tl("A complete practice service with welcome, public-domain hymns, Psalm 23, sermon, offering, benediction, and run sheet roles. Edit or remove anything.")}</p>
+    <p class="lede"><strong>${tl("Start blank")}</strong> — ${tl("An empty Sunday order ready for your own songs, scripture, and slides.")}</p>
     <div class="row overlay-actions">
       <button class="solid" id="wiz-sample">${tl("Load sample Sunday")}</button>
       <button class="ghost" id="wiz-blank">${tl("Start blank")}</button>
@@ -129,8 +131,9 @@ function wizardBody() {
       <p>${tl("<kbd>T</kbd> shows the title")}</p>
       <p>${tl("<kbd>Esc</kbd> leaves")}</p>
     </div>
-    <div class="row overlay-actions">
+    <div class="row overlay-actions" style="flex-wrap:wrap">
       <button class="solid" id="wiz-rehearse">${tl("Rehearse now")}</button>
+      <button class="ghost" id="wiz-tour">${tl("Take the 2-minute tour")}</button>
     </div>`;
 }
 
@@ -153,7 +156,7 @@ function paintWizard() {
       <div class="row overlay-actions wizard-nav">
         <button class="ghost" id="wiz-back" ${wizardStep === 0 ? "disabled" : ""}>${tl("Back")}</button>
         <button class="ghost" id="wiz-skip">${tl("Skip")}</button>
-        <button class="solid" id="wiz-next">${last ? tl("Done") : tl("Next")}</button>
+        <button class="solid" id="wiz-next">${last ? tl("Start building Sunday") : tl("Next")}</button>
       </div>
     </section>`;
   const q = (id) => box.querySelector("#" + id);
@@ -163,7 +166,7 @@ function paintWizard() {
   };
   const next = () => {
     keepName();
-    save();
+    save({ silentBackup: true });
     render();
     if (last) return endWizard("done");
     wizardStep += 1;
@@ -179,7 +182,7 @@ function paintWizard() {
   };
   box.querySelectorAll("[data-wiz-theme]").forEach((btn) => btn.onclick = () => {
     state.theme = btn.dataset.wizTheme;
-    save();
+    save({ silentBackup: true });
     paintWizard();
   });
   if (q("wiz-name")) {
@@ -189,6 +192,10 @@ function paintWizard() {
   if (q("wiz-sample")) q("wiz-sample").onclick = () => { loadSample(); next(); };
   if (q("wiz-blank")) q("wiz-blank").onclick = () => { startBlank(); next(); };
   if (q("wiz-rehearse")) q("wiz-rehearse").onclick = () => { endWizard("done"); openStage(true); };
+  if (q("wiz-tour")) q("wiz-tour").onclick = () => {
+    endWizard("done");
+    if (typeof openTour === "function") openTour();
+  };
 }
 
 if (!isHouse && !isStage && !isRemote && !isLower && isFirstRun) openWizard(true);
