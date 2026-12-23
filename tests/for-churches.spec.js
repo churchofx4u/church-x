@@ -143,13 +143,13 @@ test("for-churches internal links resolve and point at existing pages", async ({
   }
 });
 
-test("service worker caches for-churches.html under church-x-v38", async ({ page, request }) => {
+test("service worker caches for-churches.html under church-x-v39", async ({ page, request }) => {
   const sw = await (await request.get("/sw.js")).text();
-  expect(sw).toContain('const CACHE = "church-x-v38"');
+  expect(sw).toContain('const CACHE = "church-x-v39"');
   expect(sw).toContain('"./for-churches.html"');
   await page.goto("/index.html");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect
-    .poll(() => page.evaluate(async () => (await caches.keys()).includes("church-x-v38")))
+    .poll(() => page.evaluate(async () => (await caches.keys()).includes("church-x-v39")))
     .toBe(true);
 });
