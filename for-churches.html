@@ -35,6 +35,20 @@
     section.band { padding: 56px 0 8px; }
     .band h2, .cta-end h2 { font-family: var(--serif); font-size: clamp(28px, 4vw, 38px); margin: 0 0 6px; }
     .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+    .features-lead { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .features-lead .card { padding: 26px 26px 24px; border-top: 4px solid #c4a36a; }
+    .features.features-lead h3 { font-family: var(--serif); font-size: 24px; line-height: 1.2; }
+    .features-lead p { font-size: 17px; }
+    .features-more { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+    .features.features-more h3 { font-size: 17px; }
+    .features-more p { font-size: 15px; }
+    .grow-title { font-family: var(--serif); font-weight: 600; font-size: 22px; margin: 40px 0 0; }
+    .grow-lede { margin: 6px 0 0; color: var(--muted); }
+    .demo-watch { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+    .demo-watch a { font-weight: 600; text-decoration: underline; }
+    .demo-offline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(196,163,106,.5); background: #fff; font-size: 15px; }
+    .demo-offline a { font-weight: 600; text-decoration: underline; }
+    button.demo-placeholder { border: 0; width: 100%; cursor: pointer; font: inherit; }
     .features h3, .steps h3, .trust h3 { margin: 0 0 6px; font-size: 18px; }
     .features p, .steps p { margin: 0; color: var(--muted); line-height: 1.5; }
     .features .tag { display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #8a6a33; font-weight: 700; margin-bottom: 8px; }
@@ -54,7 +68,10 @@
     footer a { margin-right: 12px; }
     footer .wrap > span:last-child { display: flex; flex-wrap: wrap; gap: 6px 12px; min-width: 0; max-width: 100%; }
     footer .wrap > span:last-child a { margin-right: 0; overflow-wrap: anywhere; }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 34px; align-items: start; }
+    .hero-copy { max-width: 760px; }
+    .hero-shot { width: 100%; }
+    .hero-closeups { display: none; }
     .shot { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); }
     .hero .shot { border-color: rgba(246,241,231,.18); box-shadow: 0 24px 60px rgba(0,0,0,.45); }
     figure { margin: 0; }
@@ -85,12 +102,18 @@
     .demo-side ol { margin: 0 0 18px; padding-left: 20px; color: var(--muted); line-height: 1.6; }
     .demo-side .solid { padding: 12px 18px; }
 
+    @media (max-width: 1100px) {
+      .features-more { grid-template-columns: repeat(2, 1fr); }
+    }
     @media (max-width: 820px) {
-      .hero-grid, .shots, .demo-grid { grid-template-columns: 1fr; }
+      .hero-grid, .shots, .demo-grid, .features-lead { grid-template-columns: 1fr; }
+      /* Phones: show close-up crops of the laptop view so the words can be read. */
+      .hero-full { display: none; }
+      .hero-closeups { display: grid; gap: 12px; }
       .mobile-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(20,17,14,.94); justify-content: center; }
       .mobile-cta a { width: 100%; max-width: 420px; text-align: center; background: #f6f1e7; color: var(--ink); padding: 13px 18px; }
       body { padding-bottom: 72px; }
-      .features, .steps, .trust { grid-template-columns: 1fr; }
+      .features, .features-more, .steps, .trust { grid-template-columns: 1fr; }
       .eyebrow { margin-top: 40px; }
       .demo-play { width: 58px; height: 58px; }
     }
@@ -111,7 +134,7 @@
         <a class="ghost btn" href="./index.html?from=for-churches-nav">Open the app</a>
       </nav>
       <div class="hero-grid">
-      <div>
+      <div class="hero-copy">
       <p class="eyebrow">Free · Runs in your browser</p>
       <h1>Run your whole Sunday service from one browser tab.</h1>
       <p class="sub">Worship With Me is a free app for the church laptop. It puts the slides, songs, and scripture on the projector and keeps the run sheet in front of you. It still works if the wifi drops.</p>
@@ -119,13 +142,23 @@
         <a class="solid btn cta" href="./index.html?from=for-churches">Run this Sunday free</a>
         <a class="ghost btn" href="#demo-title">See the 2-minute demo</a>
       </div>
-      <p class="note">Works in your browser. No install or account needed. English or Español.</p>
+      <p class="note">Works in your browser. No install or account needed. Add it to your home screen or dock if you like. English or Español.</p>
       </div>
-      <figure>
-        <picture>
+      <figure class="hero-shot">
+        <picture class="hero-full">
           <source srcset="./shots/run-sheet.webp" type="image/webp">
           <img class="shot" src="./shots/run-sheet.png" width="960" height="600" alt="Run sheet on the laptop, lyrics on the projector">
         </picture>
+        <div class="hero-closeups">
+          <picture>
+            <source srcset="./shots/run-sheet-slide.webp" type="image/webp">
+            <img class="shot" src="./shots/run-sheet-slide.png" width="430" height="340" alt="Close-up of the laptop while presenting: the current slide, Holy, Holy, Holy, with Back, Next, Black, and Title buttons">
+          </picture>
+          <picture>
+            <source srcset="./shots/run-sheet-panel.webp" type="image/webp">
+            <img class="shot" src="./shots/run-sheet-panel.png" width="344" height="340" alt="Close-up of the run sheet on the laptop: greeter, sound, slides, prayer, preacher, and notes">
+          </picture>
+        </div>
         <figcaption>The laptop view while presenting: the current slide, Next and Back, and the run sheet.</figcaption>
       </figure>
       </div>
@@ -139,26 +172,32 @@
         <p class="lede">A short walkthrough of planning and presenting a real Sunday service.</p>
         <div class="demo-grid">
           <!--
-            2-MINUTE DEMO VIDEO SLOT
-            When the 2-minute walkthrough is recorded, replace the <a class="demo-placeholder"> ... </a>
-            inside this container with ONE of:
-              YouTube (use youtube-nocookie):
-                <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Worship With Me: a 2-minute Sunday walkthrough"
-                        allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-              Local MP4 (keep the file in the repo and add it to sw.js FILES):
-                <video controls preload="metadata" playsinline poster="./shots/run-sheet.png">
-                  <source src="walkthrough.mp4" type="video/mp4">
-                </video>
+            2-MINUTE DEMO VIDEO (click to play)
+            Nothing is requested from YouTube until a visitor presses Play. Then a
+            privacy-enhanced youtube-nocookie.com player for CjambXaRnIs is added here.
+            Offline, or without JavaScript, the "Watch on YouTube" link below still works.
           -->
-          <div class="demo-video" id="demo-video" data-demo-video="slot" data-demo-status="placeholder" data-demo-accepts="youtube-embed,local-mp4" role="group" aria-label="2-minute demo video">
-            <span class="demo-badge" aria-hidden="true">2-minute demo</span>
-            <a class="demo-placeholder" href="./index.html?from=for-churches-demo">
+          <div>
+          <div class="demo-video" id="demo-video" data-demo-video="youtube" data-demo-id="CjambXaRnIs" data-demo-status="click-to-play" role="group" aria-label="2-minute demo video">
+            <button type="button" class="demo-placeholder" id="demo-play" aria-label="Play the 2-minute demo video">
               <span class="demo-play" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>
               </span>
-              <strong>Try the live app instead</strong>
-              <span class="demo-sub">Our 2-minute walkthrough video is coming soon. Until then, open Worship With Me and walk through a sample Sunday yourself. No install, no account.</span>
-            </a>
+              <strong>Play the 2-minute demo</strong>
+              <span class="demo-sub">Watch a real Sunday planned and presented in Worship With Me. The video loads from YouTube only when you press play.</span>
+            </button>
+            <noscript>
+              <style>#demo-play { display: none !important; }</style>
+              <a class="demo-placeholder" href="https://youtu.be/CjambXaRnIs" target="_blank" rel="noopener">
+                <span class="demo-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>
+                </span>
+                <strong>Watch the 2-minute demo on YouTube</strong>
+              </a>
+            </noscript>
+          </div>
+          <p class="demo-watch">Prefer YouTube? <a id="demo-youtube-link" href="https://youtu.be/CjambXaRnIs" target="_blank" rel="noopener">Watch the 2-minute demo on YouTube</a>.</p>
+          <p class="demo-offline" id="demo-offline" role="status" hidden>You seem to be offline. The demo video plays from YouTube when you're connected. You can <a href="https://youtu.be/CjambXaRnIs" target="_blank" rel="noopener">open it on YouTube</a> later, or <a href="./index.html?from=for-churches-demo-offline">try the live app</a>, which works offline.</p>
           </div>
           <div class="demo-side">
             <h3>What you'll see</h3>
@@ -177,11 +216,9 @@
       <div class="wrap">
         <h2 id="features-title">Everything Sunday needs</h2>
         <p class="lede">Made for one church and the people running the slides, from the pastor to a first-time volunteer.</p>
-        <div class="features" id="feature-list">
-          <article class="card" id="feature-slides"><h3>Slides on the projector</h3><p>Present opens a second window for the screen. Arrow keys, Space, or a presentation clicker move the slides. B blacks the screen, T shows the title.</p></article>
-          <article class="card" id="feature-stage-display"><span class="tag">For the platform</span><h3>Stage display</h3><p>A confidence monitor for the pastor and worship team. It shows the current slide, what's next, a clock, a countdown, and a message from the booth like "Wrap up" or "Repeat chorus", with a light or dark look.</p></article>
-          <article class="card" id="feature-lower-thirds"><span class="tag">For the livestream</span><h3>OBS lower-thirds</h3><p>A clean lower-third overlay ready for OBS as a Browser Source. It is transparent by default (or green screen if you prefer) and stays in sync with Present on the same computer.</p></article>
-          <article class="card" id="feature-bibles"><span class="tag">Offline</span><h3>5 offline Bibles</h3><p>Pick a passage and it becomes readable slides. All five are public domain or freely licensed, need no API keys, and work completely offline.</p>
+        <div class="features features-lead" id="feature-list">
+          <article class="card" id="feature-offline"><span class="tag">Easy start</span><h3>No install &amp; works offline</h3><p>Open it in the browser on the church laptop or tablet. Nothing to download from an app store, and no account to make. Open it once with wifi and it opens again without it. If you like, add it to your home screen or dock so it opens like any other app, even with no internet.</p></article>
+          <article class="card" id="feature-bibles"><span class="tag">Ready out of the box</span><h3>5 offline Bibles + 108 hymns</h3><p>Pick a passage and it becomes readable slides. All five Bibles are public domain or freely licensed, need no API keys, and work completely offline. 108 public-domain hymns are included too, from Amazing Grace and Holy, Holy, Holy to It Is Well with My Soul.</p>
             <ul class="bible-list" aria-label="Included Bible translations">
               <li>WEB (World English Bible)</li>
               <li>KJV (King James Version)</li>
@@ -190,13 +227,19 @@
               <li lang="es">Reina-Valera 1909</li>
             </ul>
           </article>
+          <article class="card" id="feature-volunteer"><span class="tag">For your volunteers</span><h3>Volunteer Mode + Phone Remote</h3><p>A big-button Sunday screen shows what is on now, what comes next, and large Previous, Next, and Blank buttons. A skippable guided walkthrough helps a new volunteer run Sunday in minutes. With Phone Remote, a helper can also move the slides from their own phone: scan the QR code or type the room code, then tap Next, Previous, or Blank.</p></article>
+          <article class="card" id="feature-bilingual"><span class="tag">English or Español</span><h3>English/Español bilingual</h3><p>Switch the app between English and Español right in the app. For Spanish services, Reina-Valera 1909 is ready to use.</p></article>
+        </div>
+        <h3 class="grow-title" id="grow-title">Also ready when you grow</h3>
+        <p class="grow-lede">More tools for the platform, the livestream, and the rest of your Sunday.</p>
+        <div class="features features-more" id="feature-more">
+          <article class="card" id="feature-slides"><h3>Slides on the projector</h3><p>Present opens a second window for the screen. Arrow keys, Space, or a presentation clicker move the slides. B blacks the screen, T shows the title.</p></article>
+          <article class="card" id="feature-stage-display"><span class="tag">For the platform</span><h3>Stage display</h3><p>A confidence monitor for the pastor and worship team. It shows the current slide, what's next, a clock, a countdown, and a message from the booth like "Wrap up" or "Repeat chorus", with a light or dark look.</p></article>
+          <article class="card" id="feature-lower-thirds"><span class="tag">For the livestream</span><h3>OBS lower-thirds</h3><p>A clean lower-third overlay ready for OBS as a Browser Source. It is transparent by default (or green screen if you prefer) and stays in sync with Present on the same computer.</p></article>
           <article class="card" id="feature-hymns"><h3>108 public-domain hymns</h3><p>108 public-domain hymns are ready out of the box, from Amazing Grace and Holy, Holy, Holy to It Is Well with My Soul. Add one to Sunday with a tap.</p></article>
-          <article class="card" id="feature-bilingual"><h3>English / Spanish bilingual</h3><p>Switch the app between English and Español right in the app. For Spanish services, Reina-Valera 1909 is ready to use.</p></article>
           <article class="card" id="feature-song-import"><h3>Song import</h3><p>Bring in your church's existing songs and lyrics: paste the words, or import text and ChordPro files, several at once. Each song is previewed as slides before you save it.</p></article>
           <article class="card" id="feature-media"><h3>Media library</h3><p>Set a background picture for Sunday's slides, add a video from the computer, or add a YouTube link. Pictures and video files are stored locally in your browser, not uploaded.</p></article>
-          <article class="card" id="feature-volunteer"><h3>Volunteer mode</h3><p>A big-button Sunday screen shows what is on now, what comes next, and large Previous, Next, and Blank buttons. A skippable guided walkthrough helps a new volunteer run Sunday in minutes.</p></article>
           <article class="card" id="feature-run-sheet"><h3>Run sheet</h3><p>The order of service, who's greeting, sound, prayer, and preaching, plus your notes, all on the laptop.</p></article>
-          <article class="card" id="feature-offline"><h3>Works offline</h3><p>Open it once with wifi and it opens again without it. Export Sunday, carry the file to the building, and import it there.</p></article>
           <article class="card" id="feature-guests"><h3>Welcome guests</h3><p>A QR welcome card for new visitors, and a CCLI log of the songs you used.</p></article>
         </div>
         <div class="shots">
@@ -286,6 +329,33 @@ https://churchofx4u.github.io/church-x/for-churches.html</div>
   <div class="mobile-cta"><a class="solid btn" href="./index.html?from=for-churches-mobile">Run this Sunday free</a></div>
   <script src="./config.js"></script>
   <script src="./landing.js"></script>
+  <script>
+    // Click-to-play demo: no YouTube request until the visitor presses Play.
+    (function () {
+      var box = document.getElementById("demo-video");
+      var play = document.getElementById("demo-play");
+      var offline = document.getElementById("demo-offline");
+      if (!box || !play) return;
+      function isOffline() { return typeof navigator.onLine === "boolean" && !navigator.onLine; }
+      function showOffline(show) { if (offline) offline.hidden = !show; }
+      play.addEventListener("click", function () {
+        if (isOffline()) { showOffline(true); return; }
+        showOffline(false);
+        var frame = document.createElement("iframe");
+        frame.src = "https://www.youtube-nocookie.com/embed/" + box.getAttribute("data-demo-id") + "?autoplay=1&rel=0";
+        frame.title = "Worship With Me: a 2-minute Sunday walkthrough";
+        frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+        frame.allowFullscreen = true;
+        frame.setAttribute("playsinline", "");
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        box.replaceChildren(frame);
+        frame.focus();
+      });
+      window.addEventListener("offline", function () { if (!box.querySelector("iframe")) showOffline(true); });
+      window.addEventListener("online", function () { showOffline(false); });
+      if (isOffline()) showOffline(true);
+    })();
+  </script>
   <script>
     var supportLink = document.querySelector("#support-link");
     if (supportLink && window.wwmSupportHref) supportLink.href = window.wwmSupportHref();

@@ -172,13 +172,13 @@ test.describe("Billing and trust cleanup", () => {
     expect(errors).toEqual([]);
   });
 
-  test("service worker precaches thank-you.html under church-x-v39", async ({ page, request }) => {
+  test("service worker precaches thank-you.html under church-x-v40", async ({ page, request }) => {
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain('const CACHE = "church-x-v39"');
+    expect(sw).toContain('const CACHE = "church-x-v40"');
     expect(sw).toContain('"./thank-you.html"');
     await page.goto("/index.html");
     await expect.poll(() => page.evaluate(async () => {
-      const c = await caches.open("church-x-v39");
+      const c = await caches.open("church-x-v40");
       return !!(await c.match("./thank-you.html"));
     }), { timeout: 15000 }).toBe(true);
   });
