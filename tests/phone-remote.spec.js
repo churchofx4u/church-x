@@ -106,9 +106,9 @@ test.describe("Phone remote (Supabase Realtime, on with the free Supabase projec
     expect(text).not.toMatch(/Phone remote is on\./i);
   });
 
-  test("vendor supabase UMD and remote.js are present; sw is v40", async ({ request }) => {
+  test("vendor supabase UMD and remote.js are present; sw is v41", async ({ request }) => {
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain("church-x-v40");
+    expect(sw).toContain("church-x-v41");
     expect(sw).toContain("./remote.js");
     expect(sw).toContain("./vendor/supabase.js");
     const remote = await (await request.get("/remote.js")).text();
@@ -177,8 +177,36 @@ test.describe("Phone remote (Supabase Realtime, on with the free Supabase projec
     await seedAndGoto(page, fixtureState());
     await page.locator("nav button[data-view='help']").click();
     await expect(page.locator("#view h3").filter({ hasText: /Phone remote/i })).toBeVisible();
-    await expect(page.locator("#view")).toContainText(/Supabase/i);
+    await expect(page.locator("#view")).toContainText(/QR code/i);
     await expect(page.locator("#view")).toContainText(/Page Down/i);
     await expect(page.locator("#view")).toContainText(/clicker/i);
+  });
+
+  test("uses plain English (no Supabase Realtime jargon) and places Phone Remote near slide controls", async ({ page }) => {
+    await seedAndGoto(page, fixtureState());
+    // Help screen has no Supabase Realtime jargon
+    await page.locator("nav button[data-view='help']").click();
+    const helpText = await page.locator("body").innerText();
+    expect(helpText).not.toMatch(/Supabase Realtime/i);
+
+    // Present screen: plain wording + Phone Remote sits above Stage display & Lower-thirds
+    await page.locator("nav button[data-view='plan']").click();
+    await page.getByRole("button", { name: "Present" }).click();
+    const dialog = page.locator("#ask-dialog");
+    if (await dialog.isVisible().catch(() => false)) await dialog.locator("#ask-no").click();
+
+    const remoteCard = page.locator(".booth-remote-controls");
+    const stageCard = page.locator(".booth-stage-controls");
+    const lowerCard = page.locator(".booth-lower-controls");
+    await expect(remoteCard).toBeVisible();
+    expect(await remoteCard.innerText()).not.toMatch(/Supabase Realtime/i);
+
+    const [remoteBox, stageBox, lowerBox] = await Promise.all([
+      remoteCard.boundingBox(),
+      stageCard.boundingBox(),
+      lowerCard.boundingBox(),
+    ]);
+    expect(remoteBox.y).toBeLessThan(stageBox.y);
+    expect(remoteBox.y).toBeLessThan(lowerBox.y);
   });
 });

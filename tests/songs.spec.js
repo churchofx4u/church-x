@@ -136,16 +136,142 @@ test.describe("Song library", () => {
     expect(joined).not.toMatch(/\[[A-G]/);
   });
 
-  // Edit / search / delete UI is still not on the Songs screen.
-  test.skip("edit a saved song", async () => {
-    // Pending: no edit control on the Songs screen yet.
+  test("shows Paste from SongSelect in 30 seconds guide and CCLI compliance note", async ({ page }) => {
+    await seedAndGoto(page, fixtureState());
+    await page.locator("nav button[data-view='songs']").click();
+    const guide = page.locator("#songselect-guide");
+    await expect(guide).toBeVisible();
+    await expect(guide).toContainText("Paste from SongSelect in 30 seconds");
+    await expect(guide).toContainText(/CCLI compliance note/i);
   });
 
-  test.skip("search saved songs", async () => {
-    // Pending: no search box on the Songs screen yet.
+  test("edit a saved song", async ({ page }) => {
+    const serviceId = uid();
+    await seedAndGoto(
+      page,
+      fixtureState({
+        songs: [
+          {
+            id: "song-edit-1",
+            title: "Original Grace",
+            author: "Old Author",
+            ccli: "111222",
+            copyright: "© 2020 Old Pub",
+            pd: false,
+            verses: [
+              { label: "Verse 1", body: "First line here" },
+              { label: "Chorus", body: "Chorus line here" }
+            ]
+          }
+        ],
+        services: [{ id: serviceId, name: "Test Sunday", date: "2026-11-09", items: [] }],
+        activeId: serviceId
+      })
+    );
+
+    await page.locator("nav button[data-view='songs']").click();
+    await page.locator('[data-edit-song="song-edit-1"]').click();
+
+    await expect(page.locator("#lic-title")).toHaveValue("Original Grace");
+    await expect(page.locator("#lic-ccli")).toHaveValue("111222");
+    await expect(page.locator("#save-licensed")).toHaveText("Save changes");
+
+    await page.locator("#lic-title").fill("Updated Grace");
+    await page.locator("#lic-ccli").fill("999888");
+    await page.locator("#lic-lyrics").fill("Verse 1\nRevised verse line\n\nChorus\nRevised chorus line");
+    await page.locator("#save-licensed").click();
+
+    await expect(page.locator("#saved-songs-list")).toContainText("Updated Grace");
+    await expect(page.locator("#saved-songs-list")).toContainText("999888");
+    await expect(page.locator("#saved-songs-list")).not.toContainText("Original Grace");
+
+    const state = await readState(page);
+    expect(state.songs.length).toBe(1);
+    expect(state.songs[0].id).toBe("song-edit-1");
+    expect(state.songs[0].title).toBe("Updated Grace");
+    expect(state.songs[0].ccli).toBe("999888");
   });
 
-  test.skip("delete a saved song", async () => {
-    // Pending: no delete control on the Songs screen yet.
+  test("search saved songs", async ({ page }) => {
+    const serviceId = uid();
+    await seedAndGoto(
+      page,
+      fixtureState({
+        songs: [
+          { id: "s1", title: "Cornerstone", author: "Edward Mote", ccli: "6158927", pd: false, verses: [{ label: "Verse 1", body: "My hope is built on nothing less" }] },
+          { id: "s2", title: "Way Maker", author: "Sinach", ccli: "7115744", pd: false, verses: [{ label: "Chorus", body: "Miracle worker promise keeper" }] }
+        ],
+        services: [{ id: serviceId, name: "Test Sunday", date: "2026-11-09", items: [] }],
+        activeId: serviceId
+      })
+    );
+
+    await page.locator("nav button[data-view='songs']").click();
+    const search = page.locator("#song-search");
+    await expect(search).toBeVisible();
+
+    // Filter by title
+    await search.fill("Way");
+    await expect(page.locator("#saved-songs-list")).toContainText("Way Maker");
+    await expect(page.locator("#saved-songs-list")).not.toContainText("Cornerstone");
+
+    // Filter by CCLI number
+    await search.fill("6158927");
+    await expect(page.locator("#saved-songs-list")).toContainText("Cornerstone");
+    await expect(page.locator("#saved-songs-list")).not.toContainText("Way Maker");
+
+    // Filter by lyrics
+    await search.fill("Miracle worker");
+    await expect(page.locator("#saved-songs-list")).toContainText("Way Maker");
+
+    // No match
+    await search.fill("zzzz-no-match");
+    await expect(page.locator("#saved-songs-list")).toContainText("No saved songs match your search.");
+
+    // Clear restores all
+    await search.fill("");
+    await expect(page.locator("#saved-songs-list")).toContainText("Cornerstone");
+    await expect(page.locator("#saved-songs-list")).toContainText("Way Maker");
+  });
+
+  test("delete a saved song with styled in-app confirmation", async ({ page }) => {
+    const serviceId = uid();
+    let nativeConfirmCalled = false;
+    page.on("dialog", () => { nativeConfirmCalled = true; });
+    await seedAndGoto(
+      page,
+      fixtureState({
+        songs: [
+          { id: "s-del", title: "Song To Delete", author: "Tester", ccli: "123456", pd: false, verses: [{ label: "", body: "Line one" }] },
+          { id: "s-keep", title: "Song To Keep", author: "Tester", ccli: "654321", pd: false, verses: [{ label: "", body: "Line two" }] }
+        ],
+        services: [{ id: serviceId, name: "Test Sunday", date: "2026-11-09", items: [] }],
+        activeId: serviceId
+      })
+    );
+
+    await page.locator("nav button[data-view='songs']").click();
+    await page.locator('[data-delete-song="s-del"]').click();
+
+    // Styled in-app dialog appears (no native confirm)
+    await expect(page.locator("#ask-dialog")).toBeVisible();
+    await expect(page.locator("#ask-dialog")).toContainText("Delete this song?");
+    await expect(page.locator("#ask-dialog")).toContainText("Song To Delete");
+
+    // Cancel keeps the song
+    await page.locator("#ask-no").click();
+    await expect(page.locator("#ask-dialog")).toHaveCount(0);
+    await expect(page.locator("#saved-songs-list")).toContainText("Song To Delete");
+
+    // Confirm deletes the song
+    await page.locator('[data-delete-song="s-del"]').click();
+    await page.locator("#ask-yes").click();
+    await expect(page.locator("#ask-dialog")).toHaveCount(0);
+    await expect(page.locator("#saved-songs-list")).not.toContainText("Song To Delete");
+    await expect(page.locator("#saved-songs-list")).toContainText("Song To Keep");
+
+    expect(nativeConfirmCalled).toBe(false);
+    const state = await readState(page);
+    expect(state.songs.map((s) => s.id)).toEqual(["s-keep"]);
   });
 });

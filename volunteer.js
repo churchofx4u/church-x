@@ -54,6 +54,7 @@ function volunteerView() {
           <button type="button" class="ghost vol-small" id="vol-exit">${tl("Exit")}</button>
         </div>
       </header>
+      ${typeof popupBlockedBannerHtml === "function" ? popupBlockedBannerHtml() : ""}
       ${presenting ? "" : `<p class="vol-hint">${tl("Press <b>Start projector</b> to put the slides on the big screen. You can practice the buttons here first.")}</p>`}
       <div class="vol-screens">
         <section class="vol-panel">
@@ -276,10 +277,5 @@ function paintTour() {
   if (fresh) box.querySelector(".tour-card").classList.add("tour-in");
 }
 
-// First run: show the tour once, after the setup guide (if any) is closed and
-// never on top of Present, Rehearse, the usage-note question, or the guest page.
-if (!isHouse && !isStage && !isRemote && !isLower && !localStorage.getItem(TOUR_KEY)) {
-  whenOverlaysClear(() => {
-    if (!localStorage.getItem(TOUR_KEY)) openTour(false);
-  }, { forTour: true });
-}
+// The 2-minute tour is offered as an optional button at the end of the setup
+// guide and on the Help screen rather than auto-opening after setup closes.
