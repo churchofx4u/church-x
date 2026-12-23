@@ -106,9 +106,9 @@ test.describe("Phone remote (Supabase Realtime, on with the free Supabase projec
     expect(text).not.toMatch(/Phone remote is on\./i);
   });
 
-  test("vendor supabase UMD and remote.js are present; sw is v38", async ({ request }) => {
+  test("vendor supabase UMD and remote.js are present; sw is v40", async ({ request }) => {
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain("church-x-v39");
+    expect(sw).toContain("church-x-v40");
     expect(sw).toContain("./remote.js");
     expect(sw).toContain("./vendor/supabase.js");
     const remote = await (await request.get("/remote.js")).text();
