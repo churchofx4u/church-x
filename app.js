@@ -1275,8 +1275,8 @@ function aboutView() {
       </section>
       <section class="card">
         <h3>${tl("Price")}</h3>
-        <p>${tl("Try it on a real Sunday. After a church that is not Church X has presented a real service, it is $9 a month or $79 a year.")}</p>
-        <p>${tl("Payment is not turned on. There is nothing to buy yet.")}</p>
+        <p>${tl("Worship With Me is free to run on Sunday. Nothing is locked behind a payment.")}</p>
+        <p>${tl("Optional supporter giving ($9 a month, $79 a year, or a $10 gift) helps keep it free for small churches. Checkout is handled securely by Stripe. Find it under Help.")}</p>
         <p><a href="mailto:churchofx4u@gmail.com?subject=Worship%20With%20Me">${tl("Email churchofx4u@gmail.com")}</a></p>
       </section>
     </div>
@@ -1290,12 +1290,27 @@ function aboutView() {
 
 function supportBlock() {
   const href = typeof wwmSupportHref === "function" ? wwmSupportHref() : "mailto:churchofx4u@gmail.com";
+  const ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : "";
+  return `<p class="support-line">${tl("Worship With Me is kept going by Church X.")} <a href="${escapeAttr(href)}"${ext}>${tl("Support the work")}</a></p>`;
+}
+
+// "Support Worship With Me" card on Help. Plan buttons show only when
+// billingEnabled is on; the gift button only when donateEnabled is on.
+// URLs come from config.js (donateStripeUrl, stripe.monthly/yearly).
+function supportCard() {
   const plans = typeof wwmBillingLinks === "function" ? wwmBillingLinks() : [];
   const donate = typeof wwmDonateUrl === "function" ? wwmDonateUrl() : "";
-  const ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : "";
-  return `<p class="support-line">${tl("Worship With Me is kept going by Church X.")} <a href="${escapeAttr(href)}"${ext}>${tl("Support the work")}</a></p>`
-    + (donate ? `<p><a class="ghost" href="${escapeAttr(donate)}" target="_blank" rel="noopener">${tl("Donate")}</a></p>` : "")
-    + (plans.length ? `<div class="row">${plans.map((p) => `<a class="ghost" href="${escapeAttr(p.url)}" target="_blank" rel="noopener">${escapeText(p.label)}</a>`).join("")}</div>` : "");
+  if (!plans.length && !donate) return "";
+  const btn = (url, label, cls, kind) => `<a class="${cls}" data-support="${kind}" href="${escapeAttr(url)}" target="_blank" rel="noopener" style="text-decoration:none">${escapeText(label)}</a>`;
+  const planBtns = plans.map((p, i) => btn(p.url, tl(p.label), i === 0 ? "solid" : "ghost", (((window.WWM_CONFIG || {}).stripe || {}).yearly === p ? "yearly" : "monthly"))).join("");
+  return `<section class="card support-card" id="support-card" style="max-width:640px;margin-top:18px">
+      <h3>${tl("Support Worship With Me")}</h3>
+      <p>${tl("Worship With Me is free to run on Sunday. Every feature works without paying.")}</p>
+      <p>${tl("If it blesses your church, optional supporter giving helps keep it free for small churches.")}</p>
+      ${planBtns ? `<p class="lede" style="margin-top:10px">${tl("Become a supporter")}</p><div class="row" style="margin-top:6px">${planBtns}</div>` : ""}
+      ${donate ? `<p class="lede" style="margin-top:12px">${tl("Or give once")}</p><div class="row" style="margin-top:6px">${btn(donate, tl("Give a $10 gift"), "ghost", "gift")}</div>` : ""}
+      <p class="lede" style="font-size:13px;margin-top:12px">${tl("Checkout opens on Stripe in a new tab. Plans can be cancelled at any time. Questions: churchofx4u@gmail.com")}</p>
+    </section>`;
 }
 
 function helpView() {
@@ -1315,6 +1330,7 @@ function helpView() {
         <p>${tl("4. Next, Back, the arrow keys, or the space bar move the slides. B blacks the screen. T shows the church name. Esc returns to the order.")}</p>
         <p>${tl("Rehearse uses this screen only, with stage notes in the corner, when you do not have a second display. Rehearse never adds songs to the CCLI log.")}</p>
         <p>${tl("Volunteer mode (on Sunday, or the Volunteer tab) is one simple screen: what is on the projector now, what comes next, and big Previous, Next, and Blank buttons. It works with a mouse, a touch screen, the arrow keys, or a presentation clicker.")}</p>
+        <p>${tl("If the building wifi drops after the app has been opened once, it still opens from the copy saved on this computer. Files you imported stay on this computer too.")}</p>
         <div class="row">
           <button class="ghost" id="open-wizard">${tl("Run the setup guide again")}</button>
           <button class="ghost" id="open-tour">${tl("Take the 2-minute tour")}</button>
@@ -1333,14 +1349,6 @@ function helpView() {
         <p>${tl("3. Transparent mode is the default — OBS shows only the lower-third bar over your camera/program. If transparency fails on your OS, switch to <b>green screen</b> in the lower-thirds window (or from the booth) and add an OBS <b>Chroma Key</b> filter on that source.")}</p>
         <p>${tl("4. It stays in sync with Present on this computer (same browser profile) over the existing live channel — offline, no trackers.")}</p>
       </section>
-      <section class="card">
-        <h3>${tl("Before anyone is charged")}</h3>
-        <p>${tl("Do not charge until a church that is not you has presented a real Sunday. Then the price is $9 a month or $79 a year.")}${typeof wwmBillingLinks === "function" && wwmBillingLinks().length ? "" : " " + tl("Billing is not connected.")}</p>
-        <p>${tl("The first Present sends a note to churchofx4u@gmail.com. Open the confirmation mail from FormSubmit and click it once, or later notices will not arrive.")}</p>
-        <p>${tl("After that Sunday, record a two-minute video of the real service. That is the page people should see. A made-up video is not a substitute.")}</p>
-        <p>${tl("The public address is still https://churchofx4u.github.io/church-x/ until you point your own domain at this site. Put that address under New here.")}</p>
-        <p>${tl("If the building wifi drops after the app has been opened once, it still opens from the copy saved on this computer. Files you imported stay on this computer too.")}</p>
-      </section>
     </div>
     ${hasUndo() ? `<section class="card" style="max-width:640px;margin-top:18px">
       <h3>${tl("Undo last import")}</h3>
@@ -1358,7 +1366,8 @@ function helpView() {
       <textarea id="help-note" placeholder="${escapeAttr(tl("What happened, and what you expected"))}"></textarea>
       <button class="solid" id="send-help" style="margin-top:12px">${tl("Email this note")}</button>
       <p id="help-thanks" class="lede hidden">${tl("Your email app should open with this note. Send it there.")}</p>
-    </section>`;
+    </section>
+    ${supportCard()}`;
 }
 
 function boothView() {

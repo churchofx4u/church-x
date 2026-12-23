@@ -19,6 +19,7 @@ const FILES = [
   "./shots/run-sheet-panel.png",
   "./privacy.html",
   "./terms.html",
+  "./thank-you.html",
   "./styles.css",
   "./config.js",
   "./song-import.js",
