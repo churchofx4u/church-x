@@ -1,8 +1,9 @@
 const { test, expect } = require("@playwright/test");
 const { fixtureState, seedAndGoto } = require("./helpers");
 
-// Donations and billing turned on with Church X's Stripe Payment Links.
-const DONATE = "https://buy.stripe.com/8x24gz9TX9nb5vYffCdby06"; // $10 donate
+// One-time gifts go through Church X's X Money transfer link; supporter plans use Stripe Payment Links.
+const DONATE = "https://x.com/i/money/transfer/realchurchx"; // one-time gift on X Money
+const OLD_DONATE = "8x24gz9TX9nb5vYffCdby06"; // old monthly Stripe donate link, must be gone
 const MONTHLY = "https://buy.stripe.com/3cI3cvc251UJ1fId7udby04"; // $9 a month
 const YEARLY = "https://buy.stripe.com/28EaEX1nr56V4rU7Nadby05"; // $79 a year
 
@@ -29,8 +30,8 @@ async function readConfig(page) {
   }));
 }
 
-test.describe("Stripe donations and billing (on)", () => {
-  test("config turns donations and billing on with the new Payment Links", async ({ page }) => {
+test.describe("X Money gifts and Stripe billing (on)", () => {
+  test("config turns one-time gifts on with the X Money link and keeps the Stripe plan links", async ({ page }) => {
     await seedAndGoto(page, fixtureState());
     const c = await readConfig(page);
     expect(c.donateEnabled).toBe(true);
@@ -58,7 +59,7 @@ test.describe("Stripe donations and billing (on)", () => {
       await expect(donate).toBeVisible();
       await expect(monthly).toBeVisible();
       await expect(yearly).toBeVisible();
-      await expect(donate).toHaveText(lang === "es" ? "Dar un regalo de $10" : "Give a $10 gift");
+      await expect(donate).toHaveText(lang === "es" ? "Dar un regalo con X Money" : "Give a gift on X Money");
       await expect(monthly).toHaveText(lang === "es" ? "$9 al mes" : "$9 a month");
       await expect(yearly).toHaveText(lang === "es" ? "$79 al año" : "$79 a year");
 
@@ -69,11 +70,18 @@ test.describe("Stripe donations and billing (on)", () => {
         ? "Worship With Me es gratis para usar el domingo."
         : "Worship With Me is free to run on Sunday.");
       await expect(card).toContainText(lang === "es" ? "iglesias pequeñas" : "small churches");
-      // All three Stripe links live inside the support card, not buried in the Ask card.
-      await expect(card.locator("a[href*='buy.stripe.com']")).toHaveCount(3);
+      // Both Stripe plan links and the X Money gift link live inside the support card.
+      await expect(card.locator("a[href*='buy.stripe.com']")).toHaveCount(2);
+      await expect(card.locator("a[href='" + DONATE + "']")).toHaveCount(1);
+      // The card says which service handles plans (Stripe) and gifts (X Money).
+      await expect(card).toContainText("Stripe");
+      await expect(card).toContainText("X Money");
+      await expect(card).toContainText("@realchurchx");
+      await expect(card).toContainText(lang === "es" ? "usuarios de X Money en EE. UU." : "U.S. X Money users");
+      await expect(card).toContainText(lang === "es" ? "Los planes de apoyo ($9 al mes o $79 al año)" : "Supporter plans ($9 a month or $79 a year)");
       if (lang === "es") {
         // No leftover English button labels in Spanish.
-        for (const en of ["$9 a month", "$79 a year", "Give a $10 gift", "Donate"]) {
+        for (const en of ["$9 a month", "$79 a year", "Give a gift on X Money", "Give a $10 gift", "Donate"]) {
           await expect(card.getByText(en, { exact: true })).toHaveCount(0);
         }
       }
@@ -82,6 +90,7 @@ test.describe("Stripe donations and billing (on)", () => {
         await expect(link).toHaveAttribute("target", "_blank");
         expect(await link.getAttribute("rel")).toMatch(/\bnoopener\b/);
       }
+      expect(await donate.getAttribute("rel")).toMatch(/\bnoreferrer\b/);
       // The stale "Billing is not connected." note is gone while billing is on.
       await expect(page.locator("body")).not.toContainText("Billing is not connected.");
       await expect(page.locator("body")).not.toContainText("El cobro no está conectado.");
@@ -90,8 +99,9 @@ test.describe("Stripe donations and billing (on)", () => {
         "Payment is not turned on", "El pago no está activado", "nothing to buy yet", "nada que comprar"]) {
         await expect(page.locator("body")).not.toContainText(gone);
       }
-      // No old Payment Links are left on the page.
-      await expect(page.locator("a[href*='buy.stripe.com']")).toHaveCount(3);
+      // No old Payment Links are left on the page, and the broken monthly donate link is gone.
+      await expect(page.locator("a[href*='buy.stripe.com']")).toHaveCount(2);
+      await expect(page.locator("a[href*='" + OLD_DONATE + "']")).toHaveCount(0);
       expect(errors).toEqual([]);
     });
   }
@@ -113,6 +123,67 @@ test.describe("Stripe donations and billing (on)", () => {
     }
     await expect(page.locator("#support-link")).toHaveAttribute("href", /^mailto:churchofx4u@gmail\.com/);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("X Money one-time gifts, explained in English and Español", () => {
+  for (const lang of ["en", "es"]) {
+    for (const view of ["help", "about"]) {
+      test(view + " says supporter plans go through Stripe and one-time gifts through X Money (" + lang + ")", async ({ page }) => {
+        const errors = collectErrors(page);
+        await page.addInitScript((l) => localStorage.setItem("churchx.lang", l), lang);
+        await seedAndGoto(page, fixtureState());
+        await page.locator("nav button[data-view='" + view + "']").click();
+        const area = view === "help" ? page.locator("#support-card") : page.locator("body");
+        await expect(area).toContainText("Stripe");
+        await expect(area).toContainText("X Money");
+        await expect(area).toContainText("@realchurchx");
+        await expect(area).toContainText(lang === "es" ? "X Money en EE. UU." : "U.S. X Money users");
+        await expect(area).toContainText(lang === "es"
+          ? "Los regalos de una sola vez ($10 o cualquier cantidad)"
+          : "One-time gifts ($10 or any amount)");
+        if (view === "help") {
+          const gift = page.locator("#support-card a[data-support='gift']");
+          await expect(gift).toHaveAttribute("href", DONATE);
+          await expect(gift).toHaveAttribute("target", "_blank");
+          await expect(gift).toHaveAttribute("rel", "noopener noreferrer");
+        }
+        expect(errors).toEqual([]);
+      });
+    }
+
+    test("privacy.html and terms.html explain Stripe plans and X Money gifts (" + lang + ")", async ({ page }) => {
+      for (const path of ["/privacy.html", "/terms.html"]) {
+        const res = await page.goto(path);
+        expect(res.status()).toBe(200);
+        const area = lang === "es" ? page.locator("div[lang='es']") : page.locator("main");
+        await expect(area).toContainText("Stripe");
+        await expect(area).toContainText("X Money");
+        await expect(area).toContainText("@realchurchx");
+        await expect(area).toContainText(lang === "es" ? "usuarios de X Money en EE. UU." : "U.S. X Money users");
+        if (lang === "es") await expect(area).toContainText("de una sola vez ($10 o cualquier cantidad)");
+        else await expect(area).toContainText(/one-time gifts? \(\$10 or any amount\)/i);
+        await expect(page.locator("a[href*='" + OLD_DONATE + "']")).toHaveCount(0);
+      }
+    });
+  }
+
+  test("thank-you.html names Stripe for plans and X Money for one-time gifts, in English and Español", async ({ page }) => {
+    await page.goto("/thank-you.html");
+    const en = page.locator("section[lang='en']");
+    const es = page.locator("section[lang='es']");
+    await expect(en).toContainText("supporter plan on Stripe");
+    await expect(en).toContainText("One-time gifts ($10 or any amount) are sent through X Money to @realchurchx");
+    await expect(es).toContainText("plan de apoyo mensual o anual en Stripe");
+    await expect(es).toContainText("se envían por X Money a @realchurchx");
+  });
+
+  test("config.js no longer contains the old monthly Stripe donate link", async ({ request }) => {
+    const cfg = await (await request.get("/config.js")).text();
+    expect(cfg).not.toContain(OLD_DONATE);
+    expect(cfg).toContain(DONATE);
+    expect(cfg).toContain(MONTHLY);
+    expect(cfg).toContain(YEARLY);
   });
 });
 
@@ -172,13 +243,13 @@ test.describe("Billing and trust cleanup", () => {
     expect(errors).toEqual([]);
   });
 
-  test("service worker precaches thank-you.html under church-x-v41", async ({ page, request }) => {
+  test("service worker precaches thank-you.html under church-x-v42", async ({ page, request }) => {
     const sw = await (await request.get("/sw.js")).text();
-    expect(sw).toContain('const CACHE = "church-x-v41"');
+    expect(sw).toContain('const CACHE = "church-x-v42"');
     expect(sw).toContain('"./thank-you.html"');
     await page.goto("/index.html");
     await expect.poll(() => page.evaluate(async () => {
-      const c = await caches.open("church-x-v41");
+      const c = await caches.open("church-x-v42");
       return !!(await c.match("./thank-you.html"));
     }), { timeout: 15000 }).toBe(true);
   });

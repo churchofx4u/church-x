@@ -1,17 +1,18 @@
 // Worship With Me site config. Plain values only; loaded before app.js.
 //
-// WHAT CHURCH X CREATES IN STRIPE (no API keys needed, nothing secret here):
-//   Stripe Dashboard -> Payment Links -> + New, three times:
-//   1. Donation: product "Support Worship With Me", pricing
-//      "Customers choose what to pay". Paste into donateStripeUrl.
-//   2. Subscription: $9.00 USD, recurring monthly. Paste into stripe.monthly.url.
-//   3. Subscription: $79.00 USD, recurring yearly. Paste into stripe.yearly.url.
-//   Each URL looks like https://buy.stripe.com/... and is safe to publish.
+// WHAT CHURCH X SETS UP (no API keys needed, nothing secret here):
+//   One-time gifts: X Money transfer link for @realchurchx. Paste into
+//      donateStripeUrl (the key keeps its old name so nothing else breaks).
+//   Stripe Dashboard -> Payment Links -> + New, twice:
+//   1. Subscription: $9.00 USD, recurring monthly. Paste into stripe.monthly.url.
+//   2. Subscription: $79.00 USD, recurring yearly. Paste into stripe.yearly.url.
+//   Each Stripe URL looks like https://buy.stripe.com/... and is safe to publish.
 //
 // SUPPORT / DONATE
 //   "Support the work" always shows and emails churchofx4u@gmail.com.
-//   A "Donate" Stripe button shows only when donateEnabled is true AND
-//   donateStripeUrl is a https://buy.stripe.com/ link.
+//   A one-time gift button shows only when donateEnabled is true AND
+//   donateStripeUrl is the X Money transfer link (https://x.com/i/money/transfer/...)
+//   or a https://buy.stripe.com/ link.
 //
 // BILLING (Pro) - ON (Church X approved).
 //   billingEnabled is true now that Church X approved charging.
@@ -27,7 +28,7 @@
 window.WWM_CONFIG = {
   goatcounterCode: "churchx", // GoatCounter site: https://churchx.goatcounter.com
   donateEnabled: true,
-  donateStripeUrl: "https://buy.stripe.com/8x24gz9TX9nb5vYffCdby06", // $10 donate
+  donateStripeUrl: "https://x.com/i/money/transfer/realchurchx", // one-time gift on X Money (@realchurchx)
   billingEnabled: true,
   stripe: {
     monthly: { label: "$9 a month", url: "https://buy.stripe.com/3cI3cvc251UJ1fId7udby04" }, // $9/month
@@ -50,7 +51,9 @@ window.wwmSupportHref = function () {
 
 window.wwmDonateUrl = function () {
   const c = window.WWM_CONFIG || {};
-  return c.donateEnabled && /^https:\/\/buy\.stripe\.com\//.test(c.donateStripeUrl || "") ? c.donateStripeUrl : "";
+  const url = String(c.donateStripeUrl || "").trim();
+  const ok = /^https:\/\/x\.com\/i\/money\/transfer\/[A-Za-z0-9_]+$/.test(url) || /^https:\/\/buy\.stripe\.com\//.test(url);
+  return c.donateEnabled && ok ? url : "";
 };
 
 window.wwmBillingLinks = function () {
