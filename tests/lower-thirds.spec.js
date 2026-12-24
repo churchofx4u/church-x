@@ -6,7 +6,7 @@ const LIVE = "churchx.live";
 test.describe("Livestream lower-thirds (OBS)", () => {
   test("service worker cache is v35 and offline fallback includes screen=lower", async ({ request }) => {
     const body = await (await request.get("/sw.js")).text();
-    expect(body).toContain("church-x-v41");
+    expect(body).toContain("church-x-v42");
     expect(body).toContain("screen=lower");
   });
 

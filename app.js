@@ -1359,7 +1359,7 @@ function aboutView() {
       <section class="card">
         <h3>${tl("Price")}</h3>
         <p>${tl("Worship With Me is free to run on Sunday. Nothing is locked behind a payment.")}</p>
-        <p>${tl("Optional supporter giving ($9 a month, $79 a year, or a $10 gift) helps keep it free for small churches. Checkout is handled securely by Stripe. Find it under Help.")}</p>
+        <p>${tl("Optional supporter giving helps keep it free for small churches. Supporter plans ($9 a month or $79 a year) go through Stripe. One-time gifts ($10 or any amount) go through X Money (@realchurchx, for U.S. X Money users). Find it under Help.")}</p>
         <p><a href="mailto:churchofx4u@gmail.com?subject=Worship%20With%20Me">${tl("Email churchofx4u@gmail.com")}</a></p>
       </section>
     </div>
@@ -1379,20 +1379,20 @@ function supportBlock() {
 
 // "Support Worship With Me" card on Help. Plan buttons show only when
 // billingEnabled is on; the gift button only when donateEnabled is on.
-// URLs come from config.js (donateStripeUrl, stripe.monthly/yearly).
+// URLs come from config.js (donateStripeUrl = X Money gift link, stripe.monthly/yearly).
 function supportCard() {
   const plans = typeof wwmBillingLinks === "function" ? wwmBillingLinks() : [];
   const donate = typeof wwmDonateUrl === "function" ? wwmDonateUrl() : "";
   if (!plans.length && !donate) return "";
-  const btn = (url, label, cls, kind) => `<a class="${cls}" data-support="${kind}" href="${escapeAttr(url)}" target="_blank" rel="noopener" style="text-decoration:none">${escapeText(label)}</a>`;
+  const btn = (url, label, cls, kind) => `<a class="${cls}" data-support="${kind}" href="${escapeAttr(url)}" target="_blank" rel="${kind === "gift" ? "noopener noreferrer" : "noopener"}" style="text-decoration:none">${escapeText(label)}</a>`;
   const planBtns = plans.map((p, i) => btn(p.url, tl(p.label), i === 0 ? "solid" : "ghost", (((window.WWM_CONFIG || {}).stripe || {}).yearly === p ? "yearly" : "monthly"))).join("");
   return `<section class="card support-card" id="support-card" style="max-width:640px;margin-top:18px">
       <h3>${tl("Support Worship With Me")}</h3>
       <p>${tl("Worship With Me is free to run on Sunday. Every feature works without paying.")}</p>
       <p>${tl("If it blesses your church, optional supporter giving helps keep it free for small churches.")}</p>
       ${planBtns ? `<p class="lede" style="margin-top:10px">${tl("Become a supporter")}</p><div class="row" style="margin-top:6px">${planBtns}</div>` : ""}
-      ${donate ? `<p class="lede" style="margin-top:12px">${tl("Or give once")}</p><div class="row" style="margin-top:6px">${btn(donate, tl("Give a $10 gift"), "ghost", "gift")}</div>` : ""}
-      <p class="lede" style="font-size:13px;margin-top:12px">${tl("Checkout opens on Stripe in a new tab. Plans can be cancelled at any time. Questions: churchofx4u@gmail.com")}</p>
+      ${donate ? `<p class="lede" style="margin-top:12px">${tl("Or give once")}</p><div class="row" style="margin-top:6px">${btn(donate, tl("Give a gift on X Money"), "ghost", "gift")}</div>` : ""}
+      <p class="lede" style="font-size:13px;margin-top:12px">${tl("Supporter plans ($9 a month or $79 a year) open Stripe checkout in a new tab and can be cancelled at any time. One-time gifts ($10 or any amount) open X Money (@realchurchx) in a new tab, for U.S. X Money users. Questions: churchofx4u@gmail.com")}</p>
     </section>`;
 }
 
