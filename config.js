@@ -40,6 +40,9 @@ window.WWM_CONFIG = {
   // Leave empty / false → vendor/supabase.js is never loaded and no Supabase
   // network calls are made. Never put a service_role / secret key here.
   remoteEnabled: true,
+  // Cloud Sync (free-tier Supabase). OFF until Church pastes supabase/cloud-sync-schema.sql
+  // into the Supabase SQL Editor, then flips cloudSyncEnabled to true.
+  cloudSyncEnabled: false,
   supabaseUrl: "https://ndmclmqfipdhhiickyhp.supabase.co",
   supabaseAnonKey: "sb_publishable_Zn3jvnbpt8l4I_LXoqh_Vw_LispOPz-"
 };
@@ -66,6 +69,18 @@ window.wwmBillingLinks = function () {
 window.wwmRemoteConfigured = function () {
   const c = window.WWM_CONFIG || {};
   if (!c.remoteEnabled) return false;
+  const url = String(c.supabaseUrl || "").trim().replace(/\/$/, "");
+  const key = String(c.supabaseAnonKey || "").trim();
+  if (!/^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(url)) return false;
+  if (!key || key.length < 20) return false;
+  if (/service_role|sb_secret_/i.test(key)) return false;
+  return true;
+};
+
+// True only when Cloud Sync is opted in AND the same free Supabase credentials are present.
+window.wwmCloudSyncConfigured = function () {
+  const c = window.WWM_CONFIG || {};
+  if (!c.cloudSyncEnabled) return false;
   const url = String(c.supabaseUrl || "").trim().replace(/\/$/, "");
   const key = String(c.supabaseAnonKey || "").trim();
   if (!/^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(url)) return false;

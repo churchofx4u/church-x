@@ -198,4 +198,21 @@ function paintWizard() {
   };
 }
 
-if (!isHouse && !isStage && !isRemote && !isLower && isFirstRun) openWizard(true);
+function startLiveSundayDemo() {
+  try { localStorage.setItem(FIRST_RUN, "1"); } catch (err) {}
+  if (typeof sampleSunday === "function") {
+    const s = sampleSunday();
+    state.services = [s];
+    state.activeId = s.id;
+    if (!state.churchName) state.churchName = tl("Demo Church");
+    save({ silentBackup: true });
+  }
+  view = "plan";
+  if (typeof render === "function") render();
+}
+
+if (typeof isLiveDemo !== "undefined" && isLiveDemo && !isHouse && !isStage && !isRemote && !isLower) {
+  startLiveSundayDemo();
+} else if (!isHouse && !isStage && !isRemote && !isLower && isFirstRun) {
+  openWizard(true);
+}

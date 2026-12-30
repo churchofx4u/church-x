@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RVPresentationDocument CCLIAuthor="Hannah Example" CCLICopyrightYear="2022" CCLIPublisher="Example Worship" CCLISongNumber="900004" CCLISongTitle="Steadfast Love" versionNumber="600">
+  <array rvXMLIvarName="groups">
+    <RVSlideGrouping name="Verse 1">
+      <array rvXMLIvarName="slides">
+        <RVDisplaySlide label="">
+          <array rvXMLIvarName="displayElements">
+            <RVTextElement>
+              <NSString rvXMLIvarName="RTFData">e1xydGYxXGFuc2lcZGVmZjB7XGZvbnR0Ymx7XGYwIEhlbHZldGljYTt9fXtcY29sb3J0Ymw7XHJlZDI1NVxncmVlbjI1NVxibHVlMjU1O31cZjBcZnM0OCBTdGVhZGZhc3QgbG92ZSB0aGF0IG5ldmVyIGVuZHNccGFyIE1lcmNpZXMgbmV3IGVhY2ggbW9ybmluZyByaXNlfQ==</NSString>
+            </RVTextElement>
+          </array>
+        </RVDisplaySlide>
+      </array>
+    </RVSlideGrouping>
+    <RVSlideGrouping name="Chorus">
+      <array rvXMLIvarName="slides">
+        <RVDisplaySlide label="">
+          <array rvXMLIvarName="displayElements">
+            <RVTextElement>
+              <NSString rvXMLIvarName="RTFData">e1xydGYxXGFuc2lcZGVmZjB7XGZvbnR0Ymx7XGYwIEhlbHZldGljYTt9fVxmMFxmczQ4IEdyZWF0IGlzIFlvdXIgZmFpdGhmdWxuZXNzXGxpbmUgTG9yZCB1bnRvIHVzfQ==</NSString>
+            </RVTextElement>
+          </array>
+        </RVDisplaySlide>
+      </array>
+    </RVSlideGrouping>
+  </array>
+</RVPresentationDocument>

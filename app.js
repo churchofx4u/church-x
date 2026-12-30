@@ -357,6 +357,8 @@ function churchName() {
 }
 if (!state.activeId) state.activeId = state.services[0].id;
 const screenParam = new URLSearchParams(location.search).get("screen");
+const isLiveDemo = new URLSearchParams(location.search).get("demo") === "sunday";
+let demoRibbonDismissed = false;
 const isHouse = screenParam === "house";
 const isStage = screenParam === "stage";
 const isRemote = screenParam === "remote";
@@ -381,6 +383,8 @@ let remoteHostHeartbeat = null;
 let remoteHostRetry = null;
 let projectorPopupBlocked = false;
 let songSearchQuery = "";
+let pendingSongImport = null; // { ready, duplicates, failed, byFormat, summary }
+let songImportNote = "";
 let editingSongId = null;
 let remoteHostBusy = false;
 let remoteHostError = "";
@@ -664,6 +668,7 @@ function render() {
   if (view === "volunteer") root.innerHTML = volunteerView();
   document.body.classList.toggle("volunteer-on", view === "volunteer");
   root.insertAdjacentHTML("afterbegin", backupReminder());
+  root.insertAdjacentHTML("afterbegin", demoRibbonHtml());
   bind();
 }
 
@@ -1018,69 +1023,104 @@ function saveSongFromPasteForm() {
 }
 
 async function importSongFiles(event) {
-  const input = event.target;
-  const files = Array.from((input && input.files) || []);
+  const input = event && event.target;
+  const files = Array.from((input && input.files) || (event && event.dataTransfer && event.dataTransfer.files) || []);
   if (!files.length) return;
   const note = () => document.getElementById("song-import-note");
-  const queue = [];
+  const entries = [];
   for (const file of files) {
     try {
       const text = await file.text();
-      const song = SongImport.parseSongFile(text, file.name);
-      queue.push({ file: file.name, song: song });
+      entries.push({ name: file.name, text: text });
     } catch (err) {
-      queue.push({ file: file.name, error: true });
+      entries.push({ name: file.name, text: "" });
     }
   }
-  input.value = "";
-  let added = 0, replaced = 0, skipped = 0, failed = 0;
+  if (input && "value" in input) input.value = "";
+  const batch = (window.SongImport && SongImport.parseSongBatch)
+    ? SongImport.parseSongBatch(entries, state.songs || [])
+    : { ready: [], duplicates: [], failed: entries.map((e) => ({ file: e.name })), byFormat: {}, items: [] };
 
-  const next = (i) => {
-    if (i >= queue.length) {
-      save();
-      render();
-      const el = note();
-      if (el) el.textContent = tl("Import finished: {added} added, {replaced} replaced, {skipped} skipped, {failed} failed.", { added: added, replaced: replaced, skipped: skipped, failed: failed });
-      return;
-    }
-    const item = queue[i];
-    if (item.error || !item.song || !item.song.verses || !item.song.verses.length) {
-      failed += 1;
-      return next(i + 1);
-    }
-    const result = saveImportedSong(item.song, "add");
-    if (result.ok && !result.skipped && !result.replaced) { added += 1; return next(i + 1); }
-    if (!result.ok && result.reason === "dup") {
-      choiceDialog({
-        title: tl("Duplicate: {file}", { file: item.file }),
-        body: [
-          tl("“{title}”{ccli} is already saved.", { title: result.dup.title, ccli: result.dup.ccli ? " (CCLI " + result.dup.ccli + ")" : "" }),
-          tl("Replace the saved song, skip this file, or cancel the rest?")
-        ],
-        choices: [
-          { id: "replace", label: tl("Replace"), solid: true },
-          { id: "skip", label: tl("Skip") },
-          { id: "cancel", label: tl("Cancel rest") }
-        ]
-      }, (pick) => {
-        if (pick === "replace") {
-          saveImportedSong(item.song, "replace");
-          replaced += 1;
-          next(i + 1);
-        } else if (pick === "skip") {
-          skipped += 1;
-          next(i + 1);
-        } else {
-          skipped += (queue.length - i);
-          next(queue.length);
-        }
-      });
-      return;
-    }
-    failed += 1;
-    next(i + 1);
+  const formatParts = Object.keys(batch.byFormat || {}).map((k) => (batch.byFormat[k] + " " + k));
+  const found = (batch.ready || []).length + (batch.duplicates || []).length;
+  const summary = tl("Found {n} songs ({formats}) — {dups} duplicates skipped", {
+    n: found,
+    formats: formatParts.length ? formatParts.join(", ") : tl("none parsed"),
+    dups: (batch.duplicates || []).length
+  });
+  pendingSongImport = {
+    ready: batch.ready || [],
+    duplicates: batch.duplicates || [],
+    failed: batch.failed || [],
+    byFormat: batch.byFormat || {},
+    summary: summary
   };
-  next(0);
+  // One new song and no duplicates/failures: save immediately (keeps the old one-file flow).
+  if ((batch.ready || []).length === 1 && !(batch.duplicates || []).length && !(batch.failed || []).length) {
+    savePendingSongImport();
+    return;
+  }
+  songImportNote = summary + ((batch.failed || []).length ? " · " + tl("{n} could not be read.", { n: batch.failed.length }) : "");
+  render();
+}
+
+function savePendingSongImport() {
+  if (!pendingSongImport || !(pendingSongImport.ready || []).length) return;
+  let added = 0;
+  pendingSongImport.ready.forEach((item) => {
+    const result = saveImportedSong(item.song, "add");
+    if (result.ok && !result.skipped && !result.replaced) added += 1;
+  });
+  const skipped = (pendingSongImport.duplicates || []).length;
+  const failed = (pendingSongImport.failed || []).length;
+  pendingSongImport = null;
+  songImportNote = tl("Import finished: {added} added, {replaced} replaced, {skipped} skipped, {failed} failed.", {
+    added: added,
+    replaced: 0,
+    skipped: skipped,
+    failed: failed
+  });
+  save();
+  render();
+}
+
+function clearPendingSongImport() {
+  pendingSongImport = null;
+  render();
+}
+
+function pendingImportPanelHtml() {
+  if (!pendingSongImport) return "";
+  const ready = pendingSongImport.ready || [];
+  const dups = pendingSongImport.duplicates || [];
+  const failed = pendingSongImport.failed || [];
+  const list = ready.slice(0, 12).map((item) => {
+    const song = item.song || {};
+    const title = escapeText(song.title || tl("Untitled"));
+    const fmt = escapeText(item.format || "");
+    const ccli = song.ccli ? (" · CCLI " + escapeText(song.ccli)) : "";
+    return "<li><strong>" + title + "</strong> <span class='pill'>" + fmt + "</span>" + ccli + "</li>";
+  }).join("");
+  const more = ready.length > 12 ? ("<li>… +" + (ready.length - 12) + "</li>") : "";
+  const listHtml = ready.length
+    ? ("<ul class='import-ready-list'>" + list + more + "</ul>")
+    : ("<p class='lede'>" + tl("No new songs to save (all were duplicates or empty).") + "</p>");
+  const dupsHtml = dups.length ? ("<p class='lede'>" + tl("{n} duplicates skipped", { n: dups.length }) + "</p>") : "";
+  const failedHtml = failed.length ? ("<p class='lede'>" + tl("{n} could not be read.", { n: failed.length }) + "</p>") : "";
+  const saveBtn = ready.length
+    ? ("<button type='button' class='solid' id='save-import-batch'>" + tl("Save all to library") + "</button>")
+    : "";
+  return (
+    "<section class='card song-import-batch' id='song-import-batch' style='margin-bottom:16px'>" +
+      "<h3>" + tl("Import song library (ProPresenter, EasyWorship, OpenLP, SongSelect)") + "</h3>" +
+      "<p class='lede'>" + escapeText(pendingSongImport.summary || "") + "</p>" +
+      listHtml + dupsHtml + failedHtml +
+      "<div class='row' style='margin-top:10px'>" +
+        saveBtn +
+        "<button type='button' class='ghost' id='clear-import-batch'>" + tl("Clear import") + "</button>" +
+      "</div>" +
+    "</section>"
+  );
 }
 
 function songPreviewHtml(song) {
@@ -1170,17 +1210,23 @@ function songsView() {
   if (editingSongId && !editingSong) editingSongId = null;
   const editLyrics = editingSong ? formatSongLyricsForEdit(editingSong) : "";
   return `
-    <div class="top"><div><h1>${tl("Songs")}</h1><p class="lede">${tl("Public-domain hymns are built in. Licensed lyrics stay on this church's machine. Paste or import from SongSelect / ChordPro only if this church holds that license. Nothing is fetched from SongSelect — only files you provide.")}</p></div>
-      <label class="ghost file-btn">${tl("Import song files")}<input id="import-songs" type="file" accept=".txt,.cho,.chordpro,.pro,text/plain" multiple></label>
+    <div class="top"><div><h1>${tl("Songs")}</h1><p class="lede">${tl("Public-domain hymns are built in. Licensed lyrics stay on this church's machine. Paste or import from SongSelect / ProPresenter / EasyWorship / OpenLP only if this church holds that license. Nothing is fetched from those services — only files you provide.")}</p></div>
+      <label class="ghost file-btn">${tl("Import song library (ProPresenter, EasyWorship, OpenLP, SongSelect)")}<input id="import-songs" type="file" accept=".txt,.usr,.xml,.pro,.pro4,.pro5,.pro6,.ewsx,.json,.cho,.chordpro,text/plain,application/xml,application/json" multiple></label>
     </div>
+    <section class="card song-import-drop" id="song-import-drop" style="margin-bottom:16px">
+      <h3>${tl("One-click song import")}</h3>
+      <p>${tl("Drop song files here, or use the import button above. One click accepts many files across ProPresenter, EasyWorship, OpenLP / OpenLyrics, SongSelect, and ChordPro.")}</p>
+      <p class="lede">${tl("Accepted: .txt, .usr, .xml, .pro, .pro4, .pro5, .pro6, .ewsx, .json, .cho")}</p>
+    </section>
+    ${pendingImportPanelHtml()}
     <section class="card songselect-guide" id="songselect-guide" style="margin-bottom:16px">
       <h3>${tl("Paste from SongSelect in 30 seconds")}</h3>
       <p>${tl("1. Copy the song lyrics from CCLI SongSelect (or download the .txt file).")}</p>
-      <p>${tl("2. Paste the lyrics below with a blank line between slides — or click Import song files.")}</p>
+      <p>${tl("2. Paste the lyrics below with a blank line between slides — or click Import song library (ProPresenter, EasyWorship, OpenLP, SongSelect).")}</p>
       <p>${tl("3. Type the CCLI song number and press Save song. Then click Add to Sunday.")}</p>
       <p class="lede ccli-compliance-note">${tl("CCLI compliance note: only paste or import songs covered by your church's CCLI or OneLicense subscription, and enter the CCLI song number so your usage report stays accurate.")}</p>
     </section>
-    <p id="song-import-note" class="lede"></p>
+    <p id="song-import-note" class="lede">${escapeText(songImportNote || "")}</p>
     <div class="grid-2">
       <section class="card">
         <h3>${editingSong ? tl("Edit saved song") : tl("Paste lyrics")}</h3>
@@ -1195,7 +1241,7 @@ function songsView() {
           <button type="button" class="solid" id="save-licensed">${editingSong ? tl("Save changes") : tl("Save song")}</button>
           ${editingSong ? `<button type="button" class="ghost" id="cancel-edit-song">${tl("Cancel edit")}</button>` : ""}
         </div>
-        <p class="lede" style="font-size:13px;margin-top:10px">${tl("Tip: SongSelect .txt and ChordPro (.cho / .chordpro / .pro) can be imported with the button above. Several files at once is fine.")}</p>
+        <p class="lede" style="font-size:13px;margin-top:10px">${tl("Tip: ProPresenter, EasyWorship, OpenLP / OpenLyrics, SongSelect, and ChordPro files can be imported with the button above. Several files at once is fine — duplicates by title or CCLI # are skipped.")}</p>
       </section>
       <section class="card">
         <h3>${tl("Preview")}</h3>
@@ -1496,6 +1542,120 @@ function supportCard() {
     </section>`;
 }
 
+
+
+function demoRibbonHtml() {
+  if (typeof isLiveDemo === "undefined" || !isLiveDemo || demoRibbonDismissed) return "";
+  if (isHouse || isStage || isRemote || isLower) return "";
+  return (
+    '<aside class="demo-ribbon" id="demo-ribbon" role="status">' +
+      '<span>' + tl("Live Sunday demo — click Rehearse or Present to try it out, or start your own church") + '</span>' +
+      '<button type="button" class="ghost" id="demo-ribbon-dismiss">' + tl("Dismiss") + '</button>' +
+      '<a class="ghost" href="./index.html" id="demo-ribbon-start">' + tl("Start your own church") + '</a>' +
+    '</aside>'
+  );
+}
+
+function cloudSyncConfigured() {
+  return typeof wwmCloudSyncConfigured === "function" && wwmCloudSyncConfigured();
+}
+
+function cloudSyncCardHtml() {
+  const on = cloudSyncConfigured();
+  const meta = (window.WwmCloudSync && WwmCloudSync.readMeta) ? WwmCloudSync.readMeta() : {};
+  const status = (window.WwmCloudSync && WwmCloudSync.statusText) ? WwmCloudSync.statusText() : tl("Cloud Sync is ready but off. Church X pastes supabase/cloud-sync-schema.sql into the Supabase SQL Editor, then sets cloudSyncEnabled: true in config.js.");
+  const codeVal = escapeAttr(meta.syncCode || "");
+  if (!on) {
+    return (
+      '<section class="card cloud-sync-card" id="cloud-sync-card">' +
+        '<h3>' + tl("Cloud Sync (Free)") + '</h3>' +
+        '<p>' + status + '</p>' +
+        '<p class="lede">' + tl("2-minute setup: open your free Supabase project → SQL Editor → paste supabase/cloud-sync-schema.sql → Run. Then set cloudSyncEnabled: true in config.js and redeploy.") + '</p>' +
+      '</section>'
+    );
+  }
+  return (
+    '<section class="card cloud-sync-card" id="cloud-sync-card">' +
+      '<h3>' + tl("Cloud Sync (Free)") + '</h3>' +
+      '<p id="cloud-sync-status" class="lede">' + escapeText(status) + '</p>' +
+      '<label>' + tl("Church Sync Code") + '</label>' +
+      '<div class="row">' +
+        '<input id="cloud-sync-code" value="' + codeVal + '" placeholder="' + escapeAttr(tl("GRACE-7429")) + '" autocomplete="off" spellcheck="false">' +
+        '<button type="button" class="ghost" id="cloud-sync-generate">' + tl("Generate code") + '</button>' +
+      '</div>' +
+      '<label>' + tl("Passphrase") + '</label>' +
+      '<input id="cloud-sync-pass" type="password" placeholder="' + escapeAttr(tl("Shared only with your church team")) + '" autocomplete="new-password">' +
+      '<p class="lede">' + tl("Your passphrase is hashed on this device before anything is sent. Another church cannot read your snapshot without it.") + '</p>' +
+      '<div class="row" style="margin-top:10px">' +
+        '<button type="button" class="solid" id="cloud-sync-push">' + tl("Push to cloud") + '</button>' +
+        '<button type="button" class="ghost" id="cloud-sync-pull">' + tl("Pull from cloud") + '</button>' +
+      '</div>' +
+    '</section>'
+  );
+}
+
+async function runCloudSyncPush() {
+  window.runCloudSyncPush = runCloudSyncPush;
+  window.runCloudSyncPull = runCloudSyncPull;
+  const statusEl = document.getElementById("cloud-sync-status");
+  const codeEl = document.getElementById("cloud-sync-code");
+  const code = codeEl ? codeEl.value : "";
+  const passEl = document.getElementById("cloud-sync-pass");
+  const pass = passEl ? passEl.value : "";
+  if (!window.WwmCloudSync) return;
+  if (statusEl) statusEl.textContent = tl("Pushing…");
+  const result = await WwmCloudSync.pushSnapshot(code, pass, state);
+  if (statusEl) statusEl.textContent = result.message || "";
+  if (result.ok) showToast(tl("Pushed to cloud"), result.message || "", null);
+}
+
+async function runCloudSyncPull() {
+  const statusEl = document.getElementById("cloud-sync-status");
+  const codeEl = document.getElementById("cloud-sync-code");
+  const code = codeEl ? codeEl.value : "";
+  const passEl = document.getElementById("cloud-sync-pass");
+  const pass = passEl ? passEl.value : "";
+  if (!window.WwmCloudSync) return;
+  if (statusEl) statusEl.textContent = tl("Pulling…");
+  const result = await WwmCloudSync.pullSnapshot(code, pass);
+  if (!result.ok) {
+    if (statusEl) statusEl.textContent = result.message || "";
+    return;
+  }
+  askDialog({
+    title: tl("Replace local data with cloud snapshot?"),
+    body: [
+      tl("Pulling overwrites Sundays, songs, roles, and templates saved in this browser with the cloud copy."),
+      tl("A previous copy stays available under Undo last import / Restore previous data.")
+    ],
+    yes: tl("Replace with cloud"),
+    no: tl("Cancel")
+  }, (ok) => {
+    if (!ok) {
+      if (statusEl) statusEl.textContent = result.message || "";
+      return;
+    }
+    const snap = result.snapshot || {};
+    stashUndo();
+    state.churchName = snap.churchName || state.churchName;
+    state.pastor = snap.pastor || "";
+    state.theme = snap.theme || state.theme;
+    state.size = snap.size || state.size;
+    state.services = Array.isArray(snap.services) ? snap.services : state.services;
+    state.activeId = snap.activeId || (state.services[0] && state.services[0].id) || state.activeId;
+    state.songs = Array.isArray(snap.songs) ? snap.songs : [];
+    state.roles = snap.roles || state.roles;
+    state.templates = Array.isArray(snap.templates) ? snap.templates : state.templates;
+    state.guests = Array.isArray(snap.guests) ? snap.guests : state.guests;
+    state.usage = Array.isArray(snap.usage) ? snap.usage : state.usage;
+    if (typeof snap.usageConsent === "boolean") state.usageConsent = snap.usageConsent;
+    save();
+    if (statusEl) statusEl.textContent = result.message || "";
+    showToast(tl("Pulled from cloud"), result.message || "", null);
+    render();
+  });
+}
+
 function helpView() {
   return `
     <div class="top">
@@ -1547,6 +1707,7 @@ function helpView() {
       <p>${tl("Bring back the data that was here before your last import or restore. Only the most recent copy is kept.")}</p>
       <button class="solid" id="undo-restore">${tl("Restore previous data")}</button>
     </section>` : ""}
+    ${cloudSyncCardHtml()}
     <section class="card" style="max-width:640px;margin-top:18px">
       <h3>${tl("Ask Church X")}</h3>
       <p><a href="mailto:churchofx4u@gmail.com?subject=${encodeURIComponent("Help with Worship With Me " + VERSION)}">${tl("Email churchofx4u@gmail.com")}</a></p>
@@ -2019,6 +2180,14 @@ function bind() {
     }
     note.classList.remove("hidden");
   };
+  if (byId("cloud-sync-generate")) byId("cloud-sync-generate").onclick = () => {
+    if (!window.WwmCloudSync) return;
+    const code = WwmCloudSync.generateSyncCode();
+    if (byId("cloud-sync-code")) byId("cloud-sync-code").value = code;
+    WwmCloudSync.writeMeta({ syncCode: code });
+  };
+  if (byId("cloud-sync-push")) byId("cloud-sync-push").onclick = () => { runCloudSyncPush(); };
+  if (byId("cloud-sync-pull")) byId("cloud-sync-pull").onclick = () => { runCloudSyncPull(); };
   if (byId("send-help")) byId("send-help").onclick = () => {
     const from = byId("help-email").value.trim();
     const note = byId("help-note").value.trim();
@@ -2037,7 +2206,24 @@ function bind() {
     if (box) box.innerHTML = songPreviewHtml(song);
   };
   if (byId("save-licensed")) byId("save-licensed").onclick = () => saveSongFromPasteForm();
+  if (byId("demo-ribbon-dismiss")) byId("demo-ribbon-dismiss").onclick = () => {
+    demoRibbonDismissed = true;
+    const ribbon = byId("demo-ribbon");
+    if (ribbon) ribbon.remove();
+  };
   if (byId("import-songs")) byId("import-songs").onchange = importSongFiles;
+  if (byId("save-import-batch")) byId("save-import-batch").onclick = () => savePendingSongImport();
+  if (byId("clear-import-batch")) byId("clear-import-batch").onclick = () => clearPendingSongImport();
+  const dropZone = byId("song-import-drop");
+  if (dropZone) {
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); };
+    dropZone.ondragleave = () => dropZone.classList.remove("drag-over");
+    dropZone.ondrop = (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      importSongFiles({ dataTransfer: e.dataTransfer, target: null });
+    };
+  }
   if (byId("lic-lyrics")) {
     byId("lic-lyrics").onblur = () => {
       if (!byId("lic-lyrics").value.trim()) return;

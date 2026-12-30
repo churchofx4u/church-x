@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<song xmlns="http://openlyrics.info/namespace/2009/song" version="0.8">
+  <properties>
+    <titles>
+      <title>Anchor of Hope</title>
+    </titles>
+    <authors>
+      <author>Grace Example</author>
+      <author>Noah Example</author>
+    </authors>
+    <ccliNo>900003</ccliNo>
+    <copyright>© 2021 Example Fellowship</copyright>
+  </properties>
+  <lyrics>
+    <verse name="v1">
+      <lines>When the storm is rising high<br/>You remain our steady light</lines>
+    </verse>
+    <verse name="c1">
+      <lines>Anchor of hope, forever sure<br/>Your promise stands and will endure</lines>
+    </verse>
+  </lyrics>
+</song>
