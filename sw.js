@@ -1,4 +1,4 @@
-const CACHE = "church-x-v43";
+const CACHE = "church-x-v44";
 const FILES = [
   "./index.html",
   "./funeral/index.html",
@@ -24,6 +24,7 @@ const FILES = [
   "./config.js",
   "./song-import.js",
   "./remote.js",
+  "./cloud-sync.js",
   "./vendor/supabase.js",
   "./i18n-es.js",
   "./i18n.js",

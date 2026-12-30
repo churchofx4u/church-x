@@ -212,7 +212,7 @@ test.describe("Spanish interface", () => {
     const root = path.join(__dirname, "..");
     const es = {};
     new Function("window", fs.readFileSync(path.join(root, "i18n-es.js"), "utf8"))({ set WWM_ES(v) { Object.assign(es, v); } });
-    const files = ["app.js", "volunteer.js", "onboarding.js", "bible.js", "remote.js", "song-import.js"];
+    const files = ["app.js", "volunteer.js", "onboarding.js", "bible.js", "remote.js", "song-import.js", "cloud-sync.js"];
     const missing = [];
     for (const f of files) {
       const src = fs.readFileSync(path.join(root, f), "utf8");

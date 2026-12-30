@@ -186,20 +186,46 @@ test("for-churches hero screenshot is large and readable, with no sideways overf
   expect(w).toBeGreaterThanOrEqual(900);
 });
 
-test("for-churches shows no prices or billing on the page even though billingEnabled is true", async ({ page }) => {
+test("for-churches comparison table shows competitor prices and keeps Worship With Me free with zero Stripe/X Money links", async ({ page }) => {
+  await page.route(/gc\.zgo\.at|goatcounter\.com/, (route) => route.abort());
   await page.goto(PAGE);
   const cfg = await page.evaluate(() => ({
     billing: window.WWM_CONFIG.billingEnabled,
     donate: window.WWM_CONFIG.donateEnabled
   }));
   expect(cfg.billing).toBe(true);
-  const text = await page.locator("body").innerText();
-  expect(text).not.toMatch(/\$\s?\d/);
-  expect(text).not.toMatch(/\/\s?(month|mo|year|yr)\b/i);
-  expect(text).not.toMatch(/\bPro plan\b|subscribe|subscription/i);
+
+  const table = page.locator("#compare .compare-table");
+  await expect(table).toBeVisible();
+  await expect(table).toContainText("Worship With Me");
+  await expect(table).toContainText("Free — $0/yr");
+  await expect(table).toContainText("ProPresenter");
+  await expect(table).toContainText("$289/yr");
+  await expect(table).toContainText("EasyWorship");
+  await expect(table).toContainText("$210–$330/yr");
+  await expect(table).toContainText("Proclaim");
+  await expect(table).toContainText("$270–$400/yr");
+  await expect(table).toContainText("One-click song import");
+
+  const body = await page.locator("body").innerText();
+  expect(body).not.toMatch(/\$9|\$79|supporter plan|subscribe|subscription|Pro plan/i);
   await expect(page.locator('a[href*="buy.stripe.com"]')).toHaveCount(0);
-  // Existing support-link hook still points at the support email.
+  await expect(page.locator('a[href*="x.com/i/money"]')).toHaveCount(0);
+  await expect(page.locator("#live-demo-cta")).toHaveAttribute("href", "./index.html?demo=sunday");
   await expect(page.locator("#support-link")).toHaveAttribute("href", /^mailto:churchofx4u@gmail\.com/);
+});
+
+test("for-churches comparison table has no page-level horizontal overflow at 390px", async ({ page }) => {
+  await page.route(/gc\.zgo\.at|goatcounter\.com/, (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(PAGE);
+  await expect(page.locator("#compare .compare-table")).toBeVisible();
+  const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scroll).toBeLessThanOrEqual(390);
+  const region = page.locator(".compare-scroll");
+  await expect(region).toBeVisible();
+  const canScroll = await region.evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(canScroll).toBe(true);
 });
 
 test("for-churches keeps GoatCounter wired as before and loads no new third-party scripts", async ({ page }) => {
@@ -229,6 +255,7 @@ for (const vp of viewports) {
     const overflow = await page.evaluate(() => {
       const doc = document.documentElement;
       const wide = [...document.querySelectorAll("body *")]
+        .filter((el) => !el.closest(".compare-scroll"))
         .filter((el) => el.getBoundingClientRect().right > doc.clientWidth + 1)
         .map((el) => el.tagName + (el.id ? "#" + el.id : "") + "." + String(el.className).split(" ")[0]);
       return { scroll: doc.scrollWidth, client: doc.clientWidth, wide };
@@ -258,13 +285,13 @@ test("for-churches internal links resolve and point at existing pages", async ({
   }
 });
 
-test("service worker caches for-churches.html under church-x-v43", async ({ page, request }) => {
+test("service worker caches for-churches.html under church-x-v44", async ({ page, request }) => {
   const sw = await (await request.get("/sw.js")).text();
-  expect(sw).toContain('const CACHE = "church-x-v43"');
+  expect(sw).toContain('const CACHE = "church-x-v44"');
   expect(sw).toContain('"./for-churches.html"');
   await page.goto("/index.html");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect
-    .poll(() => page.evaluate(async () => (await caches.keys()).includes("church-x-v43")))
+    .poll(() => page.evaluate(async () => (await caches.keys()).includes("church-x-v44")))
     .toBe(true);
 });

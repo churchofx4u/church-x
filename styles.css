@@ -905,3 +905,35 @@ body.volunteer-on .main { max-width: none; padding: 16px clamp(12px, 3vw, 32px) 
 .nursery-banner.hidden {
   display: none;
 }
+
+
+/* Batch 2: song import drop zone, demo ribbon, cloud sync */
+.song-import-drop {
+  border: 2px dashed rgba(196, 163, 106, 0.55);
+  background: rgba(196, 163, 106, 0.08);
+}
+.song-import-drop.drag-over {
+  border-color: #c4a36a;
+  background: rgba(196, 163, 106, 0.18);
+}
+.song-import-batch .import-ready-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.demo-ribbon {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(196, 163, 106, 0.55);
+  background: rgba(196, 163, 106, 0.16);
+  color: var(--ink);
+  font-size: 14px;
+}
+.demo-ribbon .ghost { min-height: 34px; }
+.cloud-sync-card input[type="password"],
+.cloud-sync-card #cloud-sync-code { max-width: 320px; }
