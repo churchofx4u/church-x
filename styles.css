@@ -758,3 +758,150 @@ body.volunteer-on .main { max-width: none; padding: 16px clamp(12px, 3vw, 32px) 
 #remote-status[data-state="not-found"],
 #remote-status[data-state="stopped"] { color: #8c281b; font-weight: 600; }
 #remote-status[data-state="reconnecting"] { color: #8a5a14; font-weight: 600; }
+
+
+/* ---------- Batch 1: Inline Edit, Jump-to-Slide grid, Quick KJV, Nursery alert ---------- */
+.booth-inline-editor {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.booth-inline-editor textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-family: inherit;
+}
+.jump-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 10px;
+  padding-right: 2px;
+}
+.jump-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+  transition: border-color 0.15s, background 0.15s;
+}
+.jump-tile:hover {
+  border-color: var(--accent);
+}
+.jump-tile.is-live {
+  border-color: var(--accent);
+  background: rgba(196, 163, 106, 0.16);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.jump-tile-meta {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.jump-tile-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.jump-tile-preview {
+  font-size: 12px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.quick-kjv-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: rgba(196, 163, 106, 0.14);
+}
+.quick-kjv-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.quick-kjv-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.quick-kjv-hit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quick-kjv-hit p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.nursery-active-note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.nursery-banner {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  z-index: 25;
+  background: rgba(20, 17, 14, 0.92);
+  color: #f6f1e7;
+  border: 2px solid #c4a36a;
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  max-width: min(420px, calc(100vw - 48px));
+}
+.nursery-banner.hidden {
+  display: none;
+}

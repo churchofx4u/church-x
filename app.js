@@ -389,6 +389,13 @@ let lowerBg = "transparent"; // transparent | green
 let preActive = false;
 let preRuntime = null; // live pre-service snapshot (also synced via LIVE)
 let preTickTimer = null;
+let quickVerse = null; // { ref, title, body, kicker } when projecting on-the-fly KJV
+let quickKjvQuery = "";
+let quickKjvResults = [];
+let quickKjvStatus = "";
+let quickKjvSearchSeq = 0;
+let editingSlide = false;
+let nurseryAlert = "";
 function stageRoot() {
   return document.querySelector("div.stage") || document.querySelector("#stage");
 }
@@ -517,7 +524,9 @@ function applyImportedData(data, mode) {
       });
     }
   } else {
-    state = data;
+    const clean = Object.assign({}, data);
+    delete clean.bundledMedia;
+    state = clean;
     if (!state.activeId && state.services[0]) state.activeId = state.services[0].id;
   }
   localStorage.setItem(FIRST_RUN, "import");
@@ -588,25 +597,25 @@ function active() {
 }
 
 function slidesFor(service) {
-  const slides = [{ kind: "title", title: churchName(), body: service.name, kicker: service.date || tl("Sunday") }];
+  const slides = [{ kind: "title", title: churchName(), body: service.name, kicker: service.date || tl("Sunday"), editKind: "service-title" }];
   service.items.forEach((item) => {
     if (item.type === "hymn") {
-      slides.push({ kind: "title", title: item.title, body: item.author || "", item });
+      slides.push({ kind: "title", title: item.title, body: item.author || "", item, editKind: "item-title" });
       (item.verses || []).forEach((verse, i) => {
         const body = typeof verse === "string" ? verse : (verse.body || "");
         const kicker = typeof verse === "string"
           ? tl("Verse {n}", { n: i + 1 })
           : (verse.label || tl("Verse {n}", { n: i + 1 }));
-        slides.push({ kind: "verse", title: item.title, body: body, kicker: kicker, item });
+        slides.push({ kind: "verse", title: item.title, body: body, kicker: kicker, item, verseIndex: i, editKind: "hymn-verse" });
       });
-      if (!item.pd) slides.push({ kind: "credit", title: item.title, body: creditBody(item), kicker: tl("Song"), item });
+      if (!item.pd) slides.push({ kind: "credit", title: item.title, body: creditBody(item), kicker: tl("Song"), item, editKind: "credit" });
     } else if (item.type === "scripture") {
       const parts = scriptureParts(item.body);
       parts.forEach((part, i) => {
-        slides.push({ kind: "scripture", title: item.title, body: part, kicker: parts.length > 1 ? tl("Part {n}", { n: i + 1 }) : item.title, item });
+        slides.push({ kind: "scripture", title: item.title, body: part, kicker: parts.length > 1 ? tl("Part {n}", { n: i + 1 }) : item.title, item, partIndex: i, editKind: "scripture-part" });
       });
     } else {
-      slides.push({ kind: item.type, title: item.title, body: item.body || "", item });
+      slides.push({ kind: item.type, title: item.title, body: item.body || "", item, editKind: "item-body" });
     }
   });
   return slides;
@@ -829,6 +838,97 @@ async function loadMedia(id) {
     request.onerror = () => reject(request.error);
   });
 }
+
+const MEDIA_BUNDLE_LIMIT = 25 * 1024 * 1024; // 25 MB per file safeguard
+
+function collectMediaIds(services) {
+  const ids = new Set();
+  (services || []).forEach((s) => {
+    if (s && s.backgroundId) ids.add(s.backgroundId);
+    ((s && s.items) || []).forEach((item) => {
+      if (item && item.mediaId) ids.add(item.mediaId);
+    });
+  });
+  return Array.from(ids);
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error || new Error("read failed"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function base64ToBlob(base64, mime, name) {
+  let raw = String(base64 || "");
+  if (raw.startsWith("data:")) {
+    const comma = raw.indexOf(",");
+    if (comma >= 0) raw = raw.slice(comma + 1);
+  }
+  const binary = atob(raw);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const type = mime || "application/octet-stream";
+  if (name && typeof File === "function") {
+    try { return new File([bytes], name, { type }); } catch (err) {}
+  }
+  return new Blob([bytes], { type });
+}
+
+async function buildExportPayload(baseState) {
+  const payload = JSON.parse(JSON.stringify(baseState));
+  delete payload.bundledMedia;
+  const ids = collectMediaIds(payload.services);
+  const bundled = [];
+  let skippedLargeCount = 0;
+  for (const id of ids) {
+    try {
+      const blob = await loadMedia(id);
+      if (!blob) continue;
+      if (blob.size > MEDIA_BUNDLE_LIMIT) {
+        skippedLargeCount += 1;
+        continue;
+      }
+      const dataBase64 = await blobToBase64(blob);
+      bundled.push({
+        id,
+        name: blob.name || "",
+        type: blob.type || "application/octet-stream",
+        size: blob.size || 0,
+        dataBase64
+      });
+    } catch (err) {
+      // Skip unreadable media without breaking export
+    }
+  }
+  if (bundled.length) payload.bundledMedia = bundled;
+  return { payload, bundledCount: bundled.length, skippedLargeCount };
+}
+
+async function restoreBundledMedia(data) {
+  if (!data || !Array.isArray(data.bundledMedia) || !data.bundledMedia.length) return 0;
+  let restored = 0;
+  for (const entry of data.bundledMedia) {
+    if (!entry || !entry.id) continue;
+    const raw = entry.dataBase64 || entry.dataUrl || "";
+    if (!raw) continue;
+    try {
+      const blob = base64ToBlob(raw, entry.type || entry.mime, entry.name || "");
+      await saveMedia(entry.id, blob);
+      restored += 1;
+    } catch (err) {
+      // Continue restoring other items
+    }
+  }
+  return restored;
+}
+
 
 
 function buildSongFromPasteForm() {
@@ -1493,10 +1593,99 @@ function projectorSetupCardHtml() {
     </section>`;
 }
 
+function boothInlineEditorHtml(slide) {
+  if (!editingSlide) return "";
+  return `
+    <div class="booth-inline-editor" id="booth-inline-editor">
+      <label>${tl("Slide title")}</label>
+      <input id="inline-edit-title" value="${escapeAttr(slide.title || "")}">
+      <label style="margin-top:8px">${tl("Slide text / lyrics")}</label>
+      <textarea id="inline-edit-body">${escapeText(slide.body || "")}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="solid" id="inline-edit-save">${tl("Save & update live")}</button>
+        <button type="button" class="ghost" id="inline-edit-cancel">${tl("Cancel")}</button>
+      </div>
+    </div>`;
+}
+
+function boothJumpGridHtml(slides, activeIndex) {
+  const tiles = slides.map((s, i) => {
+    const isLive = !quickVerse && i === activeIndex;
+    const meta = "#" + (i + 1) + (s.kicker ? " · " + s.kicker : "");
+    const preview = String(s.body || "").replace(/\s+/g, " ").trim().slice(0, 72);
+    return `
+      <button type="button" class="jump-tile${isLive ? " is-live" : ""}" data-jump-slide="${i}"${isLive ? ' aria-current="true"' : ""}>
+        <span class="jump-tile-meta">${escapeText(meta)}</span>
+        <span class="jump-tile-title">${escapeText(s.title || tl("Slide {n}", { n: i + 1 }))}</span>
+        ${preview ? `<span class="jump-tile-preview">${escapeText(preview)}</span>` : ""}
+      </button>`;
+  }).join("");
+  return `
+    <section class="card booth-jump-grid-card" id="booth-jump-card" style="margin-top:14px">
+      <h3>${tl("Jump to slide")}</h3>
+      <p class="lede">${tl("Click any slide to show it on the projector right away.")}</p>
+      <div class="jump-grid" id="booth-jump-grid">${tiles}</div>
+    </section>`;
+}
+
+function boothQuickKjvHtml() {
+  const activeBar = quickVerse ? `
+    <div class="quick-kjv-active" id="quick-kjv-active" role="status">
+      <strong>${escapeText(tl("Showing quick verse: {ref}", { ref: quickVerse.title }))}</strong>
+      <button type="button" class="solid" id="quick-kjv-return">${tl("Return to Sunday slide")}</button>
+    </div>` : "";
+  const hits = (quickKjvResults || []).map((hit, idx) => `
+    <div class="quick-kjv-hit">
+      <div class="quick-kjv-hit-head">
+        <strong>${escapeText(hit.title)}</strong>
+        <button type="button" class="solid" data-project-kjv="${idx}">${tl("Project verse")}</button>
+      </div>
+      <p>${escapeText(hit.body)}</p>
+    </div>`).join("");
+  return `
+    <section class="card booth-quick-kjv" id="booth-quick-kjv">
+      <h3>${tl("Quick KJV verse")}</h3>
+      <p class="lede">${tl("Project any KJV verse live without leaving Present or changing your Sunday.")}</p>
+      <div class="row">
+        <input id="quick-kjv-input" value="${escapeAttr(quickKjvQuery)}" placeholder="${escapeAttr(tl("John 3:16, Ps 23:1-3, or keyword…"))}" autocomplete="off">
+        <button type="button" class="solid" id="quick-kjv-project">${tl("Project verse")}</button>
+        <button type="button" class="ghost" id="quick-kjv-search">${tl("Search KJV")}</button>
+      </div>
+      ${activeBar}
+      ${quickKjvStatus ? `<p class="lede" id="quick-kjv-status" style="margin-top:8px;font-size:13px">${escapeText(quickKjvStatus)}</p>` : ""}
+      <div class="quick-kjv-results" id="quick-kjv-results">${hits}</div>
+    </section>`;
+}
+
+function formatNurseryAlert(code) {
+  const clean = String(code || "").trim();
+  if (!clean) return "";
+  const display = /^\d+$/.test(clean) ? "#" + clean : clean;
+  return tl("Parent alert: {code}", { code: display });
+}
+
+function boothNurseryAlertHtml() {
+  const activeText = nurseryAlert ? formatNurseryAlert(nurseryAlert) : "";
+  return `
+    <section class="card booth-nursery-card" id="booth-nursery-card" style="margin-top:14px">
+      <h3>${tl("Nursery / Parent alert")}</h3>
+      <p class="lede">${tl("Show a quiet corner badge on the projector without hiding lyrics.")}</p>
+      <div class="row">
+        <input id="nursery-alert-input" maxlength="32" value="${escapeAttr(nurseryAlert)}" placeholder="${escapeAttr(tl("42, B-12, Nursery 7…"))}" autocomplete="off">
+        <button type="button" class="solid" id="nursery-alert-show">${tl("Show alert")}</button>
+        <button type="button" class="ghost" id="nursery-alert-dismiss"${nurseryAlert ? "" : " disabled"}>${tl("Dismiss alert")}</button>
+      </div>
+      ${activeText ? `<p class="nursery-active-note" id="nursery-active-note" role="status">${escapeText(tl("Active on projector: {code}", { code: activeText }))}</p>` : ""}
+    </section>`;
+}
+
 function boothView() {
   const slides = slidesFor(active());
   const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
-  const slide = titleCard ? { title: churchName(), body: active().name, kicker: tl("Title") } : (slides[index] || { title: tl("Empty"), body: "" });
+  const currentRunSlide = slides[index] || { title: tl("Empty"), body: "" };
+  const slide = titleCard
+    ? { title: churchName(), body: active().name, kicker: tl("Title") }
+    : (quickVerse ? quickVerse : currentRunSlide);
   const next = slides[index + 1];
   const blocked = !houseWindow || houseWindow.closed;
   return `
@@ -1524,8 +1713,11 @@ function boothView() {
           <button class="solid" id="go-next">${tl("Next")}</button>
           <button class="ghost" id="go-black">${black ? tl("Show slide") : tl("Black")}</button>
           <button class="ghost" id="go-title">${titleCard ? tl("Show slide") : tl("Title")}</button>
+          <button type="button" class="ghost" id="booth-edit-slide">${tl("Edit slide")}</button>
         </div>
+        ${boothInlineEditorHtml(currentRunSlide)}
         <p class="lede">${index + 1} / ${slides.length}. ${tl("Next:")} ${escapeText(next ? next.title : tl("End"))}</p>
+        ${boothJumpGridHtml(slides, index)}
         ${phoneRemoteBoothHtml()}
         <section class="card booth-stage-controls" style="margin-top:14px">
           <h3>${tl("Stage display")}</h3>
@@ -1556,17 +1748,18 @@ function boothView() {
         ${preserviceControlsHtml()}
       </section>
       <div>
-      <section class="card">
-        <h3>${tl("Run sheet")}</h3>
-        <p>${tl("Greeter")} ${escapeText(state.roles.greeter || "—")}</p>
-        <p>${tl("Sound")} ${escapeText(state.roles.sound || "—")}</p>
-        <p>${tl("Slides")} ${escapeText(state.roles.slides || "—")}</p>
-        <p>${tl("Prayer")} ${escapeText(state.roles.prayer || "—")}</p>
-        <p>${tl("Preacher")} ${escapeText(state.roles.preacher || "—")}</p>
-        <p>${escapeText(state.roles.notes || "")}</p>
-      </section>
-    
-      ${projectorSetupCardHtml()}
+        ${boothQuickKjvHtml()}
+        ${boothNurseryAlertHtml()}
+        <section class="card" style="margin-top:14px">
+          <h3>${tl("Run sheet")}</h3>
+          <p>${tl("Greeter")} ${escapeText(state.roles.greeter || "—")}</p>
+          <p>${tl("Sound")} ${escapeText(state.roles.sound || "—")}</p>
+          <p>${tl("Slides")} ${escapeText(state.roles.slides || "—")}</p>
+          <p>${tl("Prayer")} ${escapeText(state.roles.prayer || "—")}</p>
+          <p>${tl("Preacher")} ${escapeText(state.roles.preacher || "—")}</p>
+          <p>${escapeText(state.roles.notes || "")}</p>
+        </section>
+        ${projectorSetupCardHtml()}
       </div>
     </div>`;
 }
@@ -1642,7 +1835,61 @@ function bind() {
     startCountdownMinutes(mins);
   };
   if (byId("stage-countdown-clear")) byId("stage-countdown-clear").onclick = clearCountdown;
-  if (byId("leave-booth")) byId("leave-booth").onclick = () => setView("plan");
+  if (byId("booth-edit-slide")) byId("booth-edit-slide").onclick = () => {
+    editingSlide = !editingSlide;
+    render();
+    const f = byId("inline-edit-body");
+    if (editingSlide && f) f.focus();
+  };
+  if (byId("inline-edit-save")) byId("inline-edit-save").onclick = () => saveInlineSlideEdit();
+  if (byId("inline-edit-cancel")) byId("inline-edit-cancel").onclick = () => { editingSlide = false; render(); };
+  document.querySelectorAll("[data-jump-slide]").forEach((btn) => {
+    btn.onclick = () => jumpToSlide(Number(btn.dataset.jumpSlide));
+  });
+  if (byId("quick-kjv-input")) {
+    byId("quick-kjv-input").oninput = (e) => { quickKjvQuery = e.target.value; };
+    byId("quick-kjv-input").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchKjvQuick(byId("quick-kjv-input").value, true);
+      }
+    };
+  }
+  if (byId("quick-kjv-project")) byId("quick-kjv-project").onclick = () => {
+    const q = byId("quick-kjv-input") ? byId("quick-kjv-input").value : quickKjvQuery;
+    searchKjvQuick(q, true);
+  };
+  if (byId("quick-kjv-search")) byId("quick-kjv-search").onclick = () => {
+    const q = byId("quick-kjv-input") ? byId("quick-kjv-input").value : quickKjvQuery;
+    searchKjvQuick(q, false);
+  };
+  if (byId("quick-kjv-return")) byId("quick-kjv-return").onclick = () => returnToSundaySlide();
+  document.querySelectorAll("[data-project-kjv]").forEach((btn) => {
+    btn.onclick = () => {
+      const hit = quickKjvResults[Number(btn.dataset.projectKjv)];
+      if (hit) projectQuickVerse(hit);
+    };
+  });
+  if (byId("nursery-alert-input")) {
+    byId("nursery-alert-input").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        showNurseryAlert(byId("nursery-alert-input").value);
+      }
+    };
+  }
+  if (byId("nursery-alert-show")) byId("nursery-alert-show").onclick = () => {
+    const val = byId("nursery-alert-input") ? byId("nursery-alert-input").value : "";
+    showNurseryAlert(val);
+  };
+  if (byId("nursery-alert-dismiss")) byId("nursery-alert-dismiss").onclick = () => dismissNurseryAlert();
+  if (byId("leave-booth")) byId("leave-booth").onclick = () => {
+    quickVerse = null;
+    editingSlide = false;
+    nurseryAlert = "";
+    publishLive();
+    setView("plan");
+  };
   if (byId("service-pick")) byId("service-pick").onchange = (e) => { state.activeId = e.target.value; save(); render(); };
   if (byId("new-service")) byId("new-service").onclick = () => {
     const s = sampleService();
@@ -1876,7 +2123,7 @@ function bind() {
     byId("theme").value = btn.dataset.theme;
     document.querySelectorAll("[data-theme]").forEach((other) => other.classList.toggle("on", other === btn));
   });
-  if (byId("export-all")) byId("export-all").onclick = () => { download("church-x-backup.json", JSON.stringify(state, null, 2)); markBackedUp(); };
+  if (byId("export-all")) byId("export-all").onclick = exportAllBackup;
   if (byId("import-all")) byId("import-all").onchange = restoreBackupFile;
   if (byId("undo-restore")) byId("undo-restore").onclick = restoreUndo;
 }
@@ -2099,11 +2346,300 @@ function step(dir) {
   slideIndex = Math.max(0, Math.min(slides.length - 1, slideIndex + dir));
   black = false;
   titleCard = false;
+  quickVerse = null;
+  editingSlide = false;
   noteShown();
   publishLive();
   if (document.querySelector("#stage").classList.contains("on")) paintSlide();
   if (view === "booth" || view === "volunteer") render();
   publishRemoteStatus();
+}
+
+function jumpToSlide(targetIndex) {
+  const slides = slidesFor(active());
+  if (!slides.length) return;
+  slideIndex = Math.max(0, Math.min(slides.length - 1, Math.floor(Number(targetIndex) || 0)));
+  black = false;
+  titleCard = false;
+  quickVerse = null;
+  editingSlide = false;
+  noteShown();
+  publishLive();
+  if (document.querySelector("#stage") && document.querySelector("#stage").classList.contains("on")) paintSlide();
+  if (view === "booth" || view === "volunteer") render();
+  publishRemoteStatus();
+}
+
+function saveInlineSlideEdit() {
+  const slides = slidesFor(active());
+  const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
+  const slide = slides[index];
+  if (!slide) { editingSlide = false; render(); return; }
+  const titleEl = document.getElementById("inline-edit-title");
+  const bodyEl = document.getElementById("inline-edit-body");
+  const newTitle = titleEl ? titleEl.value.trim() : (slide.title || "");
+  const newBody = bodyEl ? bodyEl.value : (slide.body || "");
+
+  if (slide.editKind === "service-title") {
+    if (newTitle) state.churchName = newTitle;
+    active().name = newBody.trim() || active().name;
+  } else if (slide.item) {
+    if (newTitle) slide.item.title = newTitle;
+    if (slide.editKind === "item-title") {
+      slide.item.author = newBody;
+    } else if (slide.editKind === "hymn-verse" && Array.isArray(slide.item.verses) && slide.verseIndex != null) {
+      const existing = slide.item.verses[slide.verseIndex];
+      if (typeof existing === "string") slide.item.verses[slide.verseIndex] = newBody;
+      else if (existing && typeof existing === "object") existing.body = newBody;
+    } else if (slide.editKind === "scripture-part" && slide.partIndex != null) {
+      const parts = scriptureParts(slide.item.body);
+      if (slide.partIndex >= 0 && slide.partIndex < parts.length) {
+        parts[slide.partIndex] = newBody;
+        slide.item.body = parts.join("\n\n");
+      } else {
+        slide.item.body = newBody;
+      }
+    } else if (slide.editKind === "credit") {
+      slide.item.copyright = newBody;
+    } else {
+      slide.item.body = newBody;
+    }
+  }
+  save();
+  editingSlide = false;
+  quickVerse = null;
+  publishLive();
+  if (document.querySelector("#stage") && document.querySelector("#stage").classList.contains("on")) paintSlide();
+  render();
+  publishRemoteStatus();
+}
+
+function showNurseryAlert(code) {
+  const clean = String(code || "").trim().slice(0, 32);
+  if (!clean) return;
+  nurseryAlert = clean;
+  publishLive();
+  render();
+}
+
+function dismissNurseryAlert() {
+  nurseryAlert = "";
+  publishLive();
+  render();
+}
+
+function paintNurseryBanner() {
+  const el = document.getElementById("nursery-banner");
+  if (!el) return;
+  const text = isHouse && nurseryAlert ? formatNurseryAlert(nurseryAlert) : "";
+  if (text) {
+    el.textContent = text;
+    el.classList.remove("hidden");
+  } else {
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
+}
+
+const KJV_BOOK_ALIASES = {
+  gen: "gen", genesis: "gen", ge: "gen", gn: "gen",
+  ex: "exod", exo: "exod", exod: "exod", exodus: "exod",
+  lev: "lev", lv: "lev", leviticus: "lev",
+  num: "num", nm: "num", nu: "num", numbers: "num",
+  deut: "deut", dt: "deut", deu: "deut", deuteronomy: "deut",
+  josh: "josh", jos: "josh", joshua: "josh",
+  judg: "judg", jdg: "judg", judges: "judg",
+  ruth: "ruth", ru: "ruth",
+  "1sam": "1sam", "1sa": "1sam", "1sm": "1sam", "1samuel": "1sam",
+  "2sam": "2sam", "2sa": "2sam", "2sm": "2sam", "2samuel": "2sam",
+  "1kgs": "1kgs", "1ki": "1kgs", "1kg": "1kgs", "1kings": "1kgs",
+  "2kgs": "2kgs", "2ki": "2kgs", "2kg": "2kgs", "2kings": "2kgs",
+  "1chr": "1chr", "1ch": "1chr", "1chronicles": "1chr",
+  "2chr": "2chr", "2ch": "2chr", "2chronicles": "2chr",
+  ezra: "ezra", ezr: "ezra",
+  neh: "neh", ne: "neh", nehemiah: "neh",
+  esth: "esth", est: "esth", esther: "esth",
+  job: "job", jb: "job",
+  ps: "ps", psa: "ps", psm: "ps", psalm: "ps", psalms: "ps",
+  prov: "prov", pr: "prov", pro: "prov", proverbs: "prov",
+  eccl: "eccl", ecc: "eccl", ecclesiastes: "eccl",
+  song: "song", sos: "song", songofsolomon: "song", songofsongs: "song",
+  isa: "isa", is: "isa", isaiah: "isa",
+  jer: "jer", je: "jer", jeremiah: "jer",
+  lam: "lam", la: "lam", lamentations: "lam",
+  ezek: "ezek", eze: "ezek", ezk: "ezek", ezekiel: "ezek",
+  dan: "dan", da: "dan", dn: "dan", daniel: "dan",
+  hos: "hos", ho: "hos", hosea: "hos",
+  joel: "joel", jl: "joel",
+  amos: "amos", am: "amos",
+  obad: "obad", ob: "obad", obadiah: "obad",
+  jonah: "jonah", jon: "jonah",
+  mic: "mic", mi: "mic", micah: "mic",
+  nah: "nah", na: "nah", nahum: "nah",
+  hab: "hab", habakkuk: "hab",
+  zeph: "zeph", zep: "zeph", zephaniah: "zeph",
+  hag: "hag", hg: "hag", haggai: "hag",
+  zech: "zech", zec: "zech", zechariah: "zech",
+  mal: "mal", malachi: "mal",
+  matt: "matt", mt: "matt", mat: "matt", matthew: "matt",
+  mark: "mark", mk: "mark", mr: "mark", mrk: "mark",
+  luke: "luke", lk: "luke", lu: "luke", luk: "luke",
+  john: "john", jn: "john", jhn: "john", joh: "john",
+  acts: "acts", ac: "acts", act: "acts",
+  rom: "rom", ro: "rom", rm: "rom", romans: "rom",
+  "1cor": "1cor", "1co": "1cor", "1corinthians": "1cor",
+  "2cor": "2cor", "2co": "2cor", "2corinthians": "2cor",
+  gal: "gal", ga: "gal", galatians: "gal",
+  eph: "eph", ep: "eph", ephesians: "eph",
+  phil: "phil", php: "phil", pp: "phil", philippians: "phil",
+  col: "col", colossians: "col",
+  "1thess": "1thess", "1th": "1thess", "1thes": "1thess", "1thessalonians": "1thess",
+  "2thess": "2thess", "2th": "2thess", "2thes": "2thess", "2thessalonians": "2thess",
+  "1tim": "1tim", "1ti": "1tim", "1tm": "1tim", "1timothy": "1tim",
+  "2tim": "2tim", "2ti": "2tim", "2tm": "2tim", "2timothy": "2tim",
+  titus: "titus", tit: "titus", ti: "titus",
+  phlm: "phlm", phm: "phlm", philemon: "phlm",
+  heb: "heb", hebrews: "heb",
+  jas: "jas", jam: "jas", jm: "jas", james: "jas",
+  "1pet": "1pet", "1pe": "1pet", "1pt": "1pet", "1peter": "1pet",
+  "2pet": "2pet", "2pe": "2pet", "2pt": "2pet", "2peter": "2pet",
+  "1john": "1john", "1jn": "1john", "1jo": "1john", "1jhn": "1john",
+  "2john": "2john", "2jn": "2john", "2jo": "2john", "2jhn": "2john",
+  "3john": "3john", "3jn": "3john", "3jo": "3john", "3jhn": "3john",
+  jude: "jude", jud: "jude",
+  rev: "rev", re: "rev", rv: "rev", revelation: "rev", revelations: "rev"
+};
+
+function parseKjvReference(query, books) {
+  const clean = String(query || "").trim();
+  const m = clean.match(/^([1-3]?\s*[a-zA-Z. ]+?)\s+(\d+)(?:\s*[:v.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?$/);
+  if (!m) return null;
+  const rawBook = m[1].toLowerCase().replace(/[.\s]+/g, "");
+  let bookId = KJV_BOOK_ALIASES[rawBook];
+  if (!bookId && books && books.length) {
+    const found = books.find((b) => {
+      const norm = b.name.toLowerCase().replace(/[.\s]+/g, "");
+      return norm === rawBook || norm.startsWith(rawBook) || b.id === rawBook;
+    });
+    if (found) bookId = found.id;
+  }
+  if (!bookId) return null;
+  const chapter = Number(m[2]);
+  const fromVerse = m[3] ? Number(m[3]) : 1;
+  const toVerse = m[4] ? Number(m[4]) : (m[3] ? fromVerse : Math.min(fromVerse + 2, 176));
+  if (!chapter || chapter < 1 || !fromVerse || fromVerse < 1) return null;
+  return { bookId, chapter, fromVerse, toVerse: Math.max(fromVerse, toVerse) };
+}
+
+function projectQuickVerse(hit) {
+  if (!hit) return;
+  quickVerse = {
+    ref: hit.ref,
+    title: hit.title,
+    body: hit.body,
+    kicker: "KJV"
+  };
+  black = false;
+  titleCard = false;
+  editingSlide = false;
+  publishLive();
+  if (document.querySelector("#stage") && document.querySelector("#stage").classList.contains("on")) paintSlide();
+  render();
+  publishRemoteStatus();
+}
+
+function returnToSundaySlide() {
+  quickVerse = null;
+  publishLive();
+  if (document.querySelector("#stage") && document.querySelector("#stage").classList.contains("on")) paintSlide();
+  render();
+  publishRemoteStatus();
+}
+
+async function searchKjvQuick(rawQuery, autoProjectExact) {
+  const q = String(rawQuery || "").trim();
+  quickKjvQuery = q;
+  if (!q) {
+    quickKjvResults = [];
+    quickKjvStatus = tl("Type a KJV reference (like John 3:16) or a keyword (3+ letters).");
+    render();
+    return;
+  }
+  const seq = ++quickKjvSearchSeq;
+  quickKjvStatus = tl("Searching KJV…");
+  render();
+  try {
+    const idx = await WwmBible.loadIndex("kjv");
+    if (seq !== quickKjvSearchSeq) return;
+    const books = idx.books || [];
+    const parsed = parseKjvReference(q, books);
+    if (parsed) {
+      const book = await WwmBible.loadBook(parsed.bookId, "kjv");
+      if (seq !== quickKjvSearchSeq) return;
+      const maxV = WwmBible.verseCount(book.chapters, parsed.chapter);
+      if (!maxV || parsed.fromVerse > maxV) {
+        quickKjvResults = [];
+        quickKjvStatus = tl("No matching KJV verse found.");
+        render();
+        return;
+      }
+      const toV = Math.min(parsed.toVerse, maxV);
+      const ref = WwmBible.formatRef(book.meta.name, parsed.chapter, parsed.fromVerse, toV);
+      const body = WwmBible.passageBody(book.chapters, parsed.chapter, parsed.fromVerse, toV, 0);
+      const hit = { ref, title: ref + " (KJV)", body };
+      quickKjvResults = [hit];
+      quickKjvStatus = "";
+      if (autoProjectExact) {
+        projectQuickVerse(hit);
+      } else {
+        render();
+      }
+      return;
+    }
+
+    if (q.length < 3) {
+      quickKjvResults = [];
+      quickKjvStatus = tl("Type a KJV reference (like John 3:16) or a keyword (3+ letters).");
+      render();
+      return;
+    }
+    const needle = q.toLowerCase();
+    const hits = [];
+    const BATCH = 12;
+    for (let i = 0; i < books.length && hits.length < 8; i += BATCH) {
+      const slice = books.slice(i, i + BATCH);
+      const loaded = await Promise.all(slice.map((b) => WwmBible.loadBook(b.id, "kjv").catch(() => null)));
+      if (seq !== quickKjvSearchSeq) return;
+      for (const book of loaded) {
+        if (!book || hits.length >= 8) continue;
+        const chNums = Object.keys(book.chapters);
+        for (const ch of chNums) {
+          const verses = book.chapters[ch];
+          for (const v of Object.keys(verses)) {
+            const text = String(verses[v] || "");
+            if (text.toLowerCase().includes(needle)) {
+              const ref = WwmBible.formatRef(book.meta.name, ch, v, v);
+              hits.push({ ref, title: ref + " (KJV)", body: v + "  " + text });
+              if (hits.length >= 8) break;
+            }
+          }
+          if (hits.length >= 8) break;
+        }
+      }
+    }
+    quickKjvResults = hits;
+    quickKjvStatus = hits.length ? "" : tl("No matching KJV verse found.");
+    if (autoProjectExact && hits.length === 1) {
+      projectQuickVerse(hits[0]);
+    } else {
+      render();
+    }
+  } catch (err) {
+    if (seq !== quickKjvSearchSeq) return;
+    quickKjvResults = [];
+    quickKjvStatus = tl("No matching KJV verse found.");
+    render();
+  }
 }
 
 function noteShown() {
@@ -2391,6 +2927,8 @@ function publishLive() {
     countdownEnd: countdownEnd || null,
     stageTheme: stageTheme === "light" ? "light" : "dark",
     lowerBg: lowerBg === "green" ? "green" : "transparent",
+    quickVerse: quickVerse || null,
+    nurseryAlert: nurseryAlert || "",
     preservice: preActive && preRuntime ? {
       active: true,
       label: preRuntime.label,
@@ -2422,6 +2960,8 @@ function applyLive() {
     countdownEnd = live.countdownEnd || null;
     if (live.stageTheme === "light" || live.stageTheme === "dark") stageTheme = live.stageTheme;
     if (live.lowerBg === "green" || live.lowerBg === "transparent") lowerBg = live.lowerBg;
+    quickVerse = live.quickVerse || null;
+    nurseryAlert = typeof live.nurseryAlert === "string" ? live.nurseryAlert : "";
     if (live.preservice && live.preservice.active) {
       preActive = true;
       preRuntime = live.preservice;
@@ -2489,7 +3029,7 @@ function paintStageDisplay() {
   const index = Math.max(0, Math.min(slideIndex, Math.max(0, slides.length - 1)));
   const current = titleCard
     ? { kicker: tl("Title"), title: churchName(), body: active().name }
-    : (black ? { kicker: "", title: "", body: "" } : slidePlain(slides[index]));
+    : (black ? { kicker: "", title: "", body: "" } : (quickVerse ? slidePlain(quickVerse) : slidePlain(slides[index])));
   const next = black || titleCard ? null : slidePlain(slides[index + 1]);
   set("sd-cur-kicker", current.kicker);
   set("sd-cur-title", current.title);
@@ -2557,6 +3097,15 @@ function lowerThirdContent() {
       title: churchName(),
       body: active().name || "",
       speaker: speaker
+    };
+  }
+  if (quickVerse) {
+    return {
+      hidden: false,
+      kicker: quickVerse.kicker || "KJV",
+      title: quickVerse.title || quickVerse.ref || "",
+      body: String(quickVerse.body || "").trim(),
+      speaker: ""
     };
   }
   const slides = slidesFor(active());
@@ -2649,14 +3198,30 @@ function toggleStageTheme() {
   if (isStage) paintStageDisplay();
 }
 
-function exportSunday() {
+async function exportSunday() {
   const service = active();
   const name = "worship-with-me-" + (service.date || "sunday") + ".json";
-  download(name, JSON.stringify(state, null, 2));
+  const { payload, bundledCount, skippedLargeCount } = await buildExportPayload(state);
+  download(name, JSON.stringify(payload, null, 2));
   markBackedUp();
-  fileNote = tl("Saved {name}. Import that file on the church computer.", { name: name });
+  if (bundledCount === 1) {
+    fileNote = tl("Saved {name} with 1 media file. Import that file on the church computer.", { name: name });
+  } else if (bundledCount > 1) {
+    fileNote = tl("Saved {name} with {n} media files. Import that file on the church computer.", { name: name, n: bundledCount });
+  } else {
+    fileNote = tl("Saved {name}. Import that file on the church computer.", { name: name });
+  }
+  if (skippedLargeCount > 0) {
+    fileNote += " " + tl("Skipped {n} very large media file(s) over 25 MB.", { n: skippedLargeCount });
+  }
   const note = document.getElementById("file-note");
   if (note) note.textContent = fileNote;
+}
+
+async function exportAllBackup() {
+  const { payload } = await buildExportPayload(state);
+  download("church-x-backup.json", JSON.stringify(payload, null, 2));
+  markBackedUp();
 }
 
 async function importSunday(event) {
@@ -2690,14 +3255,18 @@ async function importSunday(event) {
       { id: "replace", label: tl("Replace everything") },
       { id: "cancel", label: tl("Cancel") }
     ]
-  }, (pick) => {
+  }, async (pick) => {
     input.value = "";
     if (!pick || pick === "cancel") return;
     try {
+      const restoredMedia = await restoreBundledMedia(data);
       const hadUndo = applyImportedData(data, pick === "add" ? "add" : "replace");
-      fileNote = pick === "add"
+      const mediaMsg = restoredMedia === 1
+        ? " " + tl("Restored 1 media file.")
+        : (restoredMedia > 1 ? " " + tl("Restored {n} media files.", { n: restoredMedia }) : "");
+      fileNote = (pick === "add"
         ? tl("Added {label} from {file}.", { label: label, file: file.name })
-        : tl("Replaced everything with {file}.", { file: file.name });
+        : tl("Replaced everything with {file}.", { file: file.name })) + mediaMsg;
       render();
       showToast(
         pick === "add" ? tl("Sunday added") : tl("Import complete"),
@@ -2736,16 +3305,20 @@ async function restoreBackupFile(event) {
       { id: "replace", label: tl("Replace everything"), solid: true },
       { id: "cancel", label: tl("Cancel") }
     ]
-  }, (pick) => {
+  }, async (pick) => {
     input.value = "";
     if (pick !== "replace") return;
     try {
+      const restoredMedia = await restoreBundledMedia(data);
       const hadUndo = applyImportedData(data, "replace");
-      fileNote = tl("Restored backup {file}.", { file: file.name });
+      const mediaMsg = restoredMedia === 1
+        ? " " + tl("Restored 1 media file.")
+        : (restoredMedia > 1 ? " " + tl("Restored {n} media files.", { n: restoredMedia }) : "");
+      fileNote = tl("Restored backup {file}.", { file: file.name }) + mediaMsg;
       render();
       showToast(
         tl("Backup restored"),
-        hadUndo ? tl("Your previous data can be brought back once.") : tl("Could not save an undo copy (browser storage is full)."),
+        (hadUndo ? tl("Your previous data can be brought back once.") : tl("Could not save an undo copy (browser storage is full).")) + mediaMsg,
         hadUndo ? tl("Restore previous data") : null
       );
     } catch (err) {
@@ -2788,6 +3361,7 @@ function paintSlide() {
   const stage = stageRoot();
   const screen = document.querySelector("#screen");
   if (!stage || !screen) return;
+  paintNurseryBanner();
   if (preActive && preRuntime) {
     stage.className = "stage on " + state.theme + " " + state.size + " pre-service-on";
     const badge = document.querySelector("#rehearse-badge");
@@ -2807,7 +3381,7 @@ function paintSlide() {
   slideIndex = Math.max(0, Math.min(slideIndex, slides.length - 1));
   const slide = titleCard && (isHouse || view === "booth" || view === "volunteer")
     ? { kind: "title", title: churchName(), body: active().name, kicker: "Worship With Me" }
-    : slides[slideIndex];
+    : (quickVerse ? quickVerse : slides[slideIndex]);
   stage.className = "stage on " + state.theme + " " + state.size + (!isHouse && showNotes ? " stage-notes" : "");
   const badge = document.querySelector("#rehearse-badge");
   if (badge) badge.classList.toggle("hidden", !(!isHouse && showNotes && !countingUsage));
@@ -2944,10 +3518,14 @@ function applyRemoteCommand(data) {
     slideIndex = Math.min(slides.length - 1, slideIndex + 1);
     black = false;
     titleCard = false;
+    quickVerse = null;
+    editingSlide = false;
   } else if (cmd === "prev") {
     slideIndex = Math.max(0, slideIndex - 1);
     black = false;
     titleCard = false;
+    quickVerse = null;
+    editingSlide = false;
   } else if (cmd === "black") {
     black = !black;
   } else if (cmd === "goto") {
@@ -2956,6 +3534,8 @@ function applyRemoteCommand(data) {
     slideIndex = Math.max(0, Math.min(slides.length - 1, Math.floor(n) - 1));
     black = false;
     titleCard = false;
+    quickVerse = null;
+    editingSlide = false;
   } else return;
   noteShown();
   publishLive();
@@ -3304,11 +3884,15 @@ document.addEventListener("keydown", (e) => {
     slideIndex = Math.min(slides.length - 1, slideIndex + 1);
     black = false;
     titleCard = false;
+    quickVerse = null;
+    editingSlide = false;
   } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
     e.preventDefault();
     slideIndex = Math.max(0, slideIndex - 1);
     black = false;
     titleCard = false;
+    quickVerse = null;
+    editingSlide = false;
   } else if (e.key.toLowerCase() === "b") {
     black = !black;
   } else if (e.key.toLowerCase() === "t") {
